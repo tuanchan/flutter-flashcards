@@ -16,7 +16,9 @@ env:
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    # Pin the same macOS image used by fluttertoeictraining.
+    runs-on: macos-15
+    timeout-minutes: 40
 
     steps:
       - name: Checkout source
