@@ -42,8 +42,9 @@ jobs:
 
       - name: Prepare pinned Pronunciada model
         run: |
-          python3 -m pip install numpy
-          python3 tool/prepare_pronunciada.py
+          python3 -m venv "$RUNNER_TEMP/pronunciada-venv"
+          "$RUNNER_TEMP/pronunciada-venv/bin/python" -m pip install numpy
+          "$RUNNER_TEMP/pronunciada-venv/bin/python" tool/prepare_pronunciada.py
 
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
