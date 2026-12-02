@@ -12,7 +12,7 @@ class TxtImportFormat {
     final lines = normalize(
       text,
     ).split('\n').where((s) => s.trim().isNotEmpty).take(100).toList();
-    const candidates = ['\t', '|', '_', ';', ' = ', ' - ', ': '];
+    const candidates = ['\t', '|', '_', ';', ' = ', ' - ', ': ', ':'];
     var best = '\t';
     var score = 0;
     for (final delimiter in candidates) {

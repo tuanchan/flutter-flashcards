@@ -1,66 +1,151 @@
 import UIKit
 
-final class ShareViewController: UIViewController {
+final class ShareViewController: UIViewController, UIDocumentPickerDelegate {
   private let titleField = UITextField()
-  private let language = UISegmentedControl(items: ["Anh", "Trung", "Nh?t", "H?n"])
+  private let language = UISegmentedControl(items: ["Anh", "Trung", "Nhật", "Hàn"])
   private let preview = UITextView()
   private let status = UILabel()
   private let save = UIButton(type: .system)
-  private var content = ""
+  private let maxBytes = 10 * 1024 * 1024
+  private var exportURL: URL?
+  private var sharedRoot: URL? {
+    FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.example.flutterflashcard.import")
+  }
 
   override func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .systemBackground
     titleField.borderStyle = .roundedRect
-    titleField.placeholder = "T?n h?c ph?n"
+    titleField.placeholder = "Tên học phần"
     language.selectedSegmentIndex = 0
     preview.isEditable = true
+    preview.font = .systemFont(ofSize: 16)
     preview.heightAnchor.constraint(equalToConstant: 240).isActive = true
     status.numberOfLines = 0
-    status.text = "Ch?n ng?n ng?, s?a t?n/n?i dung. M? Flash Cards ?? xem tr??c ??nh d?ng v? x?c nh?n nh?p."
-    save.setTitle("L?u ?? nh?p trong Flash Cards", for: .normal)
+    status.text = sharedRoot == nil
+      ? "Lưu TXT vào Tệp, sau đó mở tệp bằng Flash Cards để nhập. Bạn có thể sửa tên và nội dung trước khi lưu."
+      : "Chọn ngôn ngữ, sửa tên và nội dung. Mở Flash Cards để xem trước định dạng và xác nhận nhập."
+    save.setTitle(sharedRoot == nil ? "Lưu TXT vào Tệp" : "Lưu để nhập trong Flash Cards", for: .normal)
     save.isEnabled = false
     save.addTarget(self, action: #selector(store), for: .touchUpInside)
     let cancel = UIButton(type: .system)
-    cancel.setTitle("??ng", for: .normal)
+    cancel.setTitle("Đóng", for: .normal)
     cancel.addTarget(self, action: #selector(close), for: .touchUpInside)
     let stack = UIStackView(arrangedSubviews: [titleField, language, preview, status, save, cancel])
-    stack.axis = .vertical; stack.spacing = 16; stack.translatesAutoresizingMaskIntoConstraints = false
-    view.addSubview(stack)
-    NSLayoutConstraint.activate([stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20), stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20), stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20)])
-    let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
-    guard let provider = items.flatMap({ $0.attachments ?? [] }).first(where: { $0.hasItemConformingToTypeIdentifier("public.plain-text") }) else { status.text = "Kh?ng t?m th?y file TXT."; return }
-    provider.loadItem(forTypeIdentifier: "public.plain-text", options: nil) { [weak self] item, error in
-      var text: String?
-      var name = "Import TXT"
-      if let url = item as? URL {
-        let access = url.startAccessingSecurityScopedResource()
-        defer { if access { url.stopAccessingSecurityScopedResource() } }
-        if let data = try? Data(contentsOf: url), data.count <= 10 * 1024 * 1024 {
-          text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16)
-          name = url.deletingPathExtension().lastPathComponent
-        }
-      } else if let value = item as? String { text = value }
-      else if let data = item as? Data, data.count <= 10 * 1024 * 1024 { text = String(data: data, encoding: .utf8) }
-      DispatchQueue.main.async {
-        guard let self = self else { return }
-        guard let text = text, !text.isEmpty else { self.status.text = error?.localizedDescription ?? "Kh?ng ??c ???c TXT UTF-8/UTF-16 (t?i ?a 10 MB)."; return }
-        self.content = text; self.preview.text = text; self.titleField.text = name; self.save.isEnabled = true
-      }
+    stack.axis = .vertical
+    stack.spacing = 16
+    stack.translatesAutoresizingMaskIntoConstraints = false
+    let scroll = UIScrollView()
+    scroll.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(scroll)
+    scroll.addSubview(stack)
+    NSLayoutConstraint.activate([
+      scroll.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+      scroll.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor),
+      scroll.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+      scroll.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+      stack.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor, constant: 20),
+      stack.bottomAnchor.constraint(equalTo: scroll.contentLayoutGuide.bottomAnchor, constant: -20),
+      stack.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor, constant: 20),
+      stack.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor, constant: -20),
+      stack.widthAnchor.constraint(equalTo: scroll.frameLayoutGuide.widthAnchor, constant: -40)
+    ])
+    loadText()
+  }
+
+  private func decode(_ data: Data) -> String? {
+    if data.starts(with: [0xFF, 0xFE]) || data.starts(with: [0xFE, 0xFF]) {
+      return String(data: data, encoding: .utf16)
     }
+    return String(data: data, encoding: .utf8) ?? String(data: data, encoding: .utf16)
+  }
+
+  private func loadText() {
+    let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
+    let types = ["public.plain-text", "public.file-url", "public.text"]
+    for provider in items.flatMap({ $0.attachments ?? [] }) {
+      guard let type = types.first(where: { provider.hasItemConformingToTypeIdentifier($0) }) else { continue }
+      provider.loadItem(forTypeIdentifier: type, options: nil) { [weak self] item, error in
+        guard let self = self else { return }
+        var text: String?
+        var name = "Import TXT"
+        if let url = item as? URL, url.isFileURL {
+          let access = url.startAccessingSecurityScopedResource()
+          defer { if access { url.stopAccessingSecurityScopedResource() } }
+          let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+          if size <= self.maxBytes, let data = try? Data(contentsOf: url), data.count <= self.maxBytes {
+            text = self.decode(data)
+            name = url.deletingPathExtension().lastPathComponent
+          }
+        } else if let value = item as? String, value.utf8.count <= self.maxBytes {
+          text = value
+        } else if let data = item as? Data, data.count <= self.maxBytes {
+          text = self.decode(data)
+        }
+        DispatchQueue.main.async {
+          guard let text = text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            self.status.text = error?.localizedDescription ?? "Không đọc được TXT UTF-8/UTF-16 (tối đa 10 MB). Hãy lưu tệp vào Tệp rồi mở bằng Flash Cards."
+            return
+          }
+          self.preview.text = text
+          self.titleField.text = name
+          self.save.isEnabled = true
+        }
+      }
+      return
+    }
+    status.text = "Không tìm thấy nội dung TXT. Hãy chọn tệp TXT rồi chia sẻ lại."
   }
 
   @objc private func store() {
+    let text = preview.text ?? ""
+    guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+      status.text = "Nội dung TXT đang trống."; return
+    }
+    guard text.utf8.count <= maxBytes else {
+      status.text = "Nội dung vượt quá 10 MB. Hãy chia thành các tệp nhỏ hơn."; return
+    }
     do {
-      guard let root = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: "group.com.example.flutterflashcard.import") else { status.text = "C?n k? c? app v? extension v?i c?ng quy?n App Groups."; return }
+      guard let root = sharedRoot else { try exportText(text); return }
       let directory = root.appendingPathComponent("Imports", isDirectory: true)
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      let names = ["Ti?ng Anh (English)", "Ti?ng Trung Ph?n th? (Traditional Chinese)", "Ti?ng Nh?t (Japanese)", "Ti?ng H?n (Korean)"]
-      let payload = ["name": titleField.text ?? "Import TXT", "content": preview.text ?? content, "language": names[language.selectedSegmentIndex]]
+      let names = ["Tiếng Anh (English)", "Tiếng Trung Phồn thể (Traditional Chinese)", "Tiếng Nhật (Japanese)", "Tiếng Hàn (Korean)"]
+      let payload = ["name": titleField.text ?? "Import TXT", "content": text, "language": names[language.selectedSegmentIndex]]
       try JSONSerialization.data(withJSONObject: payload).write(to: directory.appendingPathComponent(UUID().uuidString + ".json"), options: .atomic)
-      status.text = "?? l?u. M? Flash Cards ?? tinh ch?nh ??nh d?ng v? nh?p th?."
+      status.text = "Đã lưu. Mở Flash Cards để xem trước định dạng và nhập thẻ."
       save.isEnabled = false
-    } catch { status.text = error.localizedDescription }
+    } catch { status.text = "Không lưu được TXT: \(error.localizedDescription)" }
   }
-  @objc private func close() { extensionContext?.completeRequest(returningItems: nil) }
+
+  private func exportText(_ text: String) throws {
+    // Files export remains available when re-signing removes App Groups.
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let rawName = (titleField.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    let name = (rawName.isEmpty ? "Import TXT" : rawName)
+      .replacingOccurrences(of: "/", with: "-").replacingOccurrences(of: ":", with: "-")
+    let file = directory.appendingPathComponent(String(name.prefix(100))).appendingPathExtension("txt")
+    try text.write(to: file, atomically: true, encoding: .utf8)
+    exportURL = file
+    let picker = UIDocumentPickerViewController(url: file, in: .exportToService)
+    picker.delegate = self
+    present(picker, animated: true)
+  }
+
+  func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+    status.text = "Đã xuất TXT. Trong Tệp, mở tệp vừa lưu bằng Flash Cards để chọn ngôn ngữ và nhập thẻ."
+    removeExport()
+  }
+
+  func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) { removeExport() }
+
+  private func removeExport() {
+    if let file = exportURL { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+    exportURL = nil
+  }
+
+  @objc private func close() {
+    removeExport()
+    extensionContext?.completeRequest(returningItems: nil)
+  }
 }

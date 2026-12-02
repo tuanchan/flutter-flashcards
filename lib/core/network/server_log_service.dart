@@ -14,6 +14,8 @@ class ServerLogService {
 
   static bool get isAvailable => !kIsWeb;
 
+  static bool get showInSettings => !kIsWeb && Platform.isWindows;
+
   static Future<File?> _file() async {
     if (!isAvailable) return null;
     final directory = await getApplicationSupportDirectory();

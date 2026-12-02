@@ -43,7 +43,7 @@ import flutter_local_notifications
     if let controller = window?.rootViewController as? FlutterViewController {
       importChannel = FlutterMethodChannel(name: "flashcards/txt_import", binaryMessenger: controller.binaryMessenger)
       importChannel?.setMethodCallHandler { [weak self] call, reply in
-        guard let directory = self?.inbox else { reply(FlutterError(code: "APP_GROUP", message: "App Groups ch?a ???c k?/c?p quy?n", details: nil)); return }
+        guard let directory = self?.inbox else { reply(FlutterError(code: "IMPORT", message: "Không mở được thư mục nhập TXT", details: nil)); return }
         do {
           if call.method == "nextImport" {
             let files = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []

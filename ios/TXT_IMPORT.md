@@ -16,7 +16,11 @@ idempotent and embeds ShareImport.appex in Runner.app.
 For installation, sign Runner and ShareImport with the same team and provision
 `group.com.example.flutterflashcard.import` for both targets. Re-signing tools
 must preserve the embedded extension and App Groups entitlements. Without that
-capability Open In still uses a private inbox, but Share Extension cannot hand
-off files. If changing bundle IDs, update both entitlements and both Swift files.
+capability Open In still uses a private inbox. The Share Extension offers
+"Lưu TXT vào Tệp" instead of a failing App Group save. Export the edited text,
+then open that TXT in Flash Cards to select its language and confirm the import.
+Direct shared-inbox delivery still requires correctly signed App Groups for
+both targets; an unsigned build cannot grant that capability.
+If changing bundle IDs, update both entitlements and both Swift files.
 
 Build success does not verify iPhone share-sheet behavior or provisioning.

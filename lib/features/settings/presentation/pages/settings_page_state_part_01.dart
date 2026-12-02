@@ -166,7 +166,7 @@ extension SettingsPageStatePart01 on _SettingsPageState {
               ),
               SizedBox(height: 14),
               this._buildAccountSection(),
-              if (ServerLogService.isAvailable) ...[
+              if (ServerLogService.showInSettings) ...[
                 SizedBox(height: 14),
                 this._buildServerLogSection(),
               ],

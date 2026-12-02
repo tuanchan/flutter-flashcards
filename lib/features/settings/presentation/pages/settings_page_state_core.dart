@@ -62,7 +62,7 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     this.loadSettings();
     this._resumeAccountSyncStatus();
-    if (ServerLogService.isAvailable) this._loadServerLogPath();
+    if (ServerLogService.showInSettings) this._loadServerLogPath();
   }
 
   @override

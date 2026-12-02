@@ -206,6 +206,21 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
   Timer? _outboxRetryTimer;
   late final _authSubscription;
 
+  Future<void> _retryAccountWork() async {
+    if (!mounted || !SupabaseConfig.isLoggedIn) return;
+    try {
+      // A failed first download has no snapshot and no Realtime subscription.
+      // Retrying only uploads cannot recover that state when the network returns.
+      if (!await SupabaseSyncService.instance.hasReusableLocalSnapshot()) {
+        await _startSessionAndCatchUp();
+      } else {
+        await _retryOutboxSafely();
+      }
+    } catch (error) {
+      debugPrint('ACCOUNT SYNC RETRY ERROR: $error');
+    }
+  }
+
   Future<void> _retryOutboxSafely() async {
     if (!SupabaseConfig.isLoggedIn) return;
     try {
@@ -230,7 +245,9 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
       // If the network is still unavailable this safely leaves the markers in
       // SQLite so they can be retried before a later replacement download.
       await _retryOutboxSafely();
-      if (!fullSnapshot) {
+      final hasSnapshot =
+          await SupabaseSyncService.instance.hasReusableLocalSnapshot();
+      if (!fullSnapshot && hasSnapshot) {
         // A Windows resume only needs the v2 delta missed while suspended.
         // Reopening the channel triggers sync_v2_changes_since; downloading
         // the full 60k-row account snapshot here blocks Realtime/UI updates.
@@ -239,7 +256,7 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
         return;
       }
       final ownerId = SupabaseConfig.currentUser?.id;
-      if (await SupabaseSyncService.instance.hasReusableLocalSnapshot()) {
+      if (hasSnapshot) {
         // beginAuthenticatedSession already opened Realtime. Its subscribed
         // callback applies sync_v2_changes_since, so a normal app start keeps
         // the existing local snapshot visible and catches up only the delta.
@@ -280,7 +297,7 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
     WidgetsBinding.instance.addObserver(this);
     _outboxRetryTimer = Timer.periodic(
       const Duration(seconds: 30),
-      (_) => unawaited(_retryOutboxSafely()),
+      (_) => unawaited(_retryAccountWork()),
     );
     if (SupabaseConfig.isLoggedIn) {
       unawaited(_startSessionAndCatchUp());
@@ -294,7 +311,7 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
         // A channel opened from the restored (expired) desktop session keeps
         // using that JWT. Recreate it with the newly issued access token.
         SupabaseSyncService.instance.restartRealtimeSync();
-        unawaited(_retryOutboxSafely());
+        unawaited(_retryAccountWork());
       } else if (event == AuthChangeEvent.signedOut) {
         SupabaseSyncService.instance.endAuthenticatedSession();
       } else if (event == AuthChangeEvent.passwordRecovery) {
