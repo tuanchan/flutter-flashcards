@@ -200,6 +200,7 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
     with WidgetsBindingObserver {
   bool loaded = false;
   bool _catchUpInFlight = false;
+  bool _catchUpRequested = false;
   DateTime? _lastCatchUpAt;
   String? _lastCatchUpOwnerId;
   DateTime? _backgroundedAt;
@@ -235,7 +236,11 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
     bool newLogin = false,
     bool fullSnapshot = true,
   }) async {
-    if (_catchUpInFlight || !SupabaseConfig.isLoggedIn) return;
+    if (!SupabaseConfig.isLoggedIn) return;
+    if (_catchUpInFlight) {
+      _catchUpRequested = true;
+      return;
+    }
     _catchUpInFlight = true;
     try {
       await SupabaseSyncService.instance.beginAuthenticatedSession(
@@ -284,6 +289,10 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
       debugPrint('STARTUP SYNC ERROR: $error');
     } finally {
       _catchUpInFlight = false;
+      if (_catchUpRequested && mounted) {
+        _catchUpRequested = false;
+        unawaited(_startSessionAndCatchUp());
+      }
     }
   }
 
@@ -301,8 +310,11 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
     // Listen for auth state changes (e.g., Google OAuth redirect callback)
     _authSubscription = SupabaseConfig.onAuthStateChange.listen((data) {
       final event = data.event;
-      if (event == AuthChangeEvent.signedIn) {
-        unawaited(_startSessionAndCatchUp(newLogin: true));
+      if (event == AuthChangeEvent.signedIn ||
+          event == AuthChangeEvent.initialSession) {
+        unawaited(_startSessionAndCatchUp(
+          newLogin: event == AuthChangeEvent.signedIn,
+        ));
       } else if (event == AuthChangeEvent.tokenRefreshed) {
         // A channel opened from the restored (expired) desktop session keeps
         // using that JWT. Recreate it with the newly issued access token.
@@ -328,12 +340,9 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
     if (state == AppLifecycleState.resumed) {
       final backgroundedAt = _backgroundedAt;
       _backgroundedAt = null;
-      // Windows can emit inactive/resumed while focus moves between windows.
-      // Only a genuine background interval is eligible for catch-up; the
-      // five-minute guard above still prevents repeated full snapshots.
-      if (backgroundedAt != null &&
-          DateTime.now().difference(backgroundedAt) >=
-              const Duration(seconds: 30)) {
+      // Focus-only Windows events need no download. Any real background
+      // interval catches up immediately from the existing page checkpoints.
+      if (backgroundedAt != null) {
         unawaited(_startSessionAndCatchUp(fullSnapshot: false));
       } else {
         unawaited(SupabaseSyncService.instance.beginAuthenticatedSession());
