@@ -47,7 +47,10 @@
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
   if ([call.method isEqualToString:@"status"]) {
     NSString *language = [call.arguments isKindOfClass:[NSDictionary class]] ? call.arguments[@"language"] : @"en";
-    result(@{ @"available": @(_modelPath != nil && _bundles[language ?: @"en"] != nil),
+    language = language ?: @"en";
+    BOOL frontendReady = [language isEqualToString:@"en"] ||
+        [[NSFileManager defaultManager] fileExistsAtPath:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"g2p/speech_text_frontend.py"]];
+    result(@{ @"available": @(_modelPath != nil && _bundles[language] != nil && frontendReady),
               @"languages": _bundles.allKeys,
               @"engine": @"Pronunciada 1.1.7 C++", @"offline": @YES });
     return;

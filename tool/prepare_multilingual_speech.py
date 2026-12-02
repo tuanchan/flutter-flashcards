@@ -103,10 +103,12 @@ def prepare_python():
     shutil.copytree(framework, GENERATED / 'Python.xcframework', dirs_exist_ok=True,
                     symlinks=True)
     # This package targets actual iPhones; no simulator-only libraries in the IPA.
-    stdlib = framework / 'ios-arm64/lib/python3.13'
+    stdlib = framework / 'lib/python3.13'
     dest = RUNTIME / 'python/lib/python3.13'
     shutil.copytree(stdlib, dest, dirs_exist_ok=True, symlinks=False,
                     ignore=shutil.ignore_patterns('__pycache__', '*.pyc', 'test', 'tests', 'idlelib', 'tkinter', 'ensurepip'))
+    shutil.copytree(framework / 'ios-arm64/lib-arm64/python3.13', dest,
+                    dirs_exist_ok=True, symlinks=False)
     extensions = GENERATED / 'Extensions'
     extensions.mkdir(exist_ok=True)
     for binary in list((dest / 'lib-dynload').glob('*.so')):
@@ -116,7 +118,7 @@ def prepare_python():
         executable = folder / module
         shutil.copy2(binary, executable)
         run('install_name_tool', '-id', f'@rpath/{folder.name}/{module}', executable)
-        info = {'CFBundleExecutable': module, 'CFBundleIdentifier': 'com.flashcards.python.' + module.replace('_', '-'),
+        info = {'CFBundleExecutable': module, 'CFBundleIdentifier': 'com.flashcards.python.py' + module.replace('_', '-'),
                 'CFBundleName': module, 'CFBundlePackageType': 'FMWK', 'CFBundleVersion': '1',
                 'CFBundleShortVersionString': '1.0', 'MinimumOSVersion': '15.1',
                 'CFBundleSupportedPlatforms': ['iPhoneOS']}
