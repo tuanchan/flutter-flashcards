@@ -572,7 +572,9 @@ class _ScoreView extends StatelessWidget {
         runSpacing: 6,
         children: [
           Text('Chính xác: ${score.accuracy.round()}%'),
-          Text('Trôi chảy: ${score.fluency.round()}%'),
+          Text(score.fluencyAvailable
+              ? 'Trôi chảy: ${score.fluency.round()}%'
+              : 'Trôi chảy: chưa có điểm từ model'),
           Text('Đầy đủ: ${score.completeness.round()}%'),
         ],
       ),

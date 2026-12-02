@@ -291,6 +291,7 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
                 words.length,
       ),
       fluency: scaled(scores['fluency']),
+      fluencyAvailable: scores['fluency'] is num && (scores['fluency'] as num) >= 0,
       completeness: scaled(data['completeness']),
       words: [
         for (final word in words)

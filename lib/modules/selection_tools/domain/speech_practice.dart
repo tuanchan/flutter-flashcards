@@ -19,6 +19,7 @@ class SpeechScore {
   final double overall, accuracy, fluency, completeness;
   final List<SpeechWordScore> words;
   final List<String> details;
+  final bool fluencyAvailable;
   const SpeechScore({
     required this.overall,
     required this.accuracy,
@@ -26,6 +27,7 @@ class SpeechScore {
     required this.completeness,
     required this.words,
     this.details = const [],
+    this.fluencyAvailable = true,
   });
 }
 
