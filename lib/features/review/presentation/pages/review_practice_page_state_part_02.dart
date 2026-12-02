@@ -186,20 +186,20 @@ Dữ liệu bài làm:
 ${jsonEncode(payload)}
 ''';
 
-    final text = await GeminiFlashLiteClient.generateText(
+    final text = await AppAi.generateText(
       prompt,
       maxOutputTokens: 8192,
       responseMimeType: 'application/json',
     );
     final decoded = jsonDecode(this._extractJsonObject(text));
     if (decoded is! Map) {
-      throw FormatException('Gemini grading response is not an object');
+      throw FormatException('${AppAi.name} grading response is not an object');
     }
 
     final script = decoded['script']?.toString().trim() ?? '';
     final items = decoded['items'];
     if (items is! List) {
-      throw FormatException('Gemini grading response has no items');
+      throw FormatException('${AppAi.name} grading response has no items');
     }
 
     final results = <_GeminiTextGradeItem>[];
@@ -216,19 +216,19 @@ ${jsonEncode(payload)}
           isCorrect: isCorrect,
           feedback: feedback.isEmpty
               ? (isCorrect
-                    ? 'Gemini chấp nhận vì câu trả lời tương đồng nghĩa.'
-                    : 'Gemini đánh dấu sai vì câu trả lời chưa đủ gần nghĩa đáp án.')
+                    ? '${AppAi.name} chấp nhận vì câu trả lời tương đồng nghĩa.'
+                    : '${AppAi.name} đánh dấu sai vì câu trả lời chưa đủ gần nghĩa đáp án.')
               : feedback,
         ),
       );
     }
 
     if (results.isEmpty) {
-      throw FormatException('Gemini grading response returned no valid items');
+      throw FormatException('${AppAi.name} grading response returned no valid items');
     }
 
     _geminiTextResultScript = script.isEmpty
-        ? 'Gemini đã chấm theo mức độ tương đồng nghĩa của toàn bộ câu trả lời.'
+        ? '${AppAi.name} đã chấm theo mức độ tương đồng nghĩa của toàn bộ câu trả lời.'
         : script;
     return results;
   }
@@ -266,9 +266,9 @@ ${jsonEncode(payload)}
       if (mounted) {
         setState(() {
           _geminiTextResultScript =
-              'Gemini không chấm được lần này, app dùng kết quả chấm nhanh tại máy.';
+              '${AppAi.name} không chấm được lần này, app dùng kết quả chấm nhanh tại máy.';
         });
-        this._showMessage('Gemini chấm tự luận lỗi, dùng kết quả tạm');
+        this._showMessage('${AppAi.name} chấm tự luận lỗi, dùng kết quả tạm');
       }
     } finally {
       if (mounted) setState(() => _isGeminiTextGrading = false);
@@ -324,7 +324,7 @@ ${jsonEncode(payload)}
   ) {
     final decoded = jsonDecode(this._extractJsonArray(raw));
     if (decoded is! List) {
-      throw FormatException('Gemini sentence response is not a list');
+      throw FormatException('${AppAi.name} sentence response is not a list');
     }
 
     final questions = <_GeneratedSentenceQuestion>[];

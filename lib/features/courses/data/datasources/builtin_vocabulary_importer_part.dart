@@ -5,7 +5,13 @@ class BuiltInVocabularyImporter {
 
   static const List<String> _assetRoots = ['assets/TOEIC/', 'assets/TOCFL/'];
 
-  static Future<void> removeBundledDefaults() async {
+  static Future<void>? _cleanup;
+  static Future<void> removeBundledDefaults() => _cleanup ??= _removeBundledDefaults().catchError((Object error) {
+    _cleanup = null;
+    throw error;
+  });
+
+  static Future<void> _removeBundledDefaults() async {
     await AppDatabase.instance.ensureTopicSchema();
     final db = await AppDatabase.instance.database;
     await db.transaction((txn) async {
@@ -58,18 +64,8 @@ class BuiltInVocabularyImporter {
         ''',
         ['%assets/TOEIC/%', '%assets/TOCFL/%'],
       );
-      await txn.rawDelete(
-        '''
-        DELETE FROM topics
-        WHERE lower(trim(name)) IN (?, ?, ?)
-          AND NOT EXISTS (
-            SELECT 1
-            FROM courses c
-            WHERE c.topicId = topics.id
-          )
-        ''',
-        ['chủ đề khác', 'toeic', 'tiếng trung b1'],
-      );
+      // Topic names do not establish bundled provenance. Keep empty account
+      // topics: their courses may arrive on the next page of account sync.
       await txn.delete(
         'import_exports',
         where: 'filePath LIKE ? OR filePath LIKE ?',

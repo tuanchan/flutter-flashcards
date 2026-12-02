@@ -166,7 +166,7 @@ extension FlashCardsPageStatePart02 on _FlashCardsPageState {
       });
 
       try {
-        final raw = await GeminiFlashLiteClient.generateText(
+        final raw = await AppAi.generateText(
           '''Chỉ dựa vào từ hoặc cụm từ ${jsonEncode(term)} thuộc ngôn ngữ $_languageCode để tạo dữ liệu học từ vựng.
 Tuyệt đối không suy đoán hoặc sử dụng bất kỳ nghĩa cũ nào do người dùng đã nhập.
 Tạo từ 3 đến 8 nghĩa tiếng Việt ngắn gọn, không lặp. Mỗi mục chỉ chứa nghĩa, không ghi từ loại, ngữ cảnh, giải thích hoặc chú thích trong ngoặc đơn.
@@ -207,7 +207,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
               ? null
               : pronunciation;
           if (suggestions.isEmpty && pronunciation.isEmpty) {
-            geminiErrorText = 'Gemini chưa trả về dữ liệu phù hợp.';
+            geminiErrorText = '${AppAi.name} chưa trả về dữ liệu phù hợp.';
           }
         });
       } catch (e) {
@@ -305,7 +305,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                   color: Color(0xff8fa2ff),
                                 ),
                               )
-                            : geminiColorIcon(size: 19),
+                            : aiProviderIcon(size: 19),
                       ),
                     ),
                   ),
@@ -349,7 +349,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                             ),
                           ),
                           geminiActionButton(
-                            tooltip: 'Gemini tạo nghĩa và phiên âm',
+                            tooltip: '${AppAi.name} tạo nghĩa và phiên âm',
                             isLoading: isGeneratingMeanings,
                             onPressed: () => generateMeanings(setDialogState),
                           ),

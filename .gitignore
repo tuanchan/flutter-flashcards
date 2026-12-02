@@ -47,3 +47,14 @@ app.*.map.json
 # User backup directory
 /codebaseUIUX/
 *.zip
+
+# Pinned Pronunciada assets are generated before builds.
+/assets/speech/*.onnx
+/assets/speech/*.bin
+/assets/speech/*.gz
+/assets/speech/manifest.json
+/artifacts/
+__pycache__/
+*.pyc
+*.session
+*.session-journal

@@ -34,7 +34,7 @@ extension ReviewPracticePageStatePart07 on _ReviewPracticePageState {
                   ),
                   Spacer(),
                   if (_sentenceMode)
-                    geminiColorIcon(size: 21),
+                    aiProviderIcon(size: 21),
                 ],
               ),
               SizedBox(height: 18),

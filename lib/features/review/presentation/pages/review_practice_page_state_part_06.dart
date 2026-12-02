@@ -234,7 +234,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          geminiColorIcon(size: 21),
+          aiProviderIcon(size: 21),
           SizedBox(width: 10),
           Expanded(
             child: Text(

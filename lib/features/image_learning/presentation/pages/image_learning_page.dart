@@ -1404,6 +1404,11 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     Uint8List bytes,
     String mimeType,
   ) async {
+    if (AppAi.useChatGpt.value) {
+      return ChatGptClient.instance.text(model: await AppAi.gptModel(),
+        prompt: _analysisPrompt(), imageBytes: bytes, mimeType: mimeType,
+        maxOutputTokens: 6000);
+    }
     try {
       return await GeminiFlashLiteClient.analyzeImage(
         _analysisPrompt(),
@@ -1455,6 +1460,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   String _friendlyImageAnalysisError(Object error) {
+    if (AppAi.useChatGpt.value) return error is FormatException ? error.message : 'ChatGPT: ${error.toString()}';
     final raw = error.toString().replaceFirst('Exception: ', '').trim();
     final normalized = raw.toLowerCase();
     if (normalized.contains('quota') ||
@@ -1488,9 +1494,16 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       _processing = true;
       _status = 'Đang đọc ảnh và nhận diện vật thể...';
     });
+    final useGpt = AppAi.useChatGpt.value;
+    final gptModel = useGpt ? await AppAi.gptModel() : '';
     try {
       final analysisBytes = await _analysisBytes(picked.bytes);
-      final response = await _analyzeWithSelectedModel(
+      final response = useGpt
+          ? await ChatGptClient.instance.text(model: gptModel,
+              prompt: _analysisPrompt(), imageBytes: analysisBytes,
+              mimeType: analysisBytes.length == picked.bytes.length ? picked.mimeType : 'image/png',
+              maxOutputTokens: 6000)
+          : await _analyzeWithSelectedModel(
         analysisBytes,
         analysisBytes.length == picked.bytes.length
             ? picked.mimeType
@@ -1522,7 +1535,16 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       if (vocabulary.isEmpty) {
         throw const FormatException('Không nhận diện được từ vựng trong ảnh');
       }
-      final annotated = await _drawAnnotations(picked.bytes, vocabulary);
+      final annotated = useGpt
+          ? await ChatGptClient.instance.createVocabularyPoster(
+              model: gptModel, source: analysisBytes,
+              mimeType: analysisBytes.length == picked.bytes.length ? picked.mimeType : 'image/png',
+              language: _selectedLanguage.name,
+              vocabulary: [for (final item in vocabulary) {
+                'term': item.term, 'pronunciation': item.pronunciation,
+                'meaningVi': item.meaningVi,
+              }])
+          : await _drawAnnotations(picked.bytes, vocabulary);
       final saved = await ImageLearningRepository.save(
         originalBytes: picked.bytes,
         annotatedBytes: annotated,
@@ -2410,7 +2432,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       ),
                     ),
                     const SizedBox(height: 8),
-                    DropdownButtonFormField<String>(
+                    if (AppAi.useChatGpt.value)
+                      Text('ChatGPT dùng model đã chọn trong Cài đặt chung và tạo ảnh poster hoàn chỉnh.', style: TextStyle(color: _text)),
+                    if (!AppAi.useChatGpt.value) DropdownButtonFormField<String>(
                       value: selectedModel,
                       isExpanded: true,
                       dropdownColor: _panel2,
@@ -2463,7 +2487,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       },
                     ),
                     const SizedBox(height: 7),
-                    Text(
+                    if (!AppAi.useChatGpt.value) Text(
                       selectedModelOption.description,
                       style: const TextStyle(
                         color: _muted,

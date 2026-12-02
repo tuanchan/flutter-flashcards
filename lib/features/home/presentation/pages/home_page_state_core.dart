@@ -60,6 +60,13 @@ class _HomePageState extends State<HomePage>
   bool _isHomeNavExpanded = false;
   bool _courseLoadInFlight = false;
   bool _coursesReloadPending = false;
+  Timer? _homeReloadDebounce;
+  void _scheduleHomeReload() {
+    _homeReloadDebounce?.cancel();
+    _homeReloadDebounce = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) unawaited(loadCourses(showLoading: false));
+    });
+  }
   late final AnimationController _homeLogoAnimation;
   final ScrollController _homeCourseScrollController = ScrollController();
   final ScrollController _homeTopicScrollController = ScrollController();
@@ -285,12 +292,12 @@ class _HomePageState extends State<HomePage>
             AppSettingsStore.setString(_courseSortSettingKey, 'az'),
           );
         }
-        this.loadCourses(showLoading: false);
+        _scheduleHomeReload();
       },
     );
     _homeRealtimeSubscription = SupabaseSyncService.instance.remoteDataChanged
         .listen((_) {
-          if (mounted) this.loadCourses(showLoading: false);
+          if (mounted) _scheduleHomeReload();
         });
     _homeShareAuthSubscription = SupabaseConfig.onAuthStateChange.listen((_) {
       this._restartHomeShareRealtime();
@@ -347,6 +354,7 @@ class _HomePageState extends State<HomePage>
 
   @override
   void dispose() {
+    _homeReloadDebounce?.cancel();
     _homeSyncSubscription.cancel();
     _homeRealtimeSubscription.cancel();
     _homeShareAuthSubscription.cancel();

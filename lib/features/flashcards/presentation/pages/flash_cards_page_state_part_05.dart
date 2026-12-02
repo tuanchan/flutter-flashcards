@@ -11,7 +11,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
     final examples = this._parseGeminiExamples(generatedText);
     if (examples.isEmpty) {
       if (showMessage) {
-        this.showFlashMessage('Gemini chưa tạo ví dụ để lưu');
+        this.showFlashMessage('${AppAi.name} chưa tạo ví dụ để lưu');
       }
       return false;
     }
@@ -42,12 +42,12 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
 
       if (!mounted) return true;
       if (showMessage) {
-        this.showFlashMessage('Đã lưu ${examples.length} ví dụ Gemini');
+        this.showFlashMessage('Đã lưu ${examples.length} ví dụ ${AppAi.name}');
       }
       return true;
     } catch (e) {
       if (showMessage) {
-        this.showFlashMessage('Không lưu được ví dụ Gemini');
+        this.showFlashMessage('Không lưu được ví dụ ${AppAi.name}');
       }
       debugPrint('SAVE GEMINI EXAMPLES ERROR: $e');
       return false;

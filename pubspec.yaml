@@ -35,6 +35,13 @@ dependencies:
   path: ^1.9.0
   sqflite_common_ffi: ^2.3.4+4
   speech_to_text: ^7.0.0
+  flutter_bloc: ^9.1.2
+  flutter_markdown_plus: ^1.0.12
+  record: ^7.2.0
+  http: ^1.5.0
+  crypto: ^3.0.8
+  jose: ^0.3.5+2
+  flutter_secure_storage: ^10.3.4
   flutter_tts: ^4.2.2
   just_audio: ^0.9.42
   path_provider: ^2.1.5
@@ -81,6 +88,9 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
+    - assets/icon/openai.svg
+    - assets/speech/
+    - assets/web/speech-score.py
     - assets/icon/gemini-color.svg
     - assets/icon/chevron-down-solid-full.svg
     - assets/icon/arrow-up-solid-full.svg

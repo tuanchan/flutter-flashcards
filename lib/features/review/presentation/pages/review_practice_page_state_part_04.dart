@@ -118,7 +118,7 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
                             ),
                             if (geminiFeedback.isNotEmpty) ...[
                               SizedBox(width: 8),
-                              geminiColorIcon(size: 22),
+                              aiProviderIcon(size: 22),
                             ],
                             IconButton(
                               onPressed: () => Navigator.pop(sheetContext),

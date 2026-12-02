@@ -29,7 +29,7 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
                 children: [
                   this._statChip(text: '0/$total'),
                   Spacer(),
-                  geminiColorIcon(size: 21),
+                  aiProviderIcon(size: 21),
                 ],
               ),
               SizedBox(height: 24),
@@ -111,12 +111,12 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
                 children: [
                   this._statChip(text: '$_total/$_total'),
                   Spacer(),
-                  geminiColorIcon(size: 21),
+                  aiProviderIcon(size: 21),
                 ],
               ),
               SizedBox(height: 24),
               Text(
-                'Gemini đang chấm',
+                '${AppAi.name} đang chấm',
                 style: TextStyle(
                   color: AppColors.muted,
                   fontWeight: FontWeight.w900,

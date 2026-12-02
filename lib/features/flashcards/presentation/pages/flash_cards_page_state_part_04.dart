@@ -2,6 +2,7 @@ part of flutterflashcard_main;
 
 extension FlashCardsPageStatePart04 on _FlashCardsPageState {
   Future<void> openGeminiExampleDialog() async {
+    final aiColors = AiUiColors.of(context);
     final card = currentCard;
     if (card == null) return;
 
@@ -54,7 +55,7 @@ extension FlashCardsPageStatePart04 on _FlashCardsPageState {
       setDialogState(() {
         isGenerating = true;
         errorText = null;
-        statusText = 'Gemini đang tạo ví dụ mới...';
+        statusText = '${AppAi.name} đang tạo ví dụ mới...';
       });
 
       final level = this._defaultGeminiLevel(_languageCode);
@@ -85,7 +86,7 @@ Gợi ý nhớ nhanh: ...
 ''';
 
       try {
-        final text = await GeminiFlashLiteClient.generateText(prompt);
+        final text = await AppAi.generateText(prompt);
         final parsed = this._parseGeminiExamples(text.trim());
         final saved = await this._saveCurrentCardExamples(
           text.trim(),
@@ -103,7 +104,7 @@ Gợi ý nhớ nhanh: ...
         if (!mounted || !dialogAlive) return;
         setDialogState(() {
           errorText =
-              'Gemini lỗi: ${e.toString().replaceFirst('Exception: ', '')}';
+              '${AppAi.name} lỗi: ${e.toString().replaceFirst('Exception: ', '')}';
           statusText = 'Không thể tạo ví dụ.';
         });
       } finally {
@@ -146,14 +147,14 @@ Câu hỏi của người dùng: $question
 ''';
 
       try {
-        final answer = await GeminiFlashLiteClient.generateText(prompt);
+        final answer = await AppAi.generateText(prompt);
         if (!mounted || !dialogAlive) return;
         final normalizedAnswer = answer
             .trim()
             .replaceAll(RegExp(r'\n{3,}'), '\n\n');
         setDialogState(() {
           questionAnswer = normalizedAnswer.isEmpty
-              ? 'Gemini không trả về nội dung.'
+              ? '${AppAi.name} không trả về nội dung.'
               : normalizedAnswer;
         });
         scrollToAnswer();
@@ -161,7 +162,7 @@ Câu hỏi của người dùng: $question
         if (!mounted || !dialogAlive) return;
         setDialogState(() {
           questionErrorText =
-              'Gemini lỗi: ${e.toString().replaceFirst('Exception: ', '')}';
+              '${AppAi.name} lỗi: ${e.toString().replaceFirst('Exception: ', '')}';
         });
         scrollToAnswer();
       } finally {
@@ -189,26 +190,8 @@ Câu hỏi của người dùng: $question
               required VoidCallback? onPressed,
               bool primary = false,
             }) {
-              return ElevatedButton(
-                onPressed: onPressed,
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  backgroundColor:
-                      primary ? Color(0xff3e5cff) : Color(0xff191a20),
-                  foregroundColor: onPressed == null
-                      ? Color(0xff666873)
-                      : Colors.white,
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 13),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: Color(0xff292b32)),
-                  ),
-                ),
-                child: Text(
-                  text,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
-                ),
-              );
+              return AppAiButton(text: text, onTap: onPressed, colors: aiColors);
+
             }
 
             Widget accentPanel({
@@ -223,15 +206,15 @@ Câu hỏi của người dùng: $question
                 margin: margin,
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: Color(0xff111529),
+                  color: aiColors.panel2,
                   borderRadius: BorderRadius.circular(radius),
-                  border: Border.all(color: Color(0xff292b32)),
+                  border: Border.all(color: aiColors.border),
                 ),
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(width: 3, color: Color(0xff3e5cff)),
+                      Container(width: 3, color: aiColors.blue),
                       Expanded(
                         child: Padding(
                           padding: EdgeInsets.symmetric(
@@ -259,9 +242,9 @@ Câu hỏi của người dùng: $question
                 child: Container(
                   padding: EdgeInsets.all(screenSize.width < 600 ? 14 : 20),
                   decoration: BoxDecoration(
-                    color: Color(0xff0b0c0f),
+                    color: aiColors.panel,
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Color(0xff292b32)),
+                    border: Border.all(color: aiColors.border),
                     boxShadow: [
                       BoxShadow(
                         color: Color(0x99000000),
@@ -276,13 +259,13 @@ Câu hỏi của người dùng: $question
                     children: [
                       Row(
                         children: [
-                          geminiColorIcon(size: 22),
+                          aiProviderIcon(size: 22, color: aiColors.text),
                           SizedBox(width: 9),
                           Expanded(
                             child: Text(
-                              'Ví dụ với Gemini',
+                              'Ví dụ với ${AppAi.name}',
                               style: TextStyle(
-                                color: Color(0xffeef0f7),
+                                color: aiColors.text,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w900,
                               ),
@@ -292,14 +275,14 @@ Câu hỏi của người dùng: $question
                             tooltip: 'Đóng',
                             onPressed: () => Navigator.pop(dialogContext),
                             style: IconButton.styleFrom(
-                              backgroundColor: Color(0xff202126),
+                              backgroundColor: aiColors.panel2,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
                             icon: Icon(
                               Icons.close_rounded,
-                              color: Color(0xffeef0f7),
+                              color: aiColors.text,
                               size: 20,
                             ),
                           ),
@@ -309,7 +292,7 @@ Câu hỏi của người dùng: $question
                       Text(
                         statusText,
                         style: TextStyle(
-                          color: Color(0xffa8b0c5),
+                          color: aiColors.muted,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
@@ -319,7 +302,7 @@ Câu hỏi của người dùng: $question
                         SelectableText(
                           errorText!,
                           style: TextStyle(
-                            color: Color(0xffff6b7a),
+                            color: aiColors.red,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -340,16 +323,16 @@ Câu hỏi của người dùng: $question
                                     height: 96,
                                     margin: EdgeInsets.only(bottom: 10),
                                     decoration: BoxDecoration(
-                                      color: Color(0xff15161a),
+                                      color: aiColors.panel2,
                                       borderRadius: BorderRadius.circular(14),
                                       border: Border.all(
-                                        color: Color(0xff292b32),
+                                        color: aiColors.border,
                                       ),
                                     ),
                                     child: Center(
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Color(0xff6477ff),
+                                        color: aiColors.blue,
                                       ),
                                     ),
                                   ),
@@ -364,10 +347,10 @@ Câu hỏi của người dùng: $question
                                       vertical: 12,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: Color(0xff15161a),
+                                      color: aiColors.panel2,
                                       borderRadius: BorderRadius.circular(14),
                                       border: Border.all(
-                                        color: Color(0xff292b32),
+                                        color: aiColors.border,
                                       ),
                                     ),
                                     child: Column(
@@ -377,7 +360,7 @@ Câu hỏi của người dùng: $question
                                         SelectableText(
                                           example['exampleText'] ?? '',
                                           style: TextStyle(
-                                            color: Color(0xffeef0f7),
+                                            color: aiColors.text,
                                             fontSize: 18,
                                             height: 1.4,
                                             fontWeight: FontWeight.w800,
@@ -390,7 +373,7 @@ Câu hỏi của người dùng: $question
                                           SelectableText(
                                             example['meaning']!,
                                             style: TextStyle(
-                                              color: Color(0xffcfd6ff),
+                                              color: aiColors.text,
                                               fontSize: 13,
                                               height: 1.45,
                                               fontWeight: FontWeight.w700,
@@ -404,7 +387,7 @@ Câu hỏi của người dùng: $question
                                           SelectableText(
                                             example['note']!,
                                             style: TextStyle(
-                                              color: Color(0xff8f95b8),
+                                              color: aiColors.muted,
                                               fontSize: 12,
                                               height: 1.45,
                                             ),
@@ -421,7 +404,7 @@ Câu hỏi của người dùng: $question
                                   child: SelectableText(
                                     'Gợi ý nhớ nhanh: $memoryHint',
                                     style: TextStyle(
-                                      color: Color(0xffeef0f7),
+                                      color: aiColors.text,
                                       fontSize: 13,
                                       height: 1.5,
                                       fontWeight: FontWeight.w700,
@@ -434,28 +417,28 @@ Câu hỏi của người dùng: $question
                                 minLines: 3,
                                 maxLines: 5,
                                 style: TextStyle(
-                                  color: Color(0xffeef0f7),
+                                  color: aiColors.text,
                                   fontSize: 13,
                                   height: 1.45,
                                 ),
                                 decoration: InputDecoration(
                                   hintText: 'Đặt câu hỏi riêng về thẻ này...',
                                   hintStyle: TextStyle(
-                                    color: Color(0xff8f95b8),
+                                    color: aiColors.muted,
                                   ),
                                   filled: true,
-                                  fillColor: Color(0xff090a0d),
+                                  fillColor: aiColors.panel2,
                                   contentPadding: EdgeInsets.all(12),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: Color(0xff292b32),
+                                      color: aiColors.border,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide(
-                                      color: Color(0xff3e5cff),
+                                      color: aiColors.blue,
                                     ),
                                   ),
                                 ),
@@ -483,7 +466,7 @@ Câu hỏi của người dùng: $question
                                               ),
                                             );
                                             this.showFlashMessage(
-                                              'Đã copy câu trả lời Gemini',
+                                              'Đã copy câu trả lời ${AppAi.name}',
                                             );
                                           },
                                   ),
@@ -504,14 +487,14 @@ Câu hỏi của người dùng: $question
                                               height: 16,
                                               child: CircularProgressIndicator(
                                                 strokeWidth: 2,
-                                                color: Color(0xff7c8cff),
+                                                color: aiColors.blue,
                                               ),
                                             ),
                                             SizedBox(width: 9),
                                             Text(
-                                              'Gemini đang trả lời...',
+                                              '${AppAi.name} đang trả lời...',
                                               style: TextStyle(
-                                                color: Color(0xffcfd6ff),
+                                                color: aiColors.text,
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.w700,
                                               ),
@@ -523,7 +506,7 @@ Câu hỏi của người dùng: $question
                                           child: Text(
                                             questionErrorText!,
                                             style: TextStyle(
-                                              color: Color(0xffff7183),
+                                              color: aiColors.red,
                                               fontSize: 13,
                                               height: 1.6,
                                               fontWeight: FontWeight.w600,
@@ -534,7 +517,7 @@ Câu hỏi của người dùng: $question
                                           child: Text(
                                             questionAnswer,
                                             style: TextStyle(
-                                              color: Color(0xffeef1ff),
+                                              color: aiColors.text,
                                               fontSize: 13,
                                               height: 1.6,
                                               fontWeight: FontWeight.w600,

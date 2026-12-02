@@ -230,6 +230,7 @@ class AppSettingsStore {
     }, conflictAlgorithm: ConflictAlgorithm.replace);
     if (SupabaseConfig.isLoggedIn &&
         key != GeminiFlashLiteClient.apiKeySettingKey &&
+        !key.startsWith('txtImport.') &&
         !key.startsWith('sync.')) {
       _syncDebounce?.cancel();
       _syncDebounce = Timer(const Duration(milliseconds: 350), () {

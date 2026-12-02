@@ -30,11 +30,25 @@ import 'package:flutter_time_picker_spinner/flutter_time_picker_spinner.dart';
 import 'package:path/path.dart' as p;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/database/app_database.dart';
+import 'core/network/chatgpt_client.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:record/record.dart';
+import 'package:crypto/crypto.dart' as crypto;
+import 'modules/chat/domain/repository/tutor_repository.dart';
+import 'modules/chat/domain/use_case/ask_tutor.dart';
+import 'modules/selection_tools/domain/speech_practice.dart';
+import 'modules/selection_tools/data/local_speech_repository.dart';
+import 'modules/selection_tools/presentation/selection_tools_cubit.dart';
+import 'modules/selection_tools/presentation/selection_tools_host.dart';
+
+import 'core/widgets/windows_phone_preview.dart';
 import 'core/network/supabase_config.dart';
 import 'core/network/supabase_sync_service.dart';
 import 'core/network/server_log_service.dart';
 import 'core/notifications/vocabulary_reminder_service.dart';
 
+part 'core/network/ai_provider_part.dart';
+part 'features/settings/presentation/pages/chatgpt_settings_part.dart';
 part 'core/theme/app_theme_and_settings_part.dart';
 part 'core/utils/app_helpers_part_01.dart';
 part 'core/utils/txt_import_intake_part.dart';
@@ -114,6 +128,7 @@ Future<void> main() async {
   await VocabularyReminderService.instance.initialize();
   await VocabularyReminderService.instance.refreshEnabledSchedule();
 
+  await AppAi.load();
   runApp(MyApp());
   TxtImportIntake.instance.start();
 }

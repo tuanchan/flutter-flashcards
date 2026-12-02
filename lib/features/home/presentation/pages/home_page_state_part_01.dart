@@ -433,7 +433,7 @@ extension HomePageStatePart01 on _HomePageState {
       );
     }
 
-    return Stack(
+    return RepaintBoundary(child: Stack(
       children: [
         Text(
           logoText,
@@ -448,7 +448,7 @@ extension HomePageStatePart01 on _HomePageState {
         movingBeam(second: false),
         movingBeam(second: true),
       ],
-    );
+    ));
   }
 
   Widget _homeNavButton(String text, VoidCallback onTap) {
@@ -684,40 +684,34 @@ extension HomePageStatePart01 on _HomePageState {
                 ? 2
                 : 2;
         final spacing = constraints.maxWidth < 580 ? 12.0 : 20.0;
-        final width = (constraints.maxWidth - ((columns - 1) * spacing)) / columns;
+        final shownTopics = visibleTopics;
         return Stack(
           children: [
             Positioned.fill(
               child: SizedBox.expand(
                 key: _homeTopicViewportKey,
-                child: SingleChildScrollView(
+                child: CustomScrollView(
                   controller: _homeTopicScrollController,
-                  child: Column(
-                    children: [
-                      this._buildScrollableHomeDashboardHeader(compact),
-                      Wrap(
-                        spacing: spacing,
-                        runSpacing: spacing,
-                        children: [
-                          SizedBox(
-                            width: width,
-                            child: this._buildHomeCourseActionCard(
+                  slivers: [
+                    SliverToBoxAdapter(child: this._buildScrollableHomeDashboardHeader(compact)),
+                    SliverGrid(
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: columns, crossAxisSpacing: spacing,
+                        mainAxisSpacing: spacing,
+                        mainAxisExtent: constraints.maxWidth < 580 ? 140 : 200),
+                      delegate: SliverChildBuilderDelegate((context, index) {
+                        if (index == 0) {
+                          return this._buildHomeCourseActionCard(
                               key: _homeCreateTopicCardKey,
                               icon: Icons.add_rounded,
                               label: 'Tạo chủ đề',
                               onTap: this.openCreateTopicDialog,
-                            ),
-                          ),
-                          ...visibleTopics.map((topic) {
-                            return SizedBox(
-                              width: width,
-                              child: this._buildHomeTopicCard(topic),
-                            );
-                          }),
-                        ],
-                      ),
-                    ],
-                  ),
+                          );
+                        }
+                        return this._buildHomeTopicCard(shownTopics[index - 1]);
+                      }, childCount: shownTopics.length + 1),
+                    ),
+                  ],
                 ),
               ),
             ),

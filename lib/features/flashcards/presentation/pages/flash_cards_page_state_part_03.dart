@@ -138,17 +138,17 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
   void openMicOverlay() {
     final card = currentCard;
     if (card == null) return;
-    showDialog(
-      context: context,
-      barrierColor: Colors.black.withOpacity(0.55),
-      builder: (_) => PronunciationOverlay(
-        targetText: card.term,
-        subText: card.pronunciation.isNotEmpty
-            ? card.pronunciation
-            : card.definition,
-        languageCode: this._getCourseLanguageCode(),
-      ),
-    );
+    if (!_getCourseLanguageCode().toLowerCase().startsWith('en')) {
+      showDialog<void>(context: context,
+        barrierColor: Colors.black.withOpacity(0.55),
+        builder: (_) => PronunciationOverlay(
+          targetText: card.term,
+          subText: card.pronunciation.isNotEmpty ? card.pronunciation : card.definition,
+          languageCode: _getCourseLanguageCode(),
+        ));
+      return;
+    }
+    unawaited(showReadingPractice(context, card.term));
   }
 
 

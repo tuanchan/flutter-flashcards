@@ -381,7 +381,9 @@ class SupabaseSyncService {
   Future<Map<String, int>> _pullAccountTables(Database db, String ownerId) async {
     final counts = <String, int>{};
     for (final table in AccountSyncPages.tables) {
-      final key = 'sync.accountCursor.v3.$ownerId.$table';
+      // Replay the catalog once after preserving parent topics. Older cursors
+      // could checkpoint child pages while a removed parent was still missing.
+      final key = 'sync.accountCursor.v4.$ownerId.$table';
       final saved = await db.transaction((txn) async {
         final dirty = await txn.query('app_settings', columns: const ['key'],
             where: 'key = ?', whereArgs: ['$key:dirty'], limit: 1);
@@ -1191,9 +1193,9 @@ class SupabaseSyncService {
       final ownerId = SupabaseConfig.currentUser?.id;
       if (ownerId != null && AccountSyncPages.tables.contains(entry.table)) {
         await _setLocalSetting(db,
-            'sync.accountCursor.v3.$ownerId.${entry.table}:dirty', '1');
+            'sync.accountCursor.v4.$ownerId.${entry.table}:dirty', '1');
         await db.delete('app_settings', where: 'key = ?',
-            whereArgs: ['sync.accountCursor.v3.$ownerId.${entry.table}']);
+            whereArgs: ['sync.accountCursor.v4.$ownerId.${entry.table}']);
       }
       await ServerLogService.write('sync_v2.conflict', details: {
         'table': entry.table,
@@ -2853,7 +2855,7 @@ $targetWhere
       final currentOwner = SupabaseConfig.currentUser?.id;
       if (currentOwner != null) {
         await _setLocalSetting(db,
-            'sync.accountCursor.v3.$currentOwner.$table:dirty', '1');
+            'sync.accountCursor.v4.$currentOwner.$table:dirty', '1');
       }
       return true;
     }
@@ -4336,6 +4338,7 @@ $targetWhere
         key == 'sync.lastSyncAt' ||
         key == 'sync.catalogSyncAt' ||
         key == 'gemini.apiKey' ||
+        key.startsWith('txtImport.') ||
         key.startsWith('sync.sessionStartedAt.') ||
         key.startsWith('sync.livePushCursor.') ||
         key.startsWith('sync.deltaCursor.') ||
@@ -4572,37 +4575,8 @@ $targetWhere
           .eq('owner_id', ownerId)
           .or(bundledDescriptionFilter);
 
-      final activeCourses = await client
-          .from('courses')
-          .select('topic_id')
-          .eq('owner_id', ownerId)
-          .filter('deleted_at', 'is', null);
-      final usedTopicIds = List<Map<String, dynamic>>.from(activeCourses)
-          .map((row) => row['topic_id']?.toString())
-          .whereType<String>()
-          .toSet();
-      final remoteTopics = await client
-          .from('topics')
-          .select('id,name,deleted_at')
-          .eq('owner_id', ownerId);
-      const bundledTopicNames = {
-        'chủ đề khác',
-        'toeic',
-        'tiếng trung b1',
-      };
-      for (final topic in List<Map<String, dynamic>>.from(remoteTopics)) {
-        final topicId = topic['id']?.toString();
-        final name = _normalizeIdentity(topic['name']);
-        if (topicId != null &&
-            !usedTopicIds.contains(topicId) &&
-            bundledTopicNames.contains(name)) {
-          await client
-              .from('topics')
-              .delete()
-              .eq('owner_id', ownerId)
-              .eq('id', topicId);
-        }
-      }
+      // Never delete topics by display name. A legitimate account topic can
+      // be temporarily empty while paged children are still arriving.
     } catch (error) {
       print('SYNC CLEANUP bundled remote data ERROR: $error');
     }
@@ -4626,16 +4600,6 @@ $targetWhere
         WHERE description LIKE ? OR description LIKE ?
         ''',
         ['%assets/TOEIC/%', '%assets/TOCFL/%'],
-      );
-      await txn.rawDelete(
-        '''
-        DELETE FROM topics
-        WHERE lower(trim(name)) IN (?, ?, ?)
-          AND NOT EXISTS (
-            SELECT 1 FROM courses c WHERE c.topicId = topics.id
-          )
-        ''',
-        ['chủ đề khác', 'toeic', 'tiếng trung b1'],
       );
     });
   }

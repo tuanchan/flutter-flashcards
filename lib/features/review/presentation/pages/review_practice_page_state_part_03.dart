@@ -116,14 +116,14 @@ $cardsJson
 ''';
 
     try {
-      final text = await GeminiFlashLiteClient.generateText(
+      final text = await AppAi.generateText(
         prompt,
         maxOutputTokens: 8192,
         responseMimeType: 'application/json',
       );
       final generated = this._parseGeneratedSentenceQuestions(text);
       if (generated.isEmpty) {
-        throw FormatException('Gemini did not return sentence items');
+        throw FormatException('${AppAi.name} did not return sentence items');
       }
       await this._saveSentenceQuestions(missing, generated);
       for (final item in generated) {
@@ -136,7 +136,7 @@ $cardsJson
       if (mounted) {
         this._showMessage(
           cachedById.isEmpty
-              ? 'Gemini lỗi hoặc hết quota, dùng tạm dữ liệu thẻ'
+              ? '${AppAi.name} lỗi hoặc hết quota, dùng tạm dữ liệu thẻ'
               : 'Thiếu một số câu mới, dùng câu đã lưu trước',
         );
       }

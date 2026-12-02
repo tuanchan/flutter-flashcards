@@ -131,6 +131,9 @@ class _MyAppState extends State<MyApp> {
           theme: ThemeData(
             brightness: Brightness.light,
             scaffoldBackgroundColor: AppColors.bg,
+            colorScheme: ColorScheme.fromSeed(seedColor: AppColors.blue,
+              brightness: Brightness.light,
+              surface: AppColors.panel, onSurface: AppColors.text),
             fontFamily: 'Arial',
             snackBarTheme: SnackBarThemeData(
               backgroundColor: AppColors.border,
@@ -147,6 +150,9 @@ class _MyAppState extends State<MyApp> {
           darkTheme: ThemeData(
             brightness: Brightness.dark,
             scaffoldBackgroundColor: AppColors.bg,
+            colorScheme: ColorScheme.fromSeed(seedColor: AppColors.blue,
+              brightness: Brightness.dark,
+              surface: AppColors.panel, onSurface: AppColors.text),
             fontFamily: 'Arial',
             snackBarTheme: SnackBarThemeData(
               backgroundColor: AppColors.border,
@@ -160,6 +166,9 @@ class _MyAppState extends State<MyApp> {
               ),
             ),
           ),
+          builder: !kIsWeb && Platform.isWindows
+              ? (context, child) => WindowsPhonePreview(child: child!)
+              : null,
           home: AppThemeLoader(child: HomePage()),
           routes: {
             '/login-callback/': (context) => AppThemeLoader(child: HomePage()),

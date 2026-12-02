@@ -215,7 +215,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
           width: 34,
           height: 30,
           alignment: Alignment.center,
-          child: geminiColorIcon(size: 18),
+          child: aiProviderIcon(size: 18),
         ),
       ),
     );

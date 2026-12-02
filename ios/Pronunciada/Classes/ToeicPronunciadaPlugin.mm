@@ -1,0 +1,126 @@
+#import "ToeicPronunciadaPlugin.h"
+
+#include <atomic>
+#include <cstring>
+#include <memory>
+#include <vector>
+#include "pronunciada/csrc/pronunciation-scorer.h"
+
+@implementation ToeicPronunciadaPlugin {
+  std::unique_ptr<pronunciada::PronunciationScorer> _scorer;
+  dispatch_queue_t _queue;
+  std::atomic<uint64_t> _generation;
+  NSString *_modelPath;
+  NSString *_bundlePath;
+}
+
++ (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
+  ToeicPronunciadaPlugin *plugin = [[self alloc] init];
+  plugin->_queue = dispatch_queue_create("toeic.pronunciada.cpu", DISPATCH_QUEUE_SERIAL);
+  plugin->_generation.store(0);
+  NSString *model = [registrar lookupKeyForAsset:@"assets/speech/model.q4.scoring.onnx"];
+  NSString *bundle = [registrar lookupKeyForAsset:@"assets/speech/pronunciada-en.bin"];
+  plugin->_modelPath = [[NSBundle mainBundle] pathForResource:model ofType:nil];
+  plugin->_bundlePath = [[NSBundle mainBundle] pathForResource:bundle ofType:nil];
+  [[NSNotificationCenter defaultCenter] addObserver:plugin
+      selector:@selector(releaseMemory:) name:UIApplicationDidReceiveMemoryWarningNotification object:nil];
+  FlutterMethodChannel *channel = [FlutterMethodChannel methodChannelWithName:@"toeic/pronunciada"
+                                                            binaryMessenger:[registrar messenger]];
+  [registrar addMethodCallDelegate:plugin channel:channel];
+}
+
+- (void)releaseMemory:(NSNotification *)notification {
+  // The serial queue keeps this from destroying a scorer during inference.
+  dispatch_async(_queue, ^{ self->_scorer.reset(); });
+}
+
+- (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
+  if ([call.method isEqualToString:@"status"]) {
+    result(@{ @"available": @(_modelPath != nil && _bundlePath != nil),
+              @"engine": @"Pronunciada 1.1.7 C++", @"offline": @YES });
+    return;
+  }
+  if ([call.method isEqualToString:@"cancel"]) {
+    _generation.fetch_add(1);
+    result(nil);
+    return;
+  }
+  if (![call.method isEqualToString:@"assess"]) {
+    result(FlutterMethodNotImplemented);
+    return;
+  }
+  NSDictionary *args = [call.arguments isKindOfClass:[NSDictionary class]] ? call.arguments : nil;
+  FlutterStandardTypedData *typed = args[@"wav"];
+  NSString *target = args[@"target"];
+  if (![typed isKindOfClass:[FlutterStandardTypedData class]] ||
+      ![target isKindOfClass:[NSString class]] || target.length > 300000 ||
+      typed.data.length < 3244 || typed.data.length > 960044 ||
+      _modelPath == nil || _bundlePath == nil) {
+    result([FlutterError errorWithCode:@"speech_input" message:@"Invalid recording or missing speech assets" details:nil]);
+    return;
+  }
+  // Only normalized PCM from the repository is accepted. Re-check native input
+  // before reading samples; no URLs, arbitrary file paths or network requests.
+  NSData *audio = typed.data;
+  const uint8_t *bytes = static_cast<const uint8_t *>(audio.bytes);
+  auto u16 = [&](size_t i) { return uint16_t(bytes[i]) | (uint16_t(bytes[i + 1]) << 8); };
+  auto u32 = [&](size_t i) { return uint32_t(u16(i)) | (uint32_t(u16(i + 2)) << 16); };
+  if (memcmp(bytes, "RIFF", 4) || memcmp(bytes + 8, "WAVEfmt ", 8) ||
+      memcmp(bytes + 36, "data", 4) || u32(16) != 16 || u16(20) != 1 ||
+      u16(22) != 1 || u32(24) != 16000 || u16(34) != 16 ||
+      u32(40) != audio.length - 44 || (audio.length - 44) % 2 != 0) {
+    result([FlutterError errorWithCode:@"speech_format" message:@"Expected mono 16 kHz PCM WAV" details:nil]);
+    return;
+  }
+  uint64_t generation = _generation.fetch_add(1) + 1;
+  dispatch_async(_queue, ^{
+    @autoreleasepool {
+      NSString *output = nil;
+      NSString *failure = nil;
+      try {
+        if (generation != self->_generation.load()) {
+          failure = @"cancelled";
+        } else {
+          if (!self->_scorer) {
+            pronunciada::PronunciationScorerConfig config;
+            config.model = self->_modelPath.UTF8String;
+            config.bundle = self->_bundlePath.UTF8String;
+            config.num_threads = 2;
+            config.provider = "cpu";
+            config.prosody = true;
+            config.delivery = true;
+            self->_scorer = pronunciada::PronunciationScorer::Create(config);
+          }
+          if (!self->_scorer) {
+            failure = @"engine";
+          } else if (generation == self->_generation.load()) {
+            const uint8_t *pcm = static_cast<const uint8_t *>(audio.bytes) + 44;
+            size_t count = (audio.length - 44) / 2;
+            std::vector<float> samples(count);
+            for (size_t i = 0; i < count; ++i) {
+              int16_t sample = static_cast<int16_t>(uint16_t(pcm[2 * i]) | (uint16_t(pcm[2 * i + 1]) << 8));
+              samples[i] = static_cast<float>(sample) / 32768.0f;
+            }
+            auto scored = self->_scorer->Score(samples.data(), static_cast<int32_t>(count),
+                                               16000, std::string(target.UTF8String), 0.5f);
+            if (!scored.error.empty()) failure = @"score";
+            else output = [NSString stringWithUTF8String:scored.ToJson().c_str()];
+          }
+        }
+      } catch (const std::exception &) {
+        failure = @"engine";
+        self->_scorer.reset();
+      }
+      dispatch_async(dispatch_get_main_queue(), ^{
+        if (generation != self->_generation.load()) {
+          result([FlutterError errorWithCode:@"speech_cancelled" message:@"Scoring cancelled" details:nil]);
+        } else if (failure != nil || output == nil) {
+          result([FlutterError errorWithCode:@"speech_engine" message:@"On-device scoring could not finish" details:nil]);
+        } else {
+          result(output);
+        }
+      });
+    }
+  });
+}
+@end

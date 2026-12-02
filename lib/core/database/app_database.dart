@@ -13,6 +13,7 @@ class AppDatabase {
   static Database? _database;
   bool _syncOutboxReady = false;
   Future<void>? _vocabularyReminderSchemaCheck;
+  Future<void>? _topicSchemaCheck;
 
   Future<Database> get database async {
     if (_database != null) return _database!;
@@ -704,6 +705,13 @@ class AppDatabase {
   }
 
   Future<void> ensureTopicSchema() async {
+    await (_topicSchemaCheck ??= _prepareTopicSchema().catchError((Object error) {
+      _topicSchemaCheck = null;
+      throw error;
+    }));
+  }
+
+  Future<void> _prepareTopicSchema() async {
     final db = await database;
     await _ensureTopicSchema(db);
     await _ensureCourseSyncMetadata(db);
@@ -817,10 +825,13 @@ class AppDatabase {
 
   Future<void> _backfillCourseTopics(Database db) async {
     final now = DateTime.now().toIso8601String();
+    final columns = await db.rawQuery('PRAGMA table_info(courses)');
+    final hasRemoteId = columns.any((c) => c['name'] == 'remoteId');
     final rows = await db.query(
       'courses',
       columns: ['id', 'title', 'description', 'topicId'],
-      where: 'deletedAt IS NULL',
+      where: 'deletedAt IS NULL AND topicId IS NULL' +
+          (hasRemoteId ? " AND COALESCE(remoteId, '') = ''" : ''),
     );
 
     for (final row in rows) {
@@ -835,7 +846,8 @@ class AppDatabase {
       } else if (description.contains('assets/TOCFL/')) {
         topicName = 'Tiếng Trung B1';
       } else {
-        topicName = title.trim().isEmpty ? 'Chủ đề mới' : title.trim();
+        // A missing parent during account catch-up is not a new user topic.
+        topicName = 'Chủ đề khác';
       }
 
       final topicId = await _ensureTopic(db, topicName, now);

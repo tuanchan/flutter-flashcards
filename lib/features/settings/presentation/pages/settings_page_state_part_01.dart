@@ -2,7 +2,12 @@ part of flutterflashcard_main;
 
 extension SettingsPageStatePart01 on _SettingsPageState {
   Widget _buildSettingsPagePage(BuildContext context) {
-    return Scaffold(
+    return Theme(
+      data: Theme.of(context).copyWith(brightness: Brightness.dark,
+        colorScheme: const ColorScheme.dark(primary: Color(0xff9ab9ff),
+          surface: Color(0xff07090d), onSurface: Color(0xfff8fbff),
+          onSurfaceVariant: Color(0xff91a0bd), outline: Color(0xff202634))),
+      child: Scaffold(
       backgroundColor: Color(0xff000000),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -30,6 +35,8 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                 ],
               ),
               SizedBox(height: 18),
+              const ChatGptSettingsCard(),
+              const SizedBox(height: 16),
               this._sectionCard(
                 title: 'Gemini API Key',
                 icon: Icons.key_rounded,
@@ -174,7 +181,7 @@ extension SettingsPageStatePart01 on _SettingsPageState {
           ),
         ),
       ),
-    );
+    ));
   }
 
 
@@ -298,32 +305,8 @@ extension SettingsPageStatePart01 on _SettingsPageState {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        height: 48,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.03),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Color(0xff202634), width: 1.0),
-        ),
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              text,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Color(0xfff8fbff),
-                fontWeight: FontWeight.w800,
-                fontSize: 13.5,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
+    return AppAiButton(text: text, onTap: onTap, colors: AiUiColors.of(context));
+
   }
 
 }

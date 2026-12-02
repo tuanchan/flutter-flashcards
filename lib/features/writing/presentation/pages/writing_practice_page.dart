@@ -987,7 +987,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
     final end = value.lastIndexOf('}');
     if (start >= 0 && end > start) value = value.substring(start, end + 1);
     final decoded = jsonDecode(value);
-    if (decoded is! Map) throw FormatException('Gemini không trả về JSON hợp lệ');
+    if (decoded is! Map) throw FormatException('${AppAi.name} không trả về JSON hợp lệ');
     return Map<String, dynamic>.from(decoded);
   }
 
@@ -1101,7 +1101,7 @@ $vocabularyRule
 Schema:
 {"title":"tiêu đề ngắn","topic":"chủ đề","difficulty":"${info.label}","vietnameseText":"đoạn tiếng Việt","targetText":"đoạn ngôn ngữ đích","targetLanguageName":"$languageName","targetLanguageCode":"$languageCode","usedVocabulary":["từ đã dùng"],"contextNote":"ghi chú ngắn"}
 ''';
-      var raw = await GeminiFlashLiteClient.generateText(
+      var raw = await AppAi.generateText(
         prompt,
         maxOutputTokens: _difficulty == 'advanced' ? 6000 : 2200,
         responseMimeType: 'application/json',
@@ -1127,7 +1127,7 @@ Yêu cầu bắt buộc:
 ${jsonEncode(cards.map((card) => card.term.trim()).where((term) => term.isNotEmpty).toList())}
 - Ngôn ngữ đích là $languageName ($languageCode); zh-TW phải dùng chữ phồn thể.
 ''';
-          raw = await GeminiFlashLiteClient.generateText(
+          raw = await AppAi.generateText(
             repairPrompt,
             maxOutputTokens: 6000,
             responseMimeType: 'application/json',
@@ -1142,7 +1142,7 @@ ${jsonEncode(cards.map((card) => card.term.trim()).where((term) => term.isNotEmp
         }
       }
       if (generated.vietnameseText.isEmpty || generated.targetText.isEmpty) {
-        throw FormatException('Gemini chưa tạo đủ hai đoạn văn');
+        throw FormatException('${AppAi.name} chưa tạo đủ hai đoạn văn');
       }
       if (!mounted) return;
       _clearDictationPlaybackState();
@@ -1190,7 +1190,7 @@ Bài tập: ${jsonEncode({'vietnameseText': script.vietnameseText, 'topic': scri
 Mỗi gợi ý ngắn dưới 18 từ, viết bằng tiếng Việt. Không dịch toàn bộ đoạn.
 Schema: {"keyIdeas":["ý chính"],"wordHints":["từ/cụm từ"],"structureHints":["cấu trúc"]}
 ''';
-      final raw = await GeminiFlashLiteClient.generateText(
+      final raw = await AppAi.generateText(
         prompt,
         maxOutputTokens: 700,
         responseMimeType: 'application/json',
@@ -1275,7 +1275,7 @@ Không đưa các đoạn đúng vào issues, không lặp lại cùng một l�
 type chỉ là grammar, meaning, wording, missing hoặc style.
 Schema: {"score":82,"overallFeedback":"nhận xét","suggestedRewrite":"bản viết hoàn chỉnh","issues":[{"wrongText":"đoạn sai","correction":"sửa thành","explanation":"giải thích","type":"grammar"}]}
 ''';
-      final raw = await GeminiFlashLiteClient.generateText(
+      final raw = await AppAi.generateText(
         prompt,
         maxOutputTokens: 1600,
         responseMimeType: 'application/json',
@@ -2351,7 +2351,7 @@ Cách trả lời:
               Icons.auto_awesome_rounded,
               _busy ? null : _generate,
               primary: false,
-              iconWidget: geminiColorIcon(size: 19),
+              iconWidget: aiProviderIcon(size: 19),
             ),
           ),
           SizedBox(height: 10),
@@ -3345,7 +3345,7 @@ Cách trả lời:
                   Icons.fact_check_outlined,
                   _busy ? null : _gradeWriting,
                   primary: false,
-                  iconWidget: geminiColorIcon(size: 19),
+                  iconWidget: aiProviderIcon(size: 19),
                 ),
               ],
             ),

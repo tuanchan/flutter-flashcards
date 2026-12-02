@@ -391,10 +391,10 @@ extension ReviewPracticePageStatePart05 on _ReviewPracticePageState {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      geminiColorIcon(size: 42),
+                      aiProviderIcon(size: 42),
                       SizedBox(height: 16),
                       Text(
-                        'Gemini đang chấm tự luận...',
+                        '${AppAi.name} đang chấm tự luận...',
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: Colors.white,
@@ -427,7 +427,7 @@ extension ReviewPracticePageStatePart05 on _ReviewPracticePageState {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     _geminiTextResultScript.trim().isNotEmpty
-                        ? geminiColorIcon(size: 42)
+                        ? aiProviderIcon(size: 42)
                         : Icon(
                             Icons.emoji_events_outlined,
                             color: Color(0xff4257ff),

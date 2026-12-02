@@ -40,6 +40,11 @@ jobs:
       - name: Get packages from lockfile
         run: flutter pub get --enforce-lockfile
 
+      - name: Prepare pinned Pronunciada model
+        run: |
+          python3 -m pip install numpy
+          python3 tool/prepare_pronunciada.py
+
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
 
@@ -50,6 +55,10 @@ jobs:
 
       - name: Configure Flutter iOS release
         run: flutter build ios --config-only --release --no-codesign
+
+      - name: Install native pronunciation framework
+        working-directory: ios
+        run: pod install
 
       - name: Build iOS app unsigned
         run: |
