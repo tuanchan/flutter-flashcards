@@ -1,4 +1,5 @@
 #import "ToeicPronunciadaPlugin.h"
+#import "FlashCardsTextFrontend.h"
 
 #include <atomic>
 #include <cstring>
@@ -12,6 +13,8 @@
   std::atomic<uint64_t> _generation;
   NSString *_modelPath;
   NSString *_bundlePath;
+  NSDictionary<NSString *, NSString *> *_bundles;
+  NSString *_scorerLanguage;
 }
 
 + (void)registerWithRegistrar:(NSObject<FlutterPluginRegistrar> *)registrar {
@@ -22,6 +25,13 @@
   NSString *bundle = [registrar lookupKeyForAsset:@"assets/speech/pronunciada-en.bin"];
   plugin->_modelPath = [[NSBundle mainBundle] pathForResource:model ofType:nil];
   plugin->_bundlePath = [[NSBundle mainBundle] pathForResource:bundle ofType:nil];
+  NSMutableDictionary *bundles = [NSMutableDictionary dictionary];
+  for (NSString *language in @[@"en", @"de", @"ja", @"zh", @"ko"]) {
+    NSString *key = [registrar lookupKeyForAsset:[NSString stringWithFormat:@"assets/speech/pronunciada-%@.bin", language]];
+    NSString *path = [[NSBundle mainBundle] pathForResource:key ofType:nil];
+    if (path) bundles[language] = path;
+  }
+  plugin->_bundles = bundles;
   [[NSNotificationCenter defaultCenter] addObserver:plugin
       selector:@selector(releaseMemory:) name:UIApplicationDidReceiveMemoryWarningNotification object:nil];
   FlutterMethodChannel *channel = [FlutterMethodChannel methodChannelWithName:@"toeic/pronunciada"
@@ -36,7 +46,9 @@
 
 - (void)handleMethodCall:(FlutterMethodCall *)call result:(FlutterResult)result {
   if ([call.method isEqualToString:@"status"]) {
-    result(@{ @"available": @(_modelPath != nil && _bundlePath != nil),
+    NSString *language = [call.arguments isKindOfClass:[NSDictionary class]] ? call.arguments[@"language"] : @"en";
+    result(@{ @"available": @(_modelPath != nil && _bundles[language ?: @"en"] != nil),
+              @"languages": _bundles.allKeys,
               @"engine": @"Pronunciada 1.1.7 C++", @"offline": @YES });
     return;
   }
@@ -52,10 +64,15 @@
   NSDictionary *args = [call.arguments isKindOfClass:[NSDictionary class]] ? call.arguments : nil;
   FlutterStandardTypedData *typed = args[@"wav"];
   NSString *target = args[@"target"];
+  NSString *language = args[@"language"] ?: @"en";
+  NSString *reference = args[@"text"];
+  NSString *bundlePath = _bundles[language];
   if (![typed isKindOfClass:[FlutterStandardTypedData class]] ||
       ![target isKindOfClass:[NSString class]] || target.length > 300000 ||
       typed.data.length < 3244 || typed.data.length > 960044 ||
-      _modelPath == nil || _bundlePath == nil) {
+      _modelPath == nil || bundlePath == nil ||
+      (![language isEqualToString:@"en"] &&
+       (![reference isKindOfClass:[NSString class]] || reference.length == 0 || reference.length > 1500))) {
     result([FlutterError errorWithCode:@"speech_input" message:@"Invalid recording or missing speech assets" details:nil]);
     return;
   }
@@ -78,13 +95,23 @@
       NSString *output = nil;
       NSString *failure = nil;
       try {
+        NSString *scoringTarget = target;
+        if (![language isEqualToString:@"en"]) {
+          NSError *error = nil;
+          scoringTarget = FlashCardsPronunciationTarget(reference, language, &error);
+          if (!scoringTarget) failure = @"text_frontend";
+        }
+        if (![self->_scorerLanguage isEqualToString:language]) {
+          self->_scorer.reset();
+          self->_scorerLanguage = language;
+        }
         if (generation != self->_generation.load()) {
           failure = @"cancelled";
-        } else {
+        } else if (failure == nil) {
           if (!self->_scorer) {
             pronunciada::PronunciationScorerConfig config;
             config.model = self->_modelPath.UTF8String;
-            config.bundle = self->_bundlePath.UTF8String;
+            config.bundle = bundlePath.UTF8String;
             config.num_threads = 2;
             config.provider = "cpu";
             config.prosody = true;
@@ -102,7 +129,7 @@
               samples[i] = static_cast<float>(sample) / 32768.0f;
             }
             auto scored = self->_scorer->Score(samples.data(), static_cast<int32_t>(count),
-                                               16000, std::string(target.UTF8String), 0.5f);
+                                               16000, std::string(scoringTarget.UTF8String), 0.5f);
             if (!scored.error.empty()) failure = @"score";
             else output = [NSString stringWithUTF8String:scored.ToJson().c_str()];
           }

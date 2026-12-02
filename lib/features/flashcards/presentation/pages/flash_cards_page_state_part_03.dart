@@ -138,7 +138,7 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
   void openMicOverlay() {
     final card = currentCard;
     if (card == null) return;
-    if (!_getCourseLanguageCode().toLowerCase().startsWith('en')) {
+    if (!LocalSpeechRepository.supports(_getCourseLanguageCode())) {
       showDialog<void>(context: context,
         barrierColor: Colors.black.withOpacity(0.55),
         builder: (_) => PronunciationOverlay(
@@ -148,7 +148,8 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
         ));
       return;
     }
-    unawaited(showReadingPractice(context, card.term));
+    unawaited(showReadingPractice(context, card.term,
+        languageCode: _getCourseLanguageCode()));
   }
 
 

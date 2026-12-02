@@ -113,18 +113,20 @@ class _SelectionToolsHostState extends State<SelectionToolsHost> {
 
 class PronunciationPopup extends StatelessWidget {
   final String text;
+  final String languageCode;
   final SelectionToolsCubit cubit;
   final VoidCallback onClose;
-  const PronunciationPopup({super.key, required this.text, required this.cubit, required this.onClose});
+  const PronunciationPopup({super.key, required this.text, required this.cubit, required this.onClose, this.languageCode = 'en-US'});
   @override
   Widget build(BuildContext context) => BlocProvider.value(
     value: cubit,
-    child: _FloatingSelectionTools(text: text, speaking: true, onClose: onClose, onDrag: (_) {}),
+    child: _FloatingSelectionTools(text: text, languageCode: languageCode, speaking: true, onClose: onClose, onDrag: (_) {}),
   );
 }
 
 class _FloatingSelectionTools extends StatefulWidget {
   final String text;
+  final String languageCode;
   final bool speaking;
   final VoidCallback onClose;
   final ValueChanged<Offset> onDrag;
@@ -134,6 +136,7 @@ class _FloatingSelectionTools extends StatefulWidget {
     required this.speaking,
     required this.onClose,
     required this.onDrag,
+    this.languageCode = 'en-US',
   });
   @override
   State<_FloatingSelectionTools> createState() =>
@@ -151,13 +154,15 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
   Future<void> _speak(String word) async {
     try {
       await _tts.stop();
-      await _tts.setLanguage('en-US');
+      final locale = widget.languageCode.replaceAll('_', '-');
+      await _tts.setLanguage(const {'en': 'en-US', 'de': 'de-DE', 'ja': 'ja-JP',
+        'ko': 'ko-KR', 'zh': 'zh-CN'}[locale] ?? locale);
       await _tts.setSpeechRate(.45);
       await _tts.speak(word);
     } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Không phát được giọng đọc tiếng Anh.')),
+          const SnackBar(content: Text('Không phát được giọng đọc. Kiểm tra gói giọng nói của thiết bị.')),
         );
       }
     }

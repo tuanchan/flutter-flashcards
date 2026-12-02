@@ -53,6 +53,7 @@ app.*.map.json
 /assets/speech/*.bin
 /assets/speech/*.gz
 /assets/speech/manifest.json
+/ios/Pronunciada/Generated/
 /artifacts/
 __pycache__/
 *.pyc

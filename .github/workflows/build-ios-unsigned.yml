@@ -45,6 +45,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/pronunciada-venv"
           "$RUNNER_TEMP/pronunciada-venv/bin/python" -m pip install numpy
           "$RUNNER_TEMP/pronunciada-venv/bin/python" tool/prepare_pronunciada.py
+          "$RUNNER_TEMP/pronunciada-venv/bin/python" -m pip install 'pyopenjtalk-plus==0.4.1.post10'
+          "$RUNNER_TEMP/pronunciada-venv/bin/python" tool/prepare_multilingual_speech.py
 
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons

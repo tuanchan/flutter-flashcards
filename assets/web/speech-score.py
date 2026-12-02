@@ -18,7 +18,10 @@ def main():
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as file:
             path = file.name
             file.write(audio)
-        result = pronunciada.score(path, text, lang='en')
+        language = request.get('language', 'en').lower().replace('_', '-').split('-')[0]
+        if language not in {'en', 'de', 'ja', 'zh', 'ko'}:
+            raise ValueError('Unsupported pronunciation language')
+        result = pronunciada.score(path, text, lang=language)
         from pronunciada.tips import tips
         items = result.coaching(sensitivity='balanced')
         document = to_azure(result, coaching_items=items)

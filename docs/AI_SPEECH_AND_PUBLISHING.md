@@ -18,14 +18,26 @@ image. The three supplied reference images define this visual brief; they are
 not bundled into the app or uploaded automatically.
 
 Reading practice uses the TOEIC popup, Cubit, microphone selection and real
-Pronunciada scorer. This inherited model is **English**, not a Chinese/Korean
-pronunciation model. Windows uses the existing `%LOCALAPPDATA%/ToeicSpeech`
-environment. Non-English courses keep their existing speech-recognition popup,
-as requested, instead of sending them to the English scoring model.
+Pronunciada scorer for English, German, Japanese, Mandarin and Korean. Both
+Traditional (`zh-TW`/`zh-Hant`) and Simplified (`zh-CN`/`zh-Hans`) use Mandarin
+phoneme/tone scoring; the card text is preserved. This is not Cantonese scoring.
+Other languages retain the old speech-recognition popup.
+Windows prefers its own `%LOCALAPPDATA%/FlashCardsSpeech` environment installed
+by `setup_speech.bat`, with the former ToeicSpeech installation as a fallback.
+The shared acoustic weights are prepared during setup, before recording.
 iOS builds prepare the pinned model with
 `python tool/prepare_pronunciada.py`, and link the vendored C++ scorer/ONNX
-framework through CocoaPods. Minimum iOS is 15.1. License notices are retained.
-No speech recording is uploaded to GPT or Gemini.
+framework through CocoaPods. `tool/prepare_multilingual_speech.py` exports four
+additional language bundles and embeds CPython 3.13 for the upstream German,
+Chinese and Korean text rules, with the Chinese dictionaries included. Japanese
+uses the native Open JTalk frontend and its bundled dictionary; optional
+pyopenjtalk-plus neural reading corrections are not included on iOS, so rare
+ambiguous readings may differ from Windows. Japanese pitch accent is not scored.
+Python binary modules follow the framework packaging documented by CPython.
+All computation stays on device; the existing C++ scorer performs inference.
+Minimum iOS is 15.1. License notices are retained.
+No speech recording is uploaded to GPT or Gemini. Model support alone does not
+establish pronunciation accuracy on a particular device or learner.
 
 On iPhone, TXT files placed in the app's Documents folder or its Inbox are
 checked on resume and every three seconds while foregrounded. A file must be

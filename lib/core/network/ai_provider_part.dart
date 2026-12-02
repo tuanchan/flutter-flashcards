@@ -152,13 +152,15 @@ class _PopupTutorRepository implements TutorRepository {
   void cancel() => _cancelled = true;
 }
 
-Future<void> showReadingPractice(BuildContext context, String text) async {
+Future<void> showReadingPractice(BuildContext context, String text,
+    {String languageCode = 'en'}) async {
   final colors = AiUiColors.of(context);
   final tutor = _PopupTutorRepository();
   final cubit = SelectionToolsCubit(
     ask: AskTutor(tutor),
     speech: SpeechPractice(
       LocalSpeechRepository(
+        languageCode: languageCode,
         storage: const FlutterSecureStorage(),
         recorder: AudioRecorder(),
       ),
@@ -181,6 +183,7 @@ Future<void> showReadingPractice(BuildContext context, String text) async {
           child: Theme(
             data: ThemeData.from(colorScheme: colors.scheme),
             child: PronunciationPopup(
+              languageCode: languageCode,
               text: text,
               cubit: cubit,
               onClose: () => Navigator.pop(dialogContext),

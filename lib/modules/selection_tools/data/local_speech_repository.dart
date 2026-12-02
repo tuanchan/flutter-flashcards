@@ -11,7 +11,23 @@ import 'english_pronunciation_targets.dart';
 class LocalSpeechRepository implements SpeechPracticeRepository {
   final FlutterSecureStorage storage;
   final AudioRecorder recorder;
-  LocalSpeechRepository({required this.storage, required this.recorder});
+  final String language;
+  LocalSpeechRepository({required this.storage, required this.recorder,
+    String languageCode = 'en'}) : language = normalizeLanguage(languageCode);
+  static String normalizeLanguage(String code) {
+    final language = code.toLowerCase().replaceAll('_', '-').split('-').first;
+    if (!const ['en', 'de', 'ja', 'zh', 'ko'].contains(language)) {
+      throw ArgumentError.value(code, 'languageCode');
+    }
+    return language;
+  }
+  static bool supports(String code) => const ['en', 'de', 'ja', 'zh', 'ko']
+      .contains(code.toLowerCase().replaceAll('_', '-').split('-').first);
+  static File _python() {
+    final base = Platform.environment['LOCALAPPDATA'];
+    final own = File('$base/FlashCardsSpeech/venv/Scripts/python.exe');
+    return own.existsSync() ? own : File('$base/ToeicSpeech/venv/Scripts/python.exe');
+  }
   static const _native = MethodChannel('toeic/pronunciada');
   File? _audio;
   bool _disposed = false;
@@ -22,13 +38,13 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
   Future<SpeechSettings> settings() async {
     if (Platform.isIOS) {
       try {
-        final status = await _native.invokeMapMethod<String, dynamic>('status');
+        final status = await _native.invokeMapMethod<String, dynamic>('status', {'language': language});
         if (status?['available'] != true) {
           throw const FormatException(
-            'Bản app thiếu model Pronunciada. Hãy cài bản IPA đầy đủ.',
+            'Bản app thiếu gói ngôn ngữ Pronunciada. Hãy cài bản IPA đa ngôn ngữ đầy đủ.',
           );
         }
-        return const SpeechSettings('Pronunciada C++ · trên iPhone', true);
+        return SpeechSettings('Pronunciada · $language · offline trên iPhone', true);
       } on PlatformException {
         throw const FormatException(
           'Chưa mở được bộ chấm Pronunciada trên iPhone.',
@@ -40,10 +56,8 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
       }
     }
     if (Platform.isWindows) {
-      final python = File(
-        '${Platform.environment['LOCALAPPDATA']}/ToeicSpeech/venv/Scripts/python.exe',
-      );
-      return SpeechSettings('Pronunciada · trên máy', await python.exists());
+      final python = _python();
+      return SpeechSettings('Pronunciada · $language · offline trên máy', await python.exists());
     }
     throw const FormatException(
       'Bộ chấm cục bộ hiện hỗ trợ iPhone và Windows.',
@@ -83,10 +97,10 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
     final available = await settings();
     if (!available.configured) {
       throw const FormatException(
-        'Chạy setup-speech.bat của ToeicDesk để cài bộ chấm Pronunciada.',
+        'Chạy setup_speech.bat của Flash Cards để cài bộ chấm Pronunciada.',
       );
     }
-    if (Platform.isIOS) await EnglishPronunciationTargets.load();
+    if (Platform.isIOS && language == 'en') await EnglishPronunciationTargets.load();
     if (!await recorder.hasPermission()) {
       throw const FormatException(
         'Chưa được cấp quyền microphone. Kiểm tra quyền trong cài đặt thiết bị.',
@@ -126,13 +140,15 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
         );
       }
       if (Platform.isIOS) {
-        final targets = await EnglishPronunciationTargets.load();
-        final target = targets.build(reference);
+        final target = language == 'en'
+            ? (await EnglishPronunciationTargets.load()).build(reference) : '';
         if (_disposed) throw const FormatException('Đã đóng luyện nói.');
         try {
           final raw = await _native.invokeMethod<String>('assess', {
             'wav': bytes,
             'target': target,
+            'text': reference,
+            'language': language,
           });
           if (_disposed) throw const FormatException('Đã đóng luyện nói.');
           if (raw == null) {
@@ -147,12 +163,10 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
           );
         }
       }
-      final python = File(
-        '${Platform.environment['LOCALAPPDATA']}/ToeicSpeech/venv/Scripts/python.exe',
-      );
+      final python = _python();
       if (!await python.exists()) {
         throw const FormatException(
-          'Chạy setup-speech.bat của ToeicDesk để cài bộ chấm miễn phí.',
+          'Chạy setup_speech.bat của Flash Cards để cài bộ chấm miễn phí.',
         );
       }
       final directory = await getTemporaryDirectory();
@@ -170,7 +184,7 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
       final output = process.stdout.transform(utf8.decoder).join();
       final errors = process.stderr.drain<void>();
       process.stdin.write(
-        jsonEncode({'text': reference, 'audio': base64Encode(bytes)}),
+        jsonEncode({'text': reference, 'audio': base64Encode(bytes), 'language': language}),
       );
       await process.stdin.close();
       final code = await process.exitCode.timeout(
