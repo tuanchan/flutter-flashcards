@@ -1,5 +1,4 @@
 import UIKit
-import UniformTypeIdentifiers
 
 final class ShareViewController: UIViewController {
   private let titleField = UITextField()
@@ -30,8 +29,8 @@ final class ShareViewController: UIViewController {
     view.addSubview(stack)
     NSLayoutConstraint.activate([stack.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 20), stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20), stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20)])
     let items = extensionContext?.inputItems as? [NSExtensionItem] ?? []
-    guard let provider = items.flatMap({ $0.attachments ?? [] }).first(where: { $0.hasItemConformingToTypeIdentifier(UTType.plainText.identifier) }) else { status.text = "Kh?ng t?m th?y file TXT."; return }
-    provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { [weak self] item, error in
+    guard let provider = items.flatMap({ $0.attachments ?? [] }).first(where: { $0.hasItemConformingToTypeIdentifier("public.plain-text") }) else { status.text = "Kh?ng t?m th?y file TXT."; return }
+    provider.loadItem(forTypeIdentifier: "public.plain-text", options: nil) { [weak self] item, error in
       var text: String?
       var name = "Import TXT"
       if let url = item as? URL {

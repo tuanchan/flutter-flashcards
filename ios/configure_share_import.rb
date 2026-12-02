@@ -17,6 +17,7 @@ unless target
 end
 target.build_configurations.each do |config|
   config.build_settings.merge!({
+    'PRODUCT_NAME' => '$(TARGET_NAME)',
     'PRODUCT_BUNDLE_IDENTIFIER' => 'com.example.flutterflashcard.ShareImport',
     'INFOPLIST_FILE' => 'ShareImport/Info.plist',
     'CODE_SIGN_ENTITLEMENTS' => 'ShareImport/ShareImport.entitlements',
