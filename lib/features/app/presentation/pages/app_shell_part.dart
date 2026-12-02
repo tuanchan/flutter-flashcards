@@ -215,6 +215,7 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
         await _startSessionAndCatchUp();
       } else {
         await _retryOutboxSafely();
+        await SupabaseSyncService.instance.catchUpAccountChanges();
       }
     } catch (error) {
       debugPrint('ACCOUNT SYNC RETRY ERROR: $error');
@@ -241,28 +242,24 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
         newLogin: newLogin,
       );
       if (!SupabaseConfig.isLoggedIn) return;
-      // Upload durable offline answers before reading the cloud snapshot.
-      // If the network is still unavailable this safely leaves the markers in
-      // SQLite so they can be retried before a later replacement download.
-      await _retryOutboxSafely();
+      // Uploads have their own durable queue. Do not make a first account view
+      // wait behind an offline upload backlog.
+      unawaited(_retryOutboxSafely());
       final hasSnapshot =
           await SupabaseSyncService.instance.hasReusableLocalSnapshot();
       if (!fullSnapshot && hasSnapshot) {
-        // A Windows resume only needs the v2 delta missed while suspended.
-        // Reopening the channel triggers sync_v2_changes_since; downloading
-        // the full 60k-row account snapshot here blocks Realtime/UI updates.
+        // Resume from committed per-table checkpoints while keeping the cache
+        // visible. A reconnect must not replace the full local dataset.
         SupabaseSyncService.instance.restartRealtimeSync();
-        await _retryOutboxSafely();
+        await SupabaseSyncService.instance.catchUpAccountChanges();
         return;
       }
       final ownerId = SupabaseConfig.currentUser?.id;
       if (hasSnapshot) {
-        // beginAuthenticatedSession already opened Realtime. Its subscribed
-        // callback applies sync_v2_changes_since, so a normal app start keeps
-        // the existing local snapshot visible and catches up only the delta.
+        // Realtime and paged catch-up share the local cache. Neither clears it.
         _lastCatchUpAt = DateTime.now();
         _lastCatchUpOwnerId = ownerId;
-        await _retryOutboxSafely();
+        await SupabaseSyncService.instance.catchUpAccountChanges();
         return;
       }
       final now = DateTime.now();
@@ -274,10 +271,9 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
         await _retryOutboxSafely();
         return;
       }
-      // Realtime only delivers events while this process is connected.
-      // On startup/real resume, use the server snapshot as the source of truth
-      // after durable local mutations have been uploaded above.
-      final result = await SupabaseSyncService.instance.syncAll();
+      // Bootstrap visible catalog data first; study history is not on the
+      // critical path to opening topics and flashcards after login.
+      final result = await SupabaseSyncService.instance.syncAccountCatalog();
       if (!result.hasError) {
         _lastCatchUpAt = DateTime.now();
         _lastCatchUpOwnerId = ownerId;

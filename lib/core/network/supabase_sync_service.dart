@@ -8,8 +8,9 @@ import 'package:sqflite/sqflite.dart';
 import '../database/app_database.dart';
 import 'server_log_service.dart';
 import 'supabase_config.dart';
+import 'account_sync_cursor.dart';
 
-enum _SyncOperation { pullReplace, merge, livePush }
+enum _SyncOperation { pullReplace, merge, livePush, catalog }
 
 class _SyncCancelled implements Exception {}
 
@@ -122,6 +123,7 @@ class SupabaseSyncService {
   int _learningSyncPauseCount = 0;
   _SyncOperation? _deferredSyncOperation;
   bool _resumingDeferredWork = false;
+  Future<void>? _accountDeltaFuture;
 
   bool get isSyncing => _isSyncing;
   bool get isSyncCancellationRequested => _cancelSyncRequested;
@@ -322,6 +324,102 @@ class SupabaseSyncService {
 
   Future<SyncResult> mergeAll() => _startManualSync(_SyncOperation.merge);
 
+  /// Load the visible account data without waiting for the entire study history.
+  /// Each page is persisted and notifies the UI as soon as it arrives.
+  Future<SyncResult> syncAccountCatalog() => _startSync(_SyncOperation.catalog);
+
+  Future<void> catchUpAccountChanges() async {
+    if (!SupabaseConfig.isLoggedIn || _isSyncing || isLearningSyncPaused) return;
+    await beginAuthenticatedSession();
+    if (await hasReusableLocalSnapshot()) {
+      await _catchUpAfterRealtimeReconnect();
+    }
+  }
+
+  Future<SyncResult> _syncAccountCatalogOnce() async {
+    _isSyncing = true;
+    _lastSyncError = null;
+    final startedAt = DateTime.now().toUtc().toIso8601String();
+    var pulled = 0;
+    var courses = 0;
+    var cards = 0;
+    var succeeded = false;
+    try {
+      await beginAuthenticatedSession();
+      final ownerId = SupabaseConfig.currentUser!.id;
+      final db = await AppDatabase.instance.database;
+      await AppDatabase.instance.ensureTopicSchema();
+      await _loadLocalIdentityMaps(db);
+      final counts = await _pullAccountTables(db, ownerId);
+      pulled = counts.values.fold(0, (total, count) => total + count);
+      courses = counts['courses'] ?? 0;
+      cards = counts['cards'] ?? 0;
+      if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
+      // Keep the start boundary so changes made during loading are replayed.
+      await _setLocalSetting(db, 'sync.catalogSyncAt', startedAt);
+      succeeded = true;
+      return SyncResult(
+        pushed: 0, pulled: pulled, pulledCourses: courses, pulledCards: cards,
+      );
+    } catch (error) {
+      _lastSyncError = error.toString();
+      await ServerLogService.write('catalog.load_error', details: {'error': error});
+      return SyncResult(
+        pushed: 0, pulled: pulled, pulledCourses: courses, pulledCards: cards,
+        error: error.toString(),
+      );
+    } finally {
+      _isSyncing = false;
+      _activeSync = null;
+      if (succeeded) {
+        startRealtimeSync();
+        unawaited(_catchUpAfterRealtimeReconnect());
+      }
+    }
+  }
+
+  Future<Map<String, int>> _pullAccountTables(Database db, String ownerId) async {
+    final counts = <String, int>{};
+    for (final table in AccountSyncPages.tables) {
+      final key = 'sync.accountCursor.v3.$ownerId.$table';
+      final saved = await db.transaction((txn) async {
+        final dirty = await txn.query('app_settings', columns: const ['key'],
+            where: 'key = ?', whereArgs: ['$key:dirty'], limit: 1);
+        if (dirty.isNotEmpty) {
+          await txn.delete('app_settings', where: 'key IN (?, ?)',
+              whereArgs: [key, '$key:dirty']);
+          return <Map<String, Object?>>[];
+        }
+        return txn.query('app_settings', columns: const ['value'],
+            where: 'key = ?', whereArgs: [key], limit: 1);
+      });
+      AccountSyncCursor? cursor;
+      if (saved.isNotEmpty) {
+        try { cursor = AccountSyncCursor.fromJson(jsonDecode('${saved.first['value']}')); }
+        catch (_) { /* A corrupt checkpoint is recovered by an idempotent pull. */ }
+      }
+      final upper = await AccountSyncPages.upperBound(SupabaseConfig.client, ownerId, table);
+      if (upper == null) continue;
+      while (true) {
+        _throwIfSyncCancelled();
+        if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
+        final page = await AccountSyncPages.read(
+          SupabaseConfig.client, ownerId, table, cursor, upper,
+        );
+        if (page.isEmpty) break;
+        await _applyDeltaRows(db, ownerId, table, page);
+        if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
+        // Replaying a committed page after a crash is safe. Saving a cursor
+        // before its rows are committed would permanently skip those rows.
+        cursor = AccountSyncCursor.fromRow(page.last);
+        await _setLocalSetting(db, key, jsonEncode(cursor.toJson()));
+        counts[table] = (counts[table] ?? 0) + page.length;
+        if (page.length < AccountSyncPages.pageSize) break;
+      }
+    }
+    return counts;
+  }
+
   Future<SyncResult> _startManualSync(_SyncOperation operation) async {
     if (isLearningSyncPaused) {
       _deferFullSync(operation);
@@ -354,6 +452,13 @@ class SupabaseSyncService {
     }
     final active = _activeSync;
     if (active != null) return active;
+    final delta = _accountDeltaFuture;
+    if (delta != null) {
+      return delta.then((_) => _startSync(
+        operation, bypassStudyPushWait: bypassStudyPushWait,
+        allowWhileLearning: allowWhileLearning,
+      ));
+    }
     if (_isPushingStudyData && !bypassStudyPushWait) {
       return _studySyncTail.then(
         (_) => _startSync(
@@ -1071,11 +1176,25 @@ class SupabaseSyncService {
           'status': 'conflict',
           'lastError': text,
           if (remote != null)
-            'payload': jsonEncode({'conflict_remote': remote}),
+            'payload': jsonEncode({
+              'conflict_remote': remote,
+              'conflict_local': entry.payload ??
+                  (AccountSyncPages.tables.contains(entry.table)
+                      ? await db.query(entry.table, where: 'id = ?',
+                          whereArgs: [entry.entityId], limit: 1)
+                      : null),
+            }),
         },
         where: 'kind = ? AND entityId = ? AND mutationId = ?',
         whereArgs: [entry.kind, entry.entityId, entry.mutationId],
       );
+      final ownerId = SupabaseConfig.currentUser?.id;
+      if (ownerId != null && AccountSyncPages.tables.contains(entry.table)) {
+        await _setLocalSetting(db,
+            'sync.accountCursor.v3.$ownerId.${entry.table}:dirty', '1');
+        await db.delete('app_settings', where: 'key = ?',
+            whereArgs: ['sync.accountCursor.v3.$ownerId.${entry.table}']);
+      }
       await ServerLogService.write('sync_v2.conflict', details: {
         'table': entry.table,
         'entityId': entry.entityId,
@@ -1938,14 +2057,18 @@ $targetWhere
     final rows = await db.query(
       'app_settings',
       columns: const ['key', 'value'],
-      where: 'key IN (?, ?)',
-      whereArgs: const ['sync.localBoundOwnerId', 'sync.lastSyncAt'],
+      where: 'key IN (?, ?, ?)',
+      whereArgs: const [
+        'sync.localBoundOwnerId', 'sync.lastSyncAt', 'sync.catalogSyncAt',
+      ],
     );
     final values = <String, String>{
       for (final row in rows)
         if (row['key'] != null) '${row['key']}': '${row['value'] ?? ''}',
     };
-    final snapshotAt = DateTime.tryParse(values['sync.lastSyncAt'] ?? '');
+    final snapshotAt = DateTime.tryParse(
+      values['sync.catalogSyncAt'] ?? values['sync.lastSyncAt'] ?? '',
+    );
     return values['sync.localBoundOwnerId'] == user.id && snapshotAt != null;
   }
 
@@ -2013,84 +2136,39 @@ $targetWhere
     });
   }
 
-  Future<void> _catchUpAfterRealtimeReconnect() async {
-    if (!SupabaseConfig.isLoggedIn || _isSyncing) return;
-    final db = await AppDatabase.instance.database;
-    final user = SupabaseConfig.currentUser!;
-    final key = 'sync.deltaCursor.v2.${user.id}';
-    final saved = await db.query(
-      'app_settings',
-      columns: const ['value'],
-      where: 'key = ?',
-      whereArgs: [key],
-      limit: 1,
-    );
-    final snapshotRows = await db.query(
-      'app_settings',
-      columns: const ['value'],
-      where: 'key = ?',
-      whereArgs: const ['sync.lastSyncAt'],
-      limit: 1,
-    );
-    final snapshotAt = snapshotRows.isEmpty
-        ? null
-        : DateTime.tryParse('${snapshotRows.first['value'] ?? ''}');
-    final cursor = saved.isEmpty
-        ? (snapshotAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true))
-              .subtract(const Duration(seconds: 5))
-              .toUtc()
-        : (DateTime.tryParse(saved.first['value']?.toString() ?? '') ??
-                  DateTime.now().subtract(const Duration(minutes: 5)))
-              .subtract(const Duration(seconds: 5))
-              .toUtc();
-    final upperCursor = DateTime.now().toUtc();
+  Future<void> _catchUpAfterRealtimeReconnect() {
+    final active = _accountDeltaFuture;
+    if (active != null) return active;
+    if (!SupabaseConfig.isLoggedIn || _isSyncing ||
+        _isPushingStudyData || isLearningSyncPaused ||
+        _sessionOwnerId != SupabaseConfig.currentUser?.id) {
+      return Future<void>.value();
+    }
+    final task = _pullAccountDeltaOnce();
+    _accountDeltaFuture = task;
+    return task.whenComplete(() => _accountDeltaFuture = null);
+  }
+
+  Future<void> _pullAccountDeltaOnce() async {
     _isSyncing = true;
+    _cancelSyncRequested = false;
     final previousOperation = _operation;
-    _operation = _SyncOperation.pullReplace;
+    _operation = _SyncOperation.catalog;
     try {
-      final response = await SupabaseConfig.client.rpc(
-        'sync_v2_changes_since',
-        params: {'p_since': cursor.toIso8601String()},
-      );
-      final items = response is List ? response : const [];
-      final grouped = <String, List<Map<String, dynamic>>>{};
-      for (final item in items) {
-        if (item is! Map) continue;
-        final map = Map<String, dynamic>.from(item);
-        final table = map['table_name']?.toString() ?? '';
-        final row = map['row_data'];
-        if (row is Map) {
-          grouped
-              .putIfAbsent(table, () => <Map<String, dynamic>>[])
-              .add(Map<String, dynamic>.from(row));
-        }
-      }
-      for (final table in const [
-        'topics',
-        'courses',
-        'cards',
-        'card_examples',
-        'review_states',
-      ]) {
-        final rows = grouped[table];
-        if (rows == null || rows.isEmpty) continue;
-        await _applyDeltaRows(db, user.id, table, rows);
-      }
-      await _setLocalSetting(db, key, upperCursor.toIso8601String());
-      if (grouped.isNotEmpty) {
-        _lastRealtimeDataChange = null;
-        _remoteDataChangedController.add(null);
-      }
+      final db = await AppDatabase.instance.database;
+      final ownerId = SupabaseConfig.currentUser?.id;
+      if (ownerId == null) return;
+      await _loadLocalIdentityMaps(db);
+      await _pullAccountTables(db, ownerId);
+      _lastSyncError = null;
     } catch (error) {
-      await ServerLogService.write(
-        'sync_v2.delta_error',
-        details: {'cursor': cursor.toIso8601String(), 'error': error},
-      );
+      _lastSyncError = error.toString();
+      await ServerLogService.write('account.delta_error', details: {'error': error});
     } finally {
       _operation = previousOperation;
       _isSyncing = false;
+      if (_realtimePendingChanges.isNotEmpty) _scheduleRealtimeApply();
     }
-    await retryPendingOutbox();
   }
 
   Future<void> _applyDeltaRows(
@@ -2360,6 +2438,7 @@ $targetWhere
     List<PostgresChangePayload> changes,
   ) async {
     if (changes.isEmpty) return false;
+    if (_sessionOwnerId != SupabaseConfig.currentUser?.id) return false;
     final table = changes.first.table;
     const supportedTables = {
       'topics',
@@ -2749,12 +2828,19 @@ $targetWhere
       limit: 1,
     );
     if (pending.isNotEmpty) {
+      // A queued review must retain its rating/mutation ID so the sender can
+      // rebase it against the current SRS revision instead of losing the answer.
+      if (table == 'review_states') return true;
       await db.update(
         'sync_outbox',
         {
           'status': 'conflict',
           'lastError': 'Remote revision $remoteRevision arrived while local mutation was pending',
-          'payload': jsonEncode({'conflict_remote': remote}),
+          'payload': jsonEncode({
+            'conflict_remote': remote,
+            'conflict_local': await db.query(table, where: 'id = ?',
+                whereArgs: [local['id']], limit: 1),
+          }),
         },
         where: pendingWhere,
         whereArgs: pendingArgs,
@@ -2764,6 +2850,11 @@ $targetWhere
         'id': remoteId,
         'revision': remoteRevision,
       });
+      final currentOwner = SupabaseConfig.currentUser?.id;
+      if (currentOwner != null) {
+        await _setLocalSetting(db,
+            'sync.accountCursor.v3.$currentOwner.$table:dirty', '1');
+      }
       return true;
     }
     return false;
@@ -2786,6 +2877,8 @@ $targetWhere
   }
 
   Future<SyncResult> _syncAllOnce() async {
+
+    if (_operation == _SyncOperation.catalog) return _syncAccountCatalogOnce();
 
     _isSyncing = true;
     _lastSyncError = null;
@@ -2810,6 +2903,7 @@ $targetWhere
           _SyncOperation.pullReplace => 'Chế độ: tải xuống và thay thế local',
           _SyncOperation.merge => 'Chế độ: merge cloud + local',
           _SyncOperation.livePush => 'Chế độ: cập nhật thay đổi sau đăng nhập',
+          _SyncOperation.catalog => 'Tự động tải chủ đề và thẻ',
         },
       ];
 
@@ -3339,6 +3433,9 @@ $targetWhere
           ? 'startedAt'
           : (localTable == 'study_results' ? 'reviewedAt' : 'updatedAt');
       columnsToFetch.add(timeColName);
+      if (AccountSyncPages.tables.contains(localTable)) {
+        columnsToFetch.add('serverRevision');
+      }
 
       final allLocalList = await db.query(
         localTable,
@@ -3361,6 +3458,11 @@ $targetWhere
       await db.transaction((txn) async {
         await AppDatabase.instance.suppressSyncOutbox(txn);
         try {
+          final pendingEntityIds = _operation == _SyncOperation.catalog
+              ? (await txn.query('sync_outbox', columns: const ['entityId'],
+                  where: "tableName = ? AND status = 'pending'", whereArgs: [localTable]))
+                  .map((row) => row['entityId'].toString()).toSet()
+              : const <String>{};
           for (final remote in remoteRows) {
           if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
           _throwIfSyncCancelled();
@@ -3388,6 +3490,7 @@ $targetWhere
             }
             final localData = remoteToLocal(remote);
             final localId = localData[idColumn];
+            if (pendingEntityIds.contains(localId?.toString())) continue;
             if (localTable == 'review_states') {
               final cardId = _localInt(localData['cardId']);
               if (cardId != null && pendingReviewCardIds.contains(cardId)) {
@@ -3516,7 +3619,10 @@ $targetWhere
               // Compare updatedAt: remote wins if newer
               final localUpdated = existingRow[timeColName]?.toString() ?? '';
               final remoteUpdated = remote['updated_at']?.toString() ?? '';
-              if (_isRemoteNewer(remoteUpdated, localUpdated)) {
+              final newerRevision = AccountSyncPages.tables.contains(localTable) &&
+                  ((remote['revision'] as num?)?.toInt() ?? 0) >
+                      ((existingRow['serverRevision'] as num?)?.toInt() ?? 0);
+              if (newerRevision || _isRemoteNewer(remoteUpdated, localUpdated)) {
                 // When the natural key matches but IDs differ between devices,
                 // preserve the existing SQLite ID. Replacing it would create a
                 // new remote UUID on the next push and repeat the conflict.
@@ -4228,10 +4334,12 @@ $targetWhere
     return key == 'sync.localDeviceId' ||
         key == 'sync.localBoundOwnerId' ||
         key == 'sync.lastSyncAt' ||
+        key == 'sync.catalogSyncAt' ||
         key == 'gemini.apiKey' ||
         key.startsWith('sync.sessionStartedAt.') ||
         key.startsWith('sync.livePushCursor.') ||
         key.startsWith('sync.deltaCursor.') ||
+        key.startsWith('sync.accountCursor.') ||
         key.startsWith('sync.migration.') ||
         key.startsWith('sync.offlineDeleteRecovery');
   }
