@@ -438,7 +438,12 @@ class LanguageDonutPainter extends CustomPainter {
 class CreateCoursePage extends StatefulWidget {
   final int? initialTopicId;
 
-  CreateCoursePage({super.key, this.initialTopicId});
+  final String? initialImportContent;
+  final String? initialImportName;
+  final String? initialImportLanguage;
+
+  CreateCoursePage({super.key, this.initialTopicId, this.initialImportContent,
+    this.initialImportName, this.initialImportLanguage});
 
   @override
   State<CreateCoursePage> createState() => _CreateCoursePageState();

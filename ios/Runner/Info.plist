@@ -55,7 +55,6 @@
 	<string>Ứng dụng cần lưu ảnh học đã được chú thích vào thiết bị.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
-	
 	<key>UIFileSharingEnabled</key>
 	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
@@ -69,6 +68,21 @@
 			<array>
 				<string>com.example.flutterflashcard</string>
 				<string>com.googleusercontent.apps.1037736128940-n68emau04bkg85dom98b7h312i5l05oq</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleDocumentTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>TXT flashcards</string>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>public.plain-text</string>
 			</array>
 		</dict>
 	</array>

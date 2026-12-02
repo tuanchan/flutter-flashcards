@@ -99,7 +99,9 @@ extension CreateCourseImportPart on _CreateCoursePageState {
         }
 
         // Parse cards using the same format settings
-        final items = _parseTxtContent(content);
+        content = TxtImportFormat.normalize(content);
+        final detected = TxtImportFormat.detect(content);
+        final items = _parseTxtContent(content, detectedTermSeparator: detected);
 
         if (items.isEmpty) {
           skippedNames.add(courseName);
@@ -215,10 +217,10 @@ extension CreateCourseImportPart on _CreateCoursePageState {
   }
 
 
-  List<FlashCardItem> _parseTxtContent(String content) {
-    final text = content.trim();
-    final termSep = this.getTermSeparator();
-    final cardSep = this.getCardSeparator();
+  List<FlashCardItem> _parseTxtContent(String content, {String? detectedTermSeparator}) {
+    final text = TxtImportFormat.normalize(content).trim();
+    final termSep = detectedTermSeparator ?? this.getTermSeparator();
+    final cardSep = detectedTermSeparator == null ? this.getCardSeparator() : '\n';
 
     if (text.isEmpty || termSep.isEmpty || cardSep.isEmpty) {
       return [];

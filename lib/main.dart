@@ -37,6 +37,7 @@ import 'core/notifications/vocabulary_reminder_service.dart';
 
 part 'core/theme/app_theme_and_settings_part.dart';
 part 'core/utils/app_helpers_part_01.dart';
+part 'core/utils/txt_import_intake_part.dart';
 part 'features/app/presentation/pages/app_shell_part.dart';
 part 'features/courses/data/datasources/builtin_vocabulary_importer_part.dart';
 part 'features/courses/presentation/pages/create_course_page_state_core.dart';
@@ -114,6 +115,7 @@ Future<void> main() async {
   await VocabularyReminderService.instance.refreshEnabledSchedule();
 
   runApp(MyApp());
+  TxtImportIntake.instance.start();
 }
 
 Duration getDuration({

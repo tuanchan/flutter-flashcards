@@ -41,6 +41,11 @@ jobs:
       - name: Generate launcher icons
         run: dart run flutter_launcher_icons
 
+      - name: Configure TXT Share Extension
+        run: |
+          gem list -i xcodeproj || gem install xcodeproj --no-document
+          ruby ios/configure_share_import.rb
+
       - name: Configure Flutter iOS release
         run: flutter build ios --config-only --release --no-codesign
 

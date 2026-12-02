@@ -125,6 +125,7 @@ class _MyAppState extends State<MyApp> {
       valueListenable: AppThemeController.instance,
       builder: (context, _, __) {
         return MaterialApp(
+          navigatorKey: _importNavigatorKey,
           debugShowCheckedModeBanner: false,
           themeMode: AppColors.activeIsDark ? ThemeMode.dark : ThemeMode.light,
           theme: ThemeData(

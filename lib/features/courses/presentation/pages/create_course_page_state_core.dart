@@ -24,7 +24,20 @@ class _CreateCoursePageState extends State<CreateCoursePage> {
   void initState() {
     super.initState();
     selectedTopicId = widget.initialTopicId;
-    this.loadCreateCourseSettings();
+    this.loadCreateCourseSettings().then((_) {
+      if (!mounted || widget.initialImportContent == null) return;
+      setState(() {
+        titleController.text = widget.initialImportName ?? 'Import TXT';
+        dataController.text = TxtImportFormat.normalize(widget.initialImportContent!);
+        termSeparatorType = 'custom';
+        customTermSepController.text = TxtImportFormat.detect(dataController.text);
+        cardSeparatorType = 'newline';
+        if (widget.initialImportLanguage != null) {
+          selectedLanguage = this.normalizeLanguageName(widget.initialImportLanguage!);
+        }
+      });
+      this.updatePreview();
+    });
   }
 
   @override
