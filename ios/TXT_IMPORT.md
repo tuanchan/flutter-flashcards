@@ -23,4 +23,14 @@ Direct shared-inbox delivery still requires correctly signed App Groups for
 both targets; an unsigned build cannot grant that capability.
 If changing bundle IDs, update both entitlements and both Swift files.
 
+Apple's current iOS capability matrix lists App Groups for free Apple Developer
+accounts as well as paid memberships; App Groups has no separate usage fee:
+https://developer.apple.com/help/account/reference/supported-capabilities-ios/
+The signing profile still has to authorize the exact group above for each app
+identifier. ESign cannot grant a capability that the supplied provisioning
+profile does not authorize. With a purchased certificate, ask its provider for
+profiles supporting the containing app, its ShareImport extension, and the same
+App Group. Do not remove the extension when re-signing. A certificate alone is
+not evidence that App Groups is available.
+
 Build success does not verify iPhone share-sheet behavior or provisioning.
