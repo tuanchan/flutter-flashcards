@@ -29,6 +29,10 @@ def main():
             'tips': [t['text'] for t in tips(items, 4, result)],
             'warnings': result.warnings,
             'words': [{'word': w.text, 'stress': w.stress_prob,
+                       'tone_prob': w.tone_prob, 'length_prob': w.length_prob,
+                       'syllables': [{'text': s.text, 'tone_expected': s.tone_expected,
+                                      'tone_heard': s.tone_heard, 'tone_prob': s.tone_prob}
+                                     for s in w.syllables],
                        'phones': [{'ipa': p.ipa, 'heard': p.heard, 'prob': p.prob} for p in w.phones]}
                       for w in result.words],
         }

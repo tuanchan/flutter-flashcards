@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.source_files = 'Classes/*.{h,mm}', 'vendor/**/*.{h,cc,c}'
   s.public_header_files = 'Classes/ToeicPronunciadaPlugin.h'
   s.private_header_files = 'vendor/**/*.h'
-  s.libraries = 'c++'
+  s.libraries = 'c++', 'iconv'
   s.frameworks = 'Accelerate'
   s.vendored_frameworks = 'Generated/Python.xcframework', 'Generated/Extensions/*.framework'
   s.vendored_libraries = 'Generated/OpenJTalk/lib/libopenjtalk.a'

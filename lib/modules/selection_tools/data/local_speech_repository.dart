@@ -57,7 +57,9 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
     }
     if (Platform.isWindows) {
       final python = _python();
-      return SpeechSettings('Pronunciada · $language · offline trên máy', await python.exists());
+      final ownReady = File('${Platform.environment['LOCALAPPDATA']}/FlashCardsSpeech/ready');
+      return SpeechSettings('Pronunciada · $language · offline trên máy',
+          await python.exists() && (language == 'en' || await ownReady.exists()));
     }
     throw const FormatException(
       'Bộ chấm cục bộ hiện hỗ trợ iPhone và Windows.',
@@ -170,12 +172,12 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
         );
       }
       final directory = await getTemporaryDirectory();
-      final script = File('${directory.path}/toeic-speech-score.py');
+      final script = File('${directory.path}/flashcards-speech-score-v2.py');
       await script.writeAsString(
         await rootBundle.loadString('assets/web/speech-score.py'),
       );
       if (_disposed) throw const FormatException('Đã đóng luyện nói.');
-      final process = await Process.start(python.path, [script.path]);
+      final process = await Process.start(python.path, ['-X', 'utf8', script.path]);
       _process = process;
       if (_disposed) {
         process.kill();
@@ -221,6 +223,8 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
             '${word['word']}${word['stress'] is num ? ' | Trọng âm ${((word['stress'] as num) * 100).round()}%' : ''}: ${[for (final phone in word['phones'] as List? ?? []) '/${phone['ipa']}/ ${((phone['prob'] as num) * 100).round()}%${phone['heard'] == null ? '' : ' → /${phone['heard']}/'}'].join(' · ')}',
           for (final warning in data['Details']?['warnings'] as List? ?? [])
             warning.toString(),
+          for (final word in data['Details']?['words'] as List? ?? [])
+            ..._languageDetails(word as Map),
         ],
         overall: score(scores!, 'PronScore'),
         accuracy: score(scores, 'AccuracyScore'),
@@ -308,8 +312,24 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
           '${word['text']}${word['stress_prob'] is num ? ' | Trọng âm ${scaled(word['stress_prob']).round()}%' : ''}: ${[for (final phone in word['phones'] as List? ?? []) '/${phone['ipa']}/ ${scaled(phone['prob']).round()}%${phone['heard'] == null ? '' : ' → /${phone['heard']}/'}'].join(' · ')}',
         for (final warning in data['warnings'] as List? ?? [])
           warning.toString(),
+        for (final word in words) ..._languageDetails(word as Map),
       ],
     );
+  }
+
+  List<String> _languageDetails(Map word) {
+    final text = word['text'] ?? word['word'] ?? '';
+    String percent(num value) => '${(value * 100).round()}%';
+    return [
+      if (word['tone_prob'] is num)
+        '$text · Thanh điệu: ${percent(word['tone_prob'] as num)}',
+      if (word['length_prob'] is num)
+        '$text · Độ dài âm: ${percent(word['length_prob'] as num)}',
+      for (final syllable in word['syllables'] as List? ?? [])
+        if (syllable['tone_prob'] is num)
+          '${syllable['text'] ?? text}: thanh cần đọc ${syllable['tone_expected'] ?? "?"}, '
+          'nghe được ${syllable['tone_heard'] ?? "?"} · ${percent(syllable['tone_prob'] as num)}',
+    ];
   }
 
   Uint8List _normalizedWav(Uint8List input) {
