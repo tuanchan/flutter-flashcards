@@ -383,7 +383,7 @@ class SupabaseSyncService {
     for (final table in AccountSyncPages.tables) {
       // Replay the catalog once after preserving parent topics. Older cursors
       // could checkpoint child pages while a removed parent was still missing.
-      final key = 'sync.accountCursor.v4.$ownerId.$table';
+      final key = 'sync.accountCursor.v5.$ownerId.$table';
       final saved = await db.transaction((txn) async {
         final dirty = await txn.query('app_settings', columns: const ['key'],
             where: 'key = ?', whereArgs: ['$key:dirty'], limit: 1);
@@ -1193,9 +1193,9 @@ class SupabaseSyncService {
       final ownerId = SupabaseConfig.currentUser?.id;
       if (ownerId != null && AccountSyncPages.tables.contains(entry.table)) {
         await _setLocalSetting(db,
-            'sync.accountCursor.v4.$ownerId.${entry.table}:dirty', '1');
+            'sync.accountCursor.v5.$ownerId.${entry.table}:dirty', '1');
         await db.delete('app_settings', where: 'key = ?',
-            whereArgs: ['sync.accountCursor.v4.$ownerId.${entry.table}']);
+            whereArgs: ['sync.accountCursor.v5.$ownerId.${entry.table}']);
       }
       await ServerLogService.write('sync_v2.conflict', details: {
         'table': entry.table,
@@ -2855,7 +2855,7 @@ $targetWhere
       final currentOwner = SupabaseConfig.currentUser?.id;
       if (currentOwner != null) {
         await _setLocalSetting(db,
-            'sync.accountCursor.v4.$currentOwner.$table:dirty', '1');
+            'sync.accountCursor.v5.$currentOwner.$table:dirty', '1');
       }
       return true;
     }
@@ -3460,7 +3460,8 @@ $targetWhere
       await db.transaction((txn) async {
         await AppDatabase.instance.suppressSyncOutbox(txn);
         try {
-          final pendingEntityIds = _operation == _SyncOperation.catalog
+          final pendingEntityIds = (_operation == _SyncOperation.catalog ||
+                  remoteRowsOverride != null)
               ? (await txn.query('sync_outbox', columns: const ['entityId'],
                   where: "tableName = ? AND status = 'pending'", whereArgs: [localTable]))
                   .map((row) => row['entityId'].toString()).toSet()
@@ -3469,6 +3470,7 @@ $targetWhere
           if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
           _throwIfSyncCancelled();
           if (_operation == _SyncOperation.merge &&
+              remoteRowsOverride == null &&
               remote['deleted_at'] != null) {
             continue;
           }

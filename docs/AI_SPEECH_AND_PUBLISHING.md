@@ -38,7 +38,8 @@ app's sandbox or running this scan continuously while suspended.
 
 Do not delete account topics by display name, even when empty: their children
 may still be downloading. Remote orphan courses must not be given an invented
-topic named after each course. Catalog cursor v4 replays once to recover child
+topic named after each course. Catalog cursor v5 replays once with explicit
+ascending keyset order and applies incremental tombstones to recover child
 rows missed under the older behavior, while keeping visible cache intact.
 
 Home schema maintenance and bundled cleanup are coalesced per process. Realtime

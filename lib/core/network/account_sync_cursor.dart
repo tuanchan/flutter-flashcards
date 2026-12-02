@@ -53,7 +53,10 @@ class AccountSyncPages {
         'and(updated_at.eq.${after.updatedAt},id.gt.${after.id})',
       );
     }
-    final rows = await query.order('updated_at').order('id').limit(pageSize);
+    final rows = await query
+        .order('updated_at', ascending: true)
+        .order('id', ascending: true)
+        .limit(pageSize);
     return List<Map<String, dynamic>>.from(rows);
   }
 }
