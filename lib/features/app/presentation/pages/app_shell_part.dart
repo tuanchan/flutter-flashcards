@@ -238,8 +238,7 @@ class _AppThemeLoaderState extends State<AppThemeLoader>
         return;
       }
       final ownerId = SupabaseConfig.currentUser?.id;
-      if (!newLogin &&
-          await SupabaseSyncService.instance.hasReusableLocalSnapshot()) {
+      if (await SupabaseSyncService.instance.hasReusableLocalSnapshot()) {
         // beginAuthenticatedSession already opened Realtime. Its subscribed
         // callback applies sync_v2_changes_since, so a normal app start keeps
         // the existing local snapshot visible and catches up only the delta.

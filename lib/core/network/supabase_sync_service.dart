@@ -1822,24 +1822,40 @@ $targetWhere
     );
   }
 
-  Future<void> beginAuthenticatedSession({bool newLogin = false}) async {
+  Future<void> _accountSessionTail = Future<void>.value();
+
+  Future<void> beginAuthenticatedSession({bool newLogin = false}) {
+    final next = _accountSessionTail.then(
+      (_) => _beginAuthenticatedSession(newLogin: newLogin),
+    );
+    _accountSessionTail = next.then<void>((_) {}, onError: (Object _, StackTrace __) {});
+    return next;
+  }
+
+  Future<void> _beginAuthenticatedSession({required bool newLogin}) async {
     final session = SupabaseConfig.client.auth.currentSession;
     final expiresAt = session?.expiresAt;
     if (expiresAt != null) {
       final refreshBefore =
-          DateTime.now().add(const Duration(seconds: 30)).millisecondsSinceEpoch ~/
-              1000;
+          DateTime.now()
+              .add(const Duration(seconds: 30))
+              .millisecondsSinceEpoch ~/
+          1000;
       if (expiresAt <= refreshBefore) {
         try {
           await SupabaseConfig.client.auth.refreshSession();
-          await ServerLogService.write('auth.session_refreshed', details: {
-            'reason': 'expired-before-realtime-subscribe',
-          });
+          await ServerLogService.write(
+            'auth.session_refreshed',
+            details: {'reason': 'expired-before-realtime-subscribe'},
+          );
         } catch (error) {
-          await ServerLogService.write('auth.session_refresh_error', details: {
-            'reason': 'expired-before-realtime-subscribe',
-            'error': error,
-          });
+          await ServerLogService.write(
+            'auth.session_refresh_error',
+            details: {
+              'reason': 'expired-before-realtime-subscribe',
+              'error': error,
+            },
+          );
           rethrow;
         }
       }
@@ -1847,9 +1863,7 @@ $targetWhere
 
     final user = SupabaseConfig.currentUser;
     if (user == null) return;
-    if (!newLogin &&
-        _sessionOwnerId == user.id &&
-        _livePushCursorAt?.isNotEmpty == true) {
+    if (_sessionOwnerId == user.id && _livePushCursorAt?.isNotEmpty == true) {
       if (_identityOwnerId != user.id) {
         final db = await AppDatabase.instance.database;
         await AppDatabase.instance.ensureSyncOutboxTable();
@@ -1877,14 +1891,14 @@ $targetWhere
     final previousOwner = boundOwnerRows.isEmpty
         ? ''
         : boundOwnerRows.first['value']?.toString() ?? '';
-    if (previousOwner.isNotEmpty && previousOwner != user.id) {
-      // Pending mutations belong to the previous account and must never be
-      // replayed into a newly authenticated account.
-      await db.delete('sync_outbox');
+    if (previousOwner != user.id) {
+      await _prepareLocalOwner(db, user.id);
+      _lastRealtimeDataChange = null;
+      _remoteDataChangedController.add(null);
     }
     final key = 'sync.livePushCursor.v2.${user.id}';
     String? startedAt;
-    if (!newLogin) {
+    {
       final rows = await db.query(
         'app_settings',
         columns: ['value'],
@@ -2001,12 +2015,24 @@ $targetWhere
       whereArgs: [key],
       limit: 1,
     );
+    final snapshotRows = await db.query(
+      'app_settings',
+      columns: const ['value'],
+      where: 'key = ?',
+      whereArgs: const ['sync.lastSyncAt'],
+      limit: 1,
+    );
+    final snapshotAt = snapshotRows.isEmpty
+        ? null
+        : DateTime.tryParse('${snapshotRows.first['value'] ?? ''}');
     final cursor = saved.isEmpty
-        ? DateTime.now().subtract(const Duration(minutes: 5)).toUtc()
+        ? (snapshotAt ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true))
+              .subtract(const Duration(seconds: 5))
+              .toUtc()
         : (DateTime.tryParse(saved.first['value']?.toString() ?? '') ??
-                DateTime.now().subtract(const Duration(minutes: 5)))
-            .subtract(const Duration(seconds: 5))
-            .toUtc();
+                  DateTime.now().subtract(const Duration(minutes: 5)))
+              .subtract(const Duration(seconds: 5))
+              .toUtc();
     final upperCursor = DateTime.now().toUtc();
     _isSyncing = true;
     final previousOperation = _operation;
@@ -2042,10 +2068,10 @@ $targetWhere
       }
       await _setLocalSetting(db, key, upperCursor.toIso8601String());
     } catch (error) {
-      await ServerLogService.write('sync_v2.delta_error', details: {
-        'cursor': cursor.toIso8601String(),
-        'error': error,
-      });
+      await ServerLogService.write(
+        'sync_v2.delta_error',
+        details: {'cursor': cursor.toIso8601String(), 'error': error},
+      );
     } finally {
       _operation = previousOperation;
       _isSyncing = false;
@@ -4226,47 +4252,83 @@ $targetWhere
       whereArgs: [key],
       limit: 1,
     );
-    final previousOwner =
-        rows.isEmpty ? '' : rows.first['value']?.toString() ?? '';
+    final previousOwner = rows.isEmpty
+        ? ''
+        : rows.first['value']?.toString() ?? '';
     if (previousOwner == ownerId) return;
 
-    if (previousOwner.isNotEmpty) {
-      final tableRows = await db.rawQuery(
-        "SELECT name FROM sqlite_master WHERE type = 'table'",
-      );
-      final tables = tableRows
-          .map((row) => row['name']?.toString())
-          .whereType<String>()
-          .toSet();
-      const deletionOrder = [
-        'study_results',
-        'review_sentence_questions',
-        'review_states',
-        'study_sessions',
-        'card_examples',
-        'course_tags',
-        'import_exports',
-        'cards',
-        'courses',
-        'topics',
-      ];
-      await db.transaction((txn) async {
-        for (final table in deletionOrder) {
-          if (tables.contains(table)) await txn.delete(table);
+    // Keep inactive accounts in SQLite too. The switch is atomic, including
+    // pending SRS mutations and account-specific sync cursors.
+    await db.execute("""
+      CREATE TABLE IF NOT EXISTS local_account_snapshots (
+        ownerId TEXT PRIMARY KEY,
+        payload TEXT NOT NULL
+      )
+    """);
+    final tableRows = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type = 'table'",
+    );
+    final available = tableRows.map((row) => row['name']).toSet();
+    const orderedTables = [
+      'topics',
+      'courses',
+      'cards',
+      'card_examples',
+      'review_states',
+      'study_sessions',
+      'study_results',
+      'review_sentence_questions',
+      'course_tags',
+      'import_exports',
+      'vocabulary_reminder_configs',
+      'vocabulary_reminder_states',
+      'vocabulary_reminder_schedule',
+      'app_settings',
+      'sync_outbox',
+    ];
+    final tables = orderedTables.where(available.contains).toList();
+    await db.transaction((txn) async {
+      if (previousOwner.isNotEmpty) {
+        final snapshot = <String, Object?>{};
+        for (final table in tables) {
+          snapshot[table] = await txn.query(table);
         }
-        final settingRows = await txn.query('app_settings', columns: ['key']);
-        for (final setting in settingRows) {
-          final settingKey = setting['key']?.toString() ?? '';
-          if (!_isLocalOnlySetting(settingKey) || settingKey == 'sync.lastSyncAt') {
-            await txn.delete(
-              'app_settings',
-              where: 'key = ?',
-              whereArgs: [settingKey],
-            );
+        await txn.insert('local_account_snapshots', {
+          'ownerId': previousOwner,
+          'payload': jsonEncode(snapshot),
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      }
+      final cached = await txn.query(
+        'local_account_snapshots',
+        where: 'ownerId = ?',
+        whereArgs: [ownerId],
+        limit: 1,
+      );
+      // Preserve anonymous study data on the first-ever account login.
+      if (previousOwner.isEmpty && cached.isEmpty) return;
+      await AppDatabase.instance.suppressSyncOutbox(txn);
+      try {
+        for (final table in tables.reversed) {
+          await txn.delete(table);
+        }
+        if (cached.isNotEmpty) {
+          final snapshot = jsonDecode(cached.first['payload'] as String) as Map;
+          for (final table in tables) {
+            final rows = snapshot[table];
+            if (rows is! List) continue;
+            for (final row in rows) {
+              await txn.insert(table, Map<String, Object?>.from(row as Map));
+            }
           }
         }
-      });
-    }
+        await txn.insert('app_settings', {
+          'key': key,
+          'value': ownerId,
+        }, conflictAlgorithm: ConflictAlgorithm.replace);
+      } finally {
+        await AppDatabase.instance.resumeSyncOutbox(txn);
+      }
+    });
 
     await _setLocalSetting(db, key, ownerId);
   }
