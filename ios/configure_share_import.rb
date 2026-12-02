@@ -15,6 +15,14 @@ unless target
   file = phase.add_file_reference(target.product_reference)
   file.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
 end
+# Embed before Flutter's Thin Binary script, which reads the completed app bundle.
+# Appending this phase after that script creates an Xcode dependency cycle.
+embed_phase = runner.copy_files_build_phases.find { |p| p.name == 'Embed App Extensions' }
+thin_phase = runner.shell_script_build_phases.find { |p| p.name == 'Thin Binary' }
+if embed_phase && thin_phase
+  runner.build_phases.delete(embed_phase)
+  runner.build_phases.insert(runner.build_phases.index(thin_phase), embed_phase)
+end
 target.build_configurations.each do |config|
   config.build_settings.merge!({
     'PRODUCT_NAME' => '$(TARGET_NAME)',
