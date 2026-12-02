@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// File logger used only by Windows test builds.
+/// Bounded local diagnostic log for desktop and mobile builds.
 /// Never pass request bodies, tokens, API keys or passwords to this logger.
 class ServerLogService {
   ServerLogService._();
@@ -12,7 +12,7 @@ class ServerLogService {
   static const int _maxBytes = 2 * 1024 * 1024;
   static Future<void> _writeTail = Future<void>.value();
 
-  static bool get isAvailable => !kIsWeb && Platform.isWindows;
+  static bool get isAvailable => !kIsWeb;
 
   static Future<File?> _file() async {
     if (!isAvailable) return null;

@@ -1868,10 +1868,10 @@ $targetWhere
         final db = await AppDatabase.instance.database;
         await AppDatabase.instance.ensureSyncOutboxTable();
         await _ensureLocalDeviceId(db);
-        await _prepareIdentityMaps(db, SupabaseConfig.client, user.id);
+        await _loadLocalIdentityMaps(db);
         _identityOwnerId = user.id;
       }
-      startRealtimeSync();
+      if (await hasReusableLocalSnapshot()) startRealtimeSync();
       return;
     }
     if (newLogin || _sessionOwnerId != user.id) {
@@ -1892,6 +1892,8 @@ $targetWhere
         ? ''
         : boundOwnerRows.first['value']?.toString() ?? '';
     if (previousOwner != user.id) {
+      stopRealtimeSync();
+      _prefetchedRemoteRows.clear();
       await _prepareLocalOwner(db, user.id);
       _lastRealtimeDataChange = null;
       _remoteDataChangedController.add(null);
@@ -1913,9 +1915,17 @@ $targetWhere
     _livePushCursorAt = startedAt;
     await _setLocalSetting(db, key, startedAt);
     await _setLocalSetting(db, 'sync.localBoundOwnerId', user.id);
-    await _prepareIdentityMaps(db, SupabaseConfig.client, user.id);
+    await _loadLocalIdentityMaps(db);
     _identityOwnerId = user.id;
-    startRealtimeSync();
+    _lastRealtimeDataChange = null;
+    _remoteDataChangedController.add(null);
+    await ServerLogService.write('auth.local_ready', details: {
+      'reusableSnapshot': await hasReusableLocalSnapshot(),
+      'topics': Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM topics')),
+      'courses': Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM courses')),
+      'cards': Sqflite.firstIntValue(await db.rawQuery('SELECT COUNT(*) FROM cards')),
+    });
+    if (await hasReusableLocalSnapshot()) startRealtimeSync();
   }
 
   /// Returns true when SQLite already contains a completed snapshot for the
@@ -2067,6 +2077,10 @@ $targetWhere
         await _applyDeltaRows(db, user.id, table, rows);
       }
       await _setLocalSetting(db, key, upperCursor.toIso8601String());
+      if (grouped.isNotEmpty) {
+        _lastRealtimeDataChange = null;
+        _remoteDataChangedController.add(null);
+      }
     } catch (error) {
       await ServerLogService.write(
         'sync_v2.delta_error',
@@ -2086,10 +2100,11 @@ $targetWhere
     List<Map<String, dynamic>> rows,
   ) async {
     final client = SupabaseConfig.client;
+    SyncResult? result;
     switch (table) {
       case 'topics':
         await _bindIncomingTopicIdentitiesByName(db, rows);
-        await _syncTable(
+        result = await _syncTable(
           db: db, client: client, ownerId: ownerId,
           localTable: table, remoteTable: table, idColumn: 'id',
           localConflictColumns: const ['name'],
@@ -2099,7 +2114,7 @@ $targetWhere
         );
         break;
       case 'courses':
-        await _syncTable(
+        result = await _syncTable(
           db: db, client: client, ownerId: ownerId,
           localTable: table, remoteTable: table, idColumn: 'id',
           localToRemote: _courseLocalToRemote,
@@ -2108,7 +2123,7 @@ $targetWhere
         );
         break;
       case 'cards':
-        await _syncTable(
+        result = await _syncTable(
           db: db, client: client, ownerId: ownerId,
           localTable: table, remoteTable: table, idColumn: 'id',
           localToRemote: _cardLocalToRemote,
@@ -2117,7 +2132,7 @@ $targetWhere
         );
         break;
       case 'card_examples':
-        await _syncTable(
+        result = await _syncTable(
           db: db, client: client, ownerId: ownerId,
           localTable: table, remoteTable: table, idColumn: 'id',
           localToRemote: _cardExampleLocalToRemote,
@@ -2126,7 +2141,7 @@ $targetWhere
         );
         break;
       case 'review_states':
-        await _syncTable(
+        result = await _syncTable(
           db: db, client: client, ownerId: ownerId,
           localTable: table, remoteTable: table, idColumn: 'id',
           remoteConflictColumns: 'owner_id,card_id',
@@ -2136,6 +2151,9 @@ $targetWhere
           remoteRowsOverride: rows,
         );
         break;
+    }
+    if (result != null && result.hasError) {
+      throw StateError('Delta $table: ${result.error}');
     }
   }
 
@@ -2799,7 +2817,12 @@ $targetWhere
       await beginAuthenticatedSession();
       _throwIfSyncCancelled();
 
-      if (_operation != _SyncOperation.livePush) {
+      final emptyAccount = _operation == _SyncOperation.pullReplace &&
+          Sqflite.firstIntValue(await db.rawQuery(
+            'SELECT (SELECT COUNT(*) FROM topics) + '
+            '(SELECT COUNT(*) FROM courses) AS total',
+          )) == 0 && !await _hasPendingOutbox();
+      if (_operation != _SyncOperation.livePush && !emptyAccount) {
         // Download every table successfully before touching local data.
         await _prefetchAccountSnapshot(client, ownerId);
         _throwIfSyncCancelled();
@@ -2812,7 +2835,11 @@ $targetWhere
       // Refresh on every pass. Pull/cleanup may change local IDs while a hot
       // reload keeps this singleton alive, making cached parent IDs stale and
       // causing foreign-key failures for study sessions and SRS.
-      await _prepareIdentityMaps(db, client, ownerId);
+      if (emptyAccount) {
+        await _loadLocalIdentityMaps(db);
+      } else {
+        await _prepareIdentityMaps(db, client, ownerId);
+      }
       _identityOwnerId = ownerId;
 
       // A live push uses a bounded window. Advancing the lower cursor only
@@ -3012,6 +3039,7 @@ $targetWhere
         });
       }
 
+      if (syncErrors.isEmpty) startRealtimeSync();
       await ServerLogService.write('sync.finish', details: {
         'operation': _operation.name,
         'pushed': pushed,
@@ -3328,10 +3356,13 @@ $targetWhere
             _syncConflictKey(row, localConflictColumns): row,
       };
 
+      if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
+      final usedLocalIds = localById.keys.map(int.tryParse).whereType<int>().toSet();
       await db.transaction((txn) async {
         await AppDatabase.instance.suppressSyncOutbox(txn);
         try {
           for (final remote in remoteRows) {
+          if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
           _throwIfSyncCancelled();
           if (_operation == _SyncOperation.merge &&
               remote['deleted_at'] != null) {
@@ -3342,6 +3373,19 @@ $targetWhere
             continue;
           }
           try {
+            final identities = switch (localTable) {
+              'topics' => _topicLocalIdByRemote,
+              'courses' => _courseLocalIdByRemote,
+              'cards' => _cardLocalIdByRemote,
+              _ => null,
+            };
+            final remoteIdentity = remote['id']?.toString();
+            if (identities != null && remoteIdentity != null &&
+                !identities.containsKey(remoteIdentity)) {
+              final allocated = _availableLocalId(remoteIdentity, usedLocalIds);
+              identities[remoteIdentity] = allocated;
+              usedLocalIds.add(allocated);
+            }
             final localData = remoteToLocal(remote);
             final localId = localData[idColumn];
             if (localTable == 'review_states') {
@@ -3506,6 +3550,15 @@ $targetWhere
     } catch (e) {
       errors.add('table: $e');
       print('SYNC TABLE ERROR ($localTable): $e');
+    }
+
+    if (_operation != _SyncOperation.livePush &&
+        const ['topics', 'courses', 'cards'].contains(localTable)) {
+      await _loadLocalIdentityMaps(db, table: localTable);
+    }
+    if (pulled > 0) {
+      _lastRealtimeDataChange = null;
+      _remoteDataChangedController.add(null);
     }
 
     final error = errors.isEmpty
@@ -4477,6 +4530,26 @@ $targetWhere
         ['chủ đề khác', 'toeic', 'tiếng trung b1'],
       );
     });
+  }
+
+  Future<void> _loadLocalIdentityMaps(Database db, {String? table}) async {
+    for (final name in const ['topics', 'courses', 'cards']) {
+      if (table != null && name != table) continue;
+      final byLocal = name == 'topics' ? _topicRemoteIdByLocal
+          : name == 'courses' ? _courseRemoteIdByLocal : _cardRemoteIdByLocal;
+      final byRemote = name == 'topics' ? _topicLocalIdByRemote
+          : name == 'courses' ? _courseLocalIdByRemote : _cardLocalIdByRemote;
+      byLocal.clear();
+      byRemote.clear();
+      final rows = await db.query(name, columns: const ['id', 'remoteId']);
+      for (final row in rows) {
+        final id = _localInt(row['id']);
+        final remote = row['remoteId']?.toString() ?? '';
+        if (id == null || remote.isEmpty) continue;
+        byLocal['$id'] = remote;
+        byRemote[remote] = id;
+      }
+    }
   }
 
   Future<void> _prepareIdentityMaps(

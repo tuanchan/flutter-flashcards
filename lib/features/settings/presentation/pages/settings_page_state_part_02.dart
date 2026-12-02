@@ -134,7 +134,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
     if (path == null) return;
     await ServerLogService.write('log.opened');
     final opened = await launchUrl(
-      Uri.file(path, windows: true),
+      Uri.file(path, windows: Platform.isWindows),
       mode: LaunchMode.externalApplication,
     );
     if (!opened && mounted) showAppToast(context, 'Không mở được log.txt');
