@@ -37,7 +37,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                   SizedBox(width: 14),
                   Expanded(
                     child: AppText(
-                      'Tạo học phần',
+                      'TẠO HỌC PHẦN',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -294,7 +294,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
         child: SizedBox.square(
           dimension: 44,
           child: AppAppearance.liquidGlass
-              ? glass.GlassButton.custom(
+              ? StudipheGlassButton(
                   onTap: onTap,
                   width: 44,
                   height: 44,
@@ -302,8 +302,18 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                     borderRadius: 11,
                   ),
                   quality: glass.GlassQuality.standard,
-                  color: AppAppearance.controlFill.withValues(alpha: .24),
-                  child: icon,
+                  color: primary
+                      ? AppUi.primary.withValues(alpha: .88)
+                      : AppAppearance.controlFill.withValues(alpha: .24),
+                  child: primary
+                      ? ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            Colors.white,
+                            BlendMode.srcIn,
+                          ),
+                          child: icon,
+                        )
+                      : icon,
                 )
               : AppElevatedButton(
                   onPressed: onTap,
@@ -319,7 +329,15 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                       borderRadius: BorderRadius.circular(10),
                     ),
                   ),
-                  child: icon,
+                  child: primary
+                      ? ColorFiltered(
+                          colorFilter: const ColorFilter.mode(
+                            Colors.white,
+                            BlendMode.srcIn,
+                          ),
+                          child: icon,
+                        )
+                      : icon,
                 ),
         ),
       ),
@@ -559,7 +577,8 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
         border: Border.all(color: Color(0xff303849)),
       ),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton<T>(
+        child: StudipheDropdownButton<T>(
+          liquidGlass: AppAppearance.liquidGlass,
           value: value,
           hint: hint == null
               ? null

@@ -307,7 +307,9 @@ extension HomePageStatePart02 on _HomePageState {
                                           ),
                                         ),
                                         child: DropdownButtonHideUnderline(
-                                          child: DropdownButton<bool>(
+                                          child: StudipheDropdownButton<bool>(
+                                            liquidGlass:
+                                                AppAppearance.liquidGlass,
                                             value: localAnswerByDefinition,
                                             isExpanded: true,
                                             dropdownColor:

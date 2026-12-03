@@ -67,7 +67,8 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                   prefixIcon: AppIcon(Icons.search_rounded, color: _dashMuted),
                   suffixIcon: _srsSearchController.text.isEmpty
                       ? null
-                      : IconButton(
+                      : StudipheIconButton(
+                          liquidGlass: AppAppearance.liquidGlass,
                           onPressed: () {
                             _srsSearchController.clear();
                             setState(() {});
@@ -152,67 +153,69 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
               return FutureBuilder<List<_SrsEditorItem>>(
                 future: _srsManagerFuture,
                 builder: (context, snapshot) {
-              if (snapshot.connectionState == ConnectionState.waiting) {
-                return SizedBox(
-                  height: 160,
-                  child: Center(
-                    child: CircularProgressIndicator(color: _dashBlue),
-                  ),
-                );
-              }
-              if (snapshot.hasError) {
-                return this._dashEmpty('Không tải được dữ liệu quản lý SRS');
-              }
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return SizedBox(
+                      height: 160,
+                      child: Center(
+                        child: CircularProgressIndicator(color: _dashBlue),
+                      ),
+                    );
+                  }
+                  if (snapshot.hasError) {
+                    return this._dashEmpty(
+                      'Không tải được dữ liệu quản lý SRS',
+                    );
+                  }
 
-              final allItems = snapshot.data ?? [];
-              final filtered = this._filterSrsManagerItems(
-                allItems,
-                onlyDueToday: onlyDueToday,
-              );
-              if (filtered.isEmpty) {
-                return SizedBox(
-                  height: 110,
-                  child: Center(
-                    child: this._dashEmpty(
-                      onlyDueToday
-                          ? 'Không có thẻ đến hạn phù hợp'
-                          : 'Không có từ vựng phù hợp',
-                    ),
-                  ),
-                );
-              }
-
-              final allItemsByCourse = <int, List<_SrsEditorItem>>{};
-              for (final item in allItems) {
-                (allItemsByCourse[item.courseId] ??= []).add(item);
-              }
-              final visibleItemsByCourse = <int, List<_SrsEditorItem>>{};
-              for (final item in filtered) {
-                (visibleItemsByCourse[item.courseId] ??= []).add(item);
-              }
-              final courses = this
-                  ._buildSrsEditorCourses(allItems)
-                  .where(
-                    (course) => visibleItemsByCourse.containsKey(course.id),
-                  )
-                  .toList();
-              return ListView.builder(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemCount: courses.length,
-                itemBuilder: (context, index) {
-                  final course = courses[index];
-                  final allCourseItems =
-                      allItemsByCourse[course.id] ?? <_SrsEditorItem>[];
-                  final visibleItems =
-                      visibleItemsByCourse[course.id] ?? <_SrsEditorItem>[];
-                  return this._buildInlineSrsCourse(
-                    course,
-                    allCourseItems,
-                    visibleItems,
+                  final allItems = snapshot.data ?? [];
+                  final filtered = this._filterSrsManagerItems(
+                    allItems,
+                    onlyDueToday: onlyDueToday,
                   );
-                },
-              );
+                  if (filtered.isEmpty) {
+                    return SizedBox(
+                      height: 110,
+                      child: Center(
+                        child: this._dashEmpty(
+                          onlyDueToday
+                              ? 'Không có thẻ đến hạn phù hợp'
+                              : 'Không có từ vựng phù hợp',
+                        ),
+                      ),
+                    );
+                  }
+
+                  final allItemsByCourse = <int, List<_SrsEditorItem>>{};
+                  for (final item in allItems) {
+                    (allItemsByCourse[item.courseId] ??= []).add(item);
+                  }
+                  final visibleItemsByCourse = <int, List<_SrsEditorItem>>{};
+                  for (final item in filtered) {
+                    (visibleItemsByCourse[item.courseId] ??= []).add(item);
+                  }
+                  final courses = this
+                      ._buildSrsEditorCourses(allItems)
+                      .where(
+                        (course) => visibleItemsByCourse.containsKey(course.id),
+                      )
+                      .toList();
+                  return ListView.builder(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemCount: courses.length,
+                    itemBuilder: (context, index) {
+                      final course = courses[index];
+                      final allCourseItems =
+                          allItemsByCourse[course.id] ?? <_SrsEditorItem>[];
+                      final visibleItems =
+                          visibleItemsByCourse[course.id] ?? <_SrsEditorItem>[];
+                      return this._buildInlineSrsCourse(
+                        course,
+                        allCourseItems,
+                        visibleItems,
+                      );
+                    },
+                  );
                 },
               );
             },
@@ -367,18 +370,20 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
               ),
               child: Column(
                 children: visibleItems
-                    .map((item) => _InlineSrsCardWidget(
-                          key: ValueKey(item.cardId),
-                          course: course,
-                          item: item,
-                          onRefresh: () => this._refreshSrsManager(),
-                          onOpenSrsFlashcards: this._openSrsFlashcards,
-                          onOpenSrsTest: this._openSrsTest,
-                          onOpenSrsDeepLearn: this._openSrsDeepLearn,
-                          onDeleteCard: this._deleteCard,
-                          onClearCardSrs: this._clearCardSrs,
-                          onSaveCardSrs: this._saveCardSrs,
-                        ))
+                    .map(
+                      (item) => _InlineSrsCardWidget(
+                        key: ValueKey(item.cardId),
+                        course: course,
+                        item: item,
+                        onRefresh: () => this._refreshSrsManager(),
+                        onOpenSrsFlashcards: this._openSrsFlashcards,
+                        onOpenSrsTest: this._openSrsTest,
+                        onOpenSrsDeepLearn: this._openSrsDeepLearn,
+                        onDeleteCard: this._deleteCard,
+                        onClearCardSrs: this._clearCardSrs,
+                        onSaveCardSrs: this._saveCardSrs,
+                      ),
+                    )
                     .toList(),
               ),
             ),
@@ -478,16 +483,8 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
           label: 'Đến hạn: ${this._formatCompactDate(date)}',
         ),
         PopupMenuDivider(height: 8),
-        menuItem(
-          value: 'review',
-          icon: Icons.style_rounded,
-          label: 'Ôn riêng',
-        ),
-        menuItem(
-          value: 'test',
-          icon: Icons.quiz_rounded,
-          label: 'Kiểm tra',
-        ),
+        menuItem(value: 'review', icon: Icons.style_rounded, label: 'Ôn riêng'),
+        menuItem(value: 'test', icon: Icons.quiz_rounded, label: 'Kiểm tra'),
         menuItem(
           value: 'deep',
           icon: Icons.psychology_rounded,
@@ -513,11 +510,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: _dashBorder),
         ),
-        child: AppIcon(
-          Icons.edit_rounded,
-          size: 17,
-          color: _dashBlue,
-        ),
+        child: AppIcon(Icons.edit_rounded, size: 17, color: _dashBlue),
       ),
     );
   }
@@ -638,9 +631,9 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
       firstDate: DateTime(now.year - 1),
       lastDate: DateTime(now.year + 5),
       builder: (context, child) => Theme(
-        data: Theme.of(context).copyWith(
-          colorScheme: AiUiColors(AppColors.activeIsDark).scheme,
-        ),
+        data: Theme.of(
+          context,
+        ).copyWith(colorScheme: AiUiColors(AppColors.activeIsDark).scheme),
         child: child!,
       ),
     );
@@ -694,13 +687,17 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     });
     SyncResult? syncResult;
     if (SupabaseConfig.isLoggedIn) {
-      syncResult = await SupabaseSyncService.instance.syncReviewStatesAfterStudy(
-        cardIds: items.map((item) => item.cardId),
-      );
+      syncResult = await SupabaseSyncService.instance
+          .syncReviewStatesAfterStudy(
+            cardIds: items.map((item) => item.cardId),
+          );
     }
     if (!mounted) return;
     if (syncResult?.hasError == true) {
-      showAppToast(context, 'Đã lưu local nhưng lỗi đẩy SRS: ${syncResult!.error}');
+      showAppToast(
+        context,
+        'Đã lưu local nhưng lỗi đẩy SRS: ${syncResult!.error}',
+      );
     } else {
       showAppToast(context, 'Đã cập nhật SRS cho ${items.length} thẻ');
     }
@@ -727,8 +724,9 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
 
     if (SupabaseConfig.isLoggedIn) {
       try {
-        await SupabaseSyncService.instance
-            .deleteRemoteReviewStatesForCards(ids);
+        await SupabaseSyncService.instance.deleteRemoteReviewStatesForCards(
+          ids,
+        );
       } catch (e) {
         debugPrint('DELETE REMOTE COURSE SRS ERROR: $e');
       }
@@ -943,12 +941,11 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     final normalizedDueDate = dueDate == null
         ? null
         : DateTime(dueDate.year, dueDate.month, dueDate.day);
-    final effectiveDueDate = normalizedDueDate ??
+    final effectiveDueDate =
+        normalizedDueDate ??
         (nextLevel > 0
             ? today.add(
-                Duration(
-                  days: ReviewScheduler.intervalDaysForLevel(nextLevel),
-                ),
+                Duration(days: ReviewScheduler.intervalDaysForLevel(nextLevel)),
               )
             : null);
     final interval = effectiveDueDate == null
@@ -957,22 +954,26 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     final effectiveReviews = nextLevel > 0
         ? math.max(1, reviews)
         : math.max(0, reviews);
-        
+
     final values = <String, Object?>{
       'cardId': cardId,
       'level': nextLevel,
-      'easeFactor': rows.isEmpty ? 2.5 : _dbDouble(rows.first['easeFactor'], 2.5),
+      'easeFactor': rows.isEmpty
+          ? 2.5
+          : _dbDouble(rows.first['easeFactor'], 2.5),
       'intervalDays': interval,
       'repetitionCount': effectiveReviews,
       'correctCount': rows.isEmpty ? 0 : _dbInt(rows.first['correctCount']),
       'wrongCount': math.max(0, lapses),
       'lastReviewedAt': effectiveReviews > 0
-          ? (rows.isEmpty || rows.first['lastReviewedAt'] == null ? nowIso : rows.first['lastReviewedAt']?.toString())
+          ? (rows.isEmpty || rows.first['lastReviewedAt'] == null
+                ? nowIso
+                : rows.first['lastReviewedAt']?.toString())
           : null,
       'nextReviewAt': effectiveDueDate?.toIso8601String(),
       'updatedAt': nowIso,
     };
-    
+
     await db.transaction((txn) async {
       if (rows.isEmpty) {
         values['createdAt'] = nowIso;
@@ -986,32 +987,29 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
         );
       }
     });
-    
+
     if (SupabaseConfig.isLoggedIn) {
       unawaited(
         SupabaseSyncService.instance
             .syncReviewStatesAfterStudy(cardIds: [cardId])
             .then((syncResult) {
-          if (syncResult.hasError) {
-            debugPrint('SAVE CARD SRS SYNC ERROR: ${syncResult.error}');
-          }
-        }),
+              if (syncResult.hasError) {
+                debugPrint('SAVE CARD SRS SYNC ERROR: ${syncResult.error}');
+              }
+            }),
       );
     }
   }
 
   Future<void> _clearCardSrs(int cardId) async {
     final db = await AppDatabase.instance.database;
-    await db.delete(
-      'review_states',
-      where: 'cardId = ?',
-      whereArgs: [cardId],
-    );
-    
+    await db.delete('review_states', where: 'cardId = ?', whereArgs: [cardId]);
+
     if (SupabaseConfig.isLoggedIn) {
       try {
-        await SupabaseSyncService.instance
-            .deleteRemoteReviewStatesForCards([cardId]);
+        await SupabaseSyncService.instance.deleteRemoteReviewStatesForCards([
+          cardId,
+        ]);
       } catch (e) {
         debugPrint('DELETE REMOTE SRS ERROR: $e');
       }
@@ -1021,7 +1019,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
   Future<void> _deleteCard(int cardId) async {
     final db = await AppDatabase.instance.database;
     final now = DateTime.now().toIso8601String();
-    
+
     if (SupabaseConfig.isLoggedIn) {
       await db.update(
         'cards',
@@ -1030,20 +1028,12 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
         whereArgs: [cardId],
       );
     } else {
-      await db.delete(
-        'cards',
-        where: 'id = ?',
-        whereArgs: [cardId],
-      );
+      await db.delete('cards', where: 'id = ?', whereArgs: [cardId]);
     }
-    
+
     // Also delete review state for the card
-    await db.delete(
-      'review_states',
-      where: 'cardId = ?',
-      whereArgs: [cardId],
-    );
-    
+    await db.delete('review_states', where: 'cardId = ?', whereArgs: [cardId]);
+
     if (SupabaseConfig.isLoggedIn) {
       unawaited(
         SupabaseSyncService.instance.syncPendingChanges().then((syncResult) {
@@ -1060,9 +1050,12 @@ class _InlineSrsCardWidget extends StatefulWidget {
   final _SrsEditorCourse course;
   final _SrsEditorItem item;
   final VoidCallback onRefresh;
-  final Future<void> Function(_SrsEditorCourse, List<_SrsEditorItem>) onOpenSrsFlashcards;
-  final Future<void> Function(_SrsEditorCourse, List<_SrsEditorItem>) onOpenSrsTest;
-  final Future<void> Function(_SrsEditorCourse, List<_SrsEditorItem>) onOpenSrsDeepLearn;
+  final Future<void> Function(_SrsEditorCourse, List<_SrsEditorItem>)
+  onOpenSrsFlashcards;
+  final Future<void> Function(_SrsEditorCourse, List<_SrsEditorItem>)
+  onOpenSrsTest;
+  final Future<void> Function(_SrsEditorCourse, List<_SrsEditorItem>)
+  onOpenSrsDeepLearn;
   final Future<void> Function(int) onDeleteCard;
   final Future<void> Function(int) onClearCardSrs;
   final Future<void> Function({
@@ -1071,7 +1064,8 @@ class _InlineSrsCardWidget extends StatefulWidget {
     required DateTime? dueDate,
     required int reviews,
     required int lapses,
-  }) onSaveCardSrs;
+  })
+  onSaveCardSrs;
 
   const _InlineSrsCardWidget({
     Key? key,
@@ -1119,8 +1113,12 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
 
   void _initFields() {
     _levelController = TextEditingController(text: '${widget.item.level}');
-    _reviewsController = TextEditingController(text: '${widget.item.repetitionCount}');
-    _lapsesController = TextEditingController(text: '${widget.item.wrongCount}');
+    _reviewsController = TextEditingController(
+      text: '${widget.item.repetitionCount}',
+    );
+    _lapsesController = TextEditingController(
+      text: '${widget.item.wrongCount}',
+    );
     _dueDate = DateTime.tryParse(widget.item.nextReviewAt);
   }
 
@@ -1146,10 +1144,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
           ),
         ),
         const SizedBox(height: 4),
-        SizedBox(
-          height: 30,
-          child: child,
-        ),
+        SizedBox(height: 30, child: child),
       ],
     );
     if (width != null) {
@@ -1158,7 +1153,10 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
     return content;
   }
 
-  Widget _buildTextField(TextEditingController controller, TextInputType keyboardType) {
+  Widget _buildTextField(
+    TextEditingController controller,
+    TextInputType keyboardType,
+  ) {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
@@ -1185,10 +1183,10 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
   }
 
   Widget _buildDatePickerControl(BuildContext context) {
-    final text = _dueDate == null 
-        ? '' 
+    final text = _dueDate == null
+        ? ''
         : '${_dueDate!.year}-${_dueDate!.month.toString().padLeft(2, '0')}-${_dueDate!.day.toString().padLeft(2, '0')}';
-        
+
     return InkWell(
       onTap: () async {
         final now = DateTime.now();
@@ -1198,9 +1196,9 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
           firstDate: DateTime(now.year - 5),
           lastDate: DateTime(now.year + 10),
           builder: (context, child) => Theme(
-            data: Theme.of(context).copyWith(
-              colorScheme: AiUiColors(AppColors.activeIsDark).scheme,
-            ),
+            data: Theme.of(
+              context,
+            ).copyWith(colorScheme: AiUiColors(AppColors.activeIsDark).scheme),
             child: child!,
           ),
         );
@@ -1231,7 +1229,11 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                 ),
               ),
             ),
-            const AppIcon(Icons.calendar_month_rounded, color: Color(0xff8e92a2), size: 14),
+            const AppIcon(
+              Icons.calendar_month_rounded,
+              color: Color(0xff8e92a2),
+              size: 14,
+            ),
           ],
         ),
       ),
@@ -1243,8 +1245,12 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
     required VoidCallback onTap,
     required bool isDanger,
   }) {
-    final bgColor = isDanger ? const Color(0x29ef4444) : const Color(0x2e3e5cff);
-    final borderColor = isDanger ? const Color(0x61ef4444) : const Color(0x615e81d7);
+    final bgColor = isDanger
+        ? const Color(0x29ef4444)
+        : const Color(0x2e3e5cff);
+    final borderColor = isDanger
+        ? const Color(0x61ef4444)
+        : const Color(0x615e81d7);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(7),
@@ -1277,8 +1283,15 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
     Theme.of(context); // Observe appearance changes for legacy explicit styles.
     final due = DateTime.tryParse(widget.item.nextReviewAt);
     final now = DateTime.now();
-    final tomorrow = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
-    final isDue = widget.item.repetitionCount > 0 && due != null && due.isBefore(tomorrow);
+    final tomorrow = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(const Duration(days: 1));
+    final isDue =
+        widget.item.repetitionCount > 0 &&
+        due != null &&
+        due.isBefore(tomorrow);
 
     final rowBg = isDue
         ? const Color(0x0eefaf0b) // Amber hue for due card
@@ -1305,7 +1318,8 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              if (widget.item.pronunciation != null && widget.item.pronunciation!.trim().isNotEmpty) ...[
+              if (widget.item.pronunciation != null &&
+                  widget.item.pronunciation!.trim().isNotEmpty) ...[
                 const SizedBox(height: 2),
                 AppText(
                   widget.item.pronunciation!,
@@ -1333,10 +1347,26 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
             runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: [
-              _buildInputControl('Lv', _buildTextField(_levelController, TextInputType.number), width: 64),
-              _buildInputControl('Đến hạn', _buildDatePickerControl(context), width: 140),
-              _buildInputControl('Lượt ôn', _buildTextField(_reviewsController, TextInputType.number), width: 82),
-              _buildInputControl('Sai', _buildTextField(_lapsesController, TextInputType.number), width: 70),
+              _buildInputControl(
+                'Lv',
+                _buildTextField(_levelController, TextInputType.number),
+                width: 64,
+              ),
+              _buildInputControl(
+                'Đến hạn',
+                _buildDatePickerControl(context),
+                width: 140,
+              ),
+              _buildInputControl(
+                'Lượt ôn',
+                _buildTextField(_reviewsController, TextInputType.number),
+                width: 82,
+              ),
+              _buildInputControl(
+                'Sai',
+                _buildTextField(_lapsesController, TextInputType.number),
+                width: 70,
+              ),
             ],
           );
 
@@ -1347,7 +1377,8 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
               _buildButton(
                 text: 'Ôn từ',
                 isDanger: false,
-                onTap: () => widget.onOpenSrsFlashcards(widget.course, [widget.item]),
+                onTap: () =>
+                    widget.onOpenSrsFlashcards(widget.course, [widget.item]),
               ),
               _buildButton(
                 text: 'Kiểm tra',
@@ -1357,7 +1388,8 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
               _buildButton(
                 text: 'Chuyên sâu',
                 isDanger: false,
-                onTap: () => widget.onOpenSrsDeepLearn(widget.course, [widget.item]),
+                onTap: () =>
+                    widget.onOpenSrsDeepLearn(widget.course, [widget.item]),
               ),
               _buildButton(
                 text: 'Lưu SRS',
@@ -1387,7 +1419,10 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                     context: context,
                     builder: (dialogContext) => AppAlertDialog(
                       backgroundColor: _dashPanel,
-                      title: const AppText('Xác nhận', style: TextStyle(color: _dashText)),
+                      title: const AppText(
+                        'Xác nhận',
+                        style: TextStyle(color: _dashText),
+                      ),
                       content: AppText(
                         'Xóa tiến độ SRS của từ “${widget.item.term}”?',
                         style: const TextStyle(color: _dashMuted, height: 1.4),
@@ -1421,7 +1456,10 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                     context: context,
                     builder: (dialogContext) => AppAlertDialog(
                       backgroundColor: _dashPanel,
-                      title: const AppText('Xác nhận', style: TextStyle(color: _dashText)),
+                      title: const AppText(
+                        'Xác nhận',
+                        style: TextStyle(color: _dashText),
+                      ),
                       content: AppText(
                         'Xóa hoàn toàn từ “${widget.item.term}” khỏi học phần?',
                         style: const TextStyle(color: _dashMuted, height: 1.4),
@@ -1433,7 +1471,10 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                         ),
                         AppTextButton(
                           onPressed: () => Navigator.pop(dialogContext, true),
-                          child: const AppText('Xóa từ', style: TextStyle(color: _dashRed)),
+                          child: const AppText(
+                            'Xóa từ',
+                            style: TextStyle(color: _dashRed),
+                          ),
                         ),
                       ],
                     ),
@@ -1470,7 +1511,10 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
               const SizedBox(width: 12),
               Expanded(flex: 5, child: controlsRow),
               const SizedBox(width: 12),
-              Expanded(flex: 3, child: Align(alignment: Alignment.topRight, child: actionsRow)),
+              Expanded(
+                flex: 3,
+                child: Align(alignment: Alignment.topRight, child: actionsRow),
+              ),
             ],
           );
         },

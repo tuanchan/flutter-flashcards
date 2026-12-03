@@ -12,6 +12,7 @@ class _FlashCardsPageState extends State<FlashCardsPage> {
   bool isLoading = true;
   bool courseDropdownOpen = false;
   bool progressTracking = false;
+  bool _progressModeChanging = false;
   bool shuffleEnabled = false;
   bool starredOnly = false;
   bool autoPlayAudio = false;
@@ -76,12 +77,12 @@ class _FlashCardsPageState extends State<FlashCardsPage> {
       final example = exampleMatch.group(1)?.trim() ?? '';
       var meaning = '';
       var note = '';
-      for (var detailIndex = i + 1;
-          detailIndex < lines.length;
-          detailIndex++) {
+      for (var detailIndex = i + 1; detailIndex < lines.length; detailIndex++) {
         final detail = lines[detailIndex];
-        if (RegExp(r'^Ví dụ\s*\d*\s*:', caseSensitive: false)
-            .hasMatch(detail)) {
+        if (RegExp(
+          r'^Ví dụ\s*\d*\s*:',
+          caseSensitive: false,
+        ).hasMatch(detail)) {
           break;
         }
         final meaningMatch = RegExp(
@@ -109,11 +110,7 @@ class _FlashCardsPageState extends State<FlashCardsPage> {
     }
 
     if (examples.isEmpty && text.trim().isNotEmpty) {
-      examples.add({
-        'exampleText': text.trim(),
-        'meaning': '',
-        'note': '',
-      });
+      examples.add({'exampleText': text.trim(), 'meaning': '', 'note': ''});
     }
 
     return examples;
@@ -122,20 +119,19 @@ class _FlashCardsPageState extends State<FlashCardsPage> {
   @override
   void initState() {
     super.initState();
-    _learningSyncPause =
-        SupabaseSyncService.instance.pauseSyncWhileLearning();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
+    _learningSyncPause = SupabaseSyncService.instance.pauseSyncWhileLearning();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-    _flashcardsRealtimeSubscription =
-        SupabaseSyncService.instance.remoteDataChanged.listen((_) {
-      final change = SupabaseSyncService.instance.lastRealtimeDataChange;
-      if (change == null) return;
-      _realtimeRefreshTail = _realtimeRefreshTail.then((_) async {
-        if (mounted) await this.refreshRealtimeRows(change);
-      });
-    });
+    _flashcardsRealtimeSubscription = SupabaseSyncService
+        .instance
+        .remoteDataChanged
+        .listen((_) {
+          final change = SupabaseSyncService.instance.lastRealtimeDataChange;
+          if (change == null) return;
+          _realtimeRefreshTail = _realtimeRefreshTail.then((_) async {
+            if (mounted) await this.refreshRealtimeRows(change);
+          });
+        });
 
     Future.delayed(Duration(milliseconds: 350), () {
       if (mounted) {
@@ -155,6 +151,14 @@ class _FlashCardsPageState extends State<FlashCardsPage> {
   @override
   Widget build(BuildContext context) {
     Theme.of(context); // Observe appearance changes for legacy explicit styles.
-    return AppRefreshFrame(onRefresh: () => this.refreshPageData(), child: this._buildFlashCardsPagePage(context));
+    return Theme(
+      data: AppUi.theme(context, AiUiColors.of(context)),
+      child: AppUi(
+        colors: AiUiColors.of(context),
+        child: Builder(
+          builder: (context) => this._buildFlashCardsPagePage(context),
+        ),
+      ),
+    );
   }
 }

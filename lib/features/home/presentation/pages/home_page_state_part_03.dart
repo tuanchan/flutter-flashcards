@@ -43,7 +43,8 @@ extension HomePageStatePart03 on _HomePageState {
                           ),
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext),
                         icon: AppIcon(
@@ -146,12 +147,12 @@ extension HomePageStatePart03 on _HomePageState {
                               SupabaseSyncService.instance
                                   .pushTopicMutation(topicId)
                                   .then((result) {
-                                if (result.hasError) {
-                                  debugPrint(
-                                    'CREATE TOPIC SYNC ERROR: ${result.error}',
-                                  );
-                                }
-                              }),
+                                    if (result.hasError) {
+                                      debugPrint(
+                                        'CREATE TOPIC SYNC ERROR: ${result.error}',
+                                      );
+                                    }
+                                  }),
                             );
                           }
                           this.showHomeMessage("Đã tạo chủ đề");
@@ -185,7 +186,6 @@ extension HomePageStatePart03 on _HomePageState {
 
     controller.dispose();
   }
-
 
   Future<void> openEditTopicDialog(CourseTopicItem topic) async {
     final controller = TextEditingController(text: topic.name);
@@ -229,7 +229,8 @@ extension HomePageStatePart03 on _HomePageState {
                           ),
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext),
                         style: IconButton.styleFrom(
@@ -304,7 +305,7 @@ extension HomePageStatePart03 on _HomePageState {
                         ),
                       ),
                       SizedBox(width: 10),
-                      AppTextButton(
+                      AppFilledButton(
                         onPressed: () async {
                           final name = controller.text.trim();
                           final error = this.validateTopicName(name);
@@ -344,8 +345,9 @@ extension HomePageStatePart03 on _HomePageState {
                           }
                           this.showHomeMessage("Đã sửa chủ đề");
                         },
-                        style: TextButton.styleFrom(
-                          foregroundColor: AppUi.of(context).text,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppUi.primary,
+                          foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 6,
@@ -368,7 +370,6 @@ extension HomePageStatePart03 on _HomePageState {
 
     controller.dispose();
   }
-
 
   Future<void> confirmDeleteTopic(CourseTopicItem topic) async {
     final result = await showAppDialog<bool>(
@@ -423,7 +424,8 @@ extension HomePageStatePart03 on _HomePageState {
                           ),
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext, false),
                         icon: AppIcon(
@@ -589,11 +591,7 @@ extension HomePageStatePart03 on _HomePageState {
           } else {
             // Guest changes are local-only. A later login can download the
             // account copy instead of uploading guest tombstones.
-            await txn.delete(
-              'cards',
-              where: courseWhere,
-              whereArgs: courseIds,
-            );
+            await txn.delete('cards', where: courseWhere, whereArgs: courseIds);
             await txn.delete(
               'courses',
               where: 'id IN ($placeholders)',
@@ -644,7 +642,6 @@ extension HomePageStatePart03 on _HomePageState {
     }
   }
 
-
   Future<int> ensureTopicByName({
     required Database db,
     required String name,
@@ -663,15 +660,13 @@ extension HomePageStatePart03 on _HomePageState {
     final rows = await db.query(
       'topics',
       columns: ['id'],
-      where:
-          'lower(trim(name)) = ? AND id != ? AND deletedAt IS NULL',
+      where: 'lower(trim(name)) = ? AND id != ? AND deletedAt IS NULL',
       whereArgs: [normalized.toLowerCase(), ignoreTopicId],
       limit: 1,
     );
     if (rows.isNotEmpty) return rows.first['id'] as int;
     return ignoreTopicId;
   }
-
 
   String? validateTopicName(String value) {
     final name = value.trim();
@@ -680,7 +675,6 @@ extension HomePageStatePart03 on _HomePageState {
     if (name.length > 80) return "Tên chủ đề không được quá 80 ký tự";
     return null;
   }
-
 
   Future<bool> isDuplicateTopicName({
     required String name,
@@ -702,7 +696,6 @@ extension HomePageStatePart03 on _HomePageState {
     );
     return rows.isNotEmpty;
   }
-
 
   Future<void> openEditCourseDialog(CourseListItem course) async {
     final controller = TextEditingController(text: course.title);
@@ -736,7 +729,8 @@ extension HomePageStatePart03 on _HomePageState {
                       ),
                     ),
                   ),
-                  IconButton(
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     tooltip: 'Đóng',
                     onPressed: () => Navigator.pop(dialogContext),
                     style: IconButton.styleFrom(
@@ -787,11 +781,15 @@ extension HomePageStatePart03 on _HomePageState {
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppUi.of(context).border),
+                          borderSide: BorderSide(
+                            color: AppUi.of(context).border,
+                          ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(color: AppUi.of(context).border),
+                          borderSide: BorderSide(
+                            color: AppUi.of(context).border,
+                          ),
                         ),
                       ),
                     ),
@@ -814,7 +812,8 @@ extension HomePageStatePart03 on _HomePageState {
                         border: Border.all(color: AppUi.of(context).border),
                       ),
                       child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
+                        child: StudipheDropdownButton<String>(
+                          liquidGlass: AppAppearance.liquidGlass,
                           value: selectedLanguage,
                           isExpanded: true,
                           dropdownColor: AppAppearance.menuFill,
@@ -851,7 +850,7 @@ extension HomePageStatePart03 on _HomePageState {
                     style: TextStyle(fontWeight: FontWeight.w900),
                   ),
                 ),
-                AppTextButton(
+                AppFilledButton(
                   onPressed: () async {
                     final newTitle = controller.text.trim();
 
@@ -940,8 +939,9 @@ extension HomePageStatePart03 on _HomePageState {
                           : "Đã sửa học phần",
                     );
                   },
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppUi.of(context).text,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppUi.primary,
+                    foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   ),
                   child: AppText(
@@ -958,7 +958,6 @@ extension HomePageStatePart03 on _HomePageState {
 
     controller.dispose();
   }
-
 
   Future<void> confirmDeleteCourse(CourseListItem course) async {
     final result = await showAppDialog<bool>(
@@ -1049,11 +1048,7 @@ extension HomePageStatePart03 on _HomePageState {
             where: 'courseId = ?',
             whereArgs: [course.id],
           );
-          await txn.delete(
-            'courses',
-            where: 'id = ?',
-            whereArgs: [course.id],
-          );
+          await txn.delete('courses', where: 'id = ?', whereArgs: [course.id]);
         }
       });
 
@@ -1065,10 +1060,10 @@ extension HomePageStatePart03 on _HomePageState {
               .deleteRemoteCourseChildren(course.id)
               .then((_) => SupabaseSyncService.instance.syncPendingChanges())
               .then((syncResult) {
-            if (syncResult.hasError) {
-              debugPrint('DELETE COURSE SYNC ERROR: ${syncResult.error}');
-            }
-          }),
+                if (syncResult.hasError) {
+                  debugPrint('DELETE COURSE SYNC ERROR: ${syncResult.error}');
+                }
+              }),
         );
       }
     } catch (e) {
@@ -1076,5 +1071,4 @@ extension HomePageStatePart03 on _HomePageState {
       debugPrint("DELETE COURSE ERROR: $e");
     }
   }
-
 }

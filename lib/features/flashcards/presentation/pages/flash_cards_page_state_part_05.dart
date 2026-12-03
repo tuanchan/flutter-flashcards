@@ -54,7 +54,6 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
     }
   }
 
-
   Future<void> deleteCurrentCard() async {
     final card = currentCard;
     if (card == null) return;
@@ -130,10 +129,10 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
               .deleteRemoteCardChildren(card.id)
               .then((_) => SupabaseSyncService.instance.syncPendingChanges())
               .then((syncResult) {
-            if (syncResult.hasError) {
-              debugPrint('DELETE CARD SYNC ERROR: ${syncResult.error}');
-            }
-          }),
+                if (syncResult.hasError) {
+                  debugPrint('DELETE CARD SYNC ERROR: ${syncResult.error}');
+                }
+              }),
         );
       }
     } catch (e) {
@@ -142,28 +141,22 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
     }
   }
 
-
   Widget buildTopBar() {
     return AppSurface(
       height: 44,
       padding: EdgeInsets.symmetric(horizontal: 20),
-      decoration: BoxDecoration(
-        color: Color(0xff0b0c0f),
-        border: Border(
-          bottom: BorderSide(color: Color(0xff1f2026), width: 1),
-        ),
-      ),
       child: Row(
         children: [
           AppTextButton(
-            onPressed: () => Navigator.pop(context, {'courseId': selectedCourseId}),
+            onPressed: () =>
+                Navigator.pop(context, {'courseId': selectedCourseId}),
             style: TextButton.styleFrom(
               foregroundColor: AppUi.of(context).text,
               padding: EdgeInsets.symmetric(horizontal: 6),
               minimumSize: Size(0, 32),
               textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
-            child: AppText('← Trang chủ'),
+            child: AppText('← TRANG CHỦ'),
           ),
           Spacer(),
           AppTextButton(
@@ -177,7 +170,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
               padding: EdgeInsets.symmetric(horizontal: 8),
               textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
             ),
-            child: AppText('Học thẻ'),
+            child: AppText('HỌC THẺ'),
           ),
           AppTextButton(
             onPressed: () {
@@ -193,13 +186,12 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
               padding: EdgeInsets.symmetric(horizontal: 8),
               textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
-            child: AppText('Bảng'),
+            child: AppText('BẢNG'),
           ),
         ],
       ),
     );
   }
-
 
   Widget buildEmptyState({required String title, required String message}) {
     return Center(
@@ -223,7 +215,11 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AppIcon(Icons.style_outlined, size: 54, color: AppUi.of(context).border),
+              AppIcon(
+                Icons.style_outlined,
+                size: 54,
+                color: AppUi.of(context).border,
+              ),
               SizedBox(height: 14),
               AppText(
                 title,
@@ -251,7 +247,6 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
     );
   }
 
-
   StudyCardItem? getPeekCard() {
     if (visibleOrder.isEmpty || cardDragDx.abs() < 1) return null;
 
@@ -266,7 +261,6 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
 
     return allCards[realIndex];
   }
-
 
   Widget buildPeekCard() {
     if (!isDraggingCard || cardDragDx.abs() < 1) {
@@ -288,34 +282,24 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
     );
   }
 
-
   Future<void> finishSwipeCard(int delta) async {
     await this.moveCard(delta, playSwipeEffect: false, resetSwipeState: true);
   }
 
-
   Widget buildFlipCardFace(StudyCardItem card) {
+    final front = this.buildCardFace(
+      label: "Mặt trước", mainText: card.term, subText: card.pronunciation,
+      isBack: false, isStarred: card.isFavorite);
+    final back = this.buildCardFace(
+      label: "Mặt sau", mainText: card.definition, subText: card.pronunciation,
+      isBack: true, isStarred: card.isFavorite);
     return TweenAnimationBuilder<double>(
       tween: Tween<double>(end: isFlipped ? math.pi : 0),
       duration: Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
       builder: (context, value, child) {
         final showBack = value > math.pi / 2;
-        final face = showBack
-            ? this.buildCardFace(
-                label: "Mặt sau",
-                mainText: card.definition,
-                subText: card.pronunciation,
-                isBack: true,
-                isStarred: card.isFavorite,
-              )
-            : this.buildCardFace(
-                label: "Mặt trước",
-                mainText: card.term,
-                subText: card.pronunciation,
-                isBack: false,
-                isStarred: card.isFavorite,
-              );
+        final face = showBack ? back : front;
 
         return Transform(
           alignment: Alignment.center,
@@ -327,7 +311,6 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
       },
     );
   }
-
 
   Widget buildFlashCard(StudyCardItem card) {
     return LayoutBuilder(
@@ -489,5 +472,4 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
       },
     );
   }
-
 }

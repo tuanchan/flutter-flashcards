@@ -1,5 +1,30 @@
 part of flutterflashcard_main;
 
+class _ImageShutterButton extends StatelessWidget {
+  final VoidCallback? onTap;
+  const _ImageShutterButton({required this.onTap});
+  @override
+  Widget build(BuildContext context) => Tooltip(
+    message: 'Chụp ảnh',
+    child: Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: StudipheGlassButton(
+        onTap: onTap ?? () {},
+        enabled: onTap != null,
+        width: 66,
+        height: 66,
+        color: AppUi.primary.withValues(alpha: .9),
+        child: const Icon(
+          Icons.camera_alt_rounded,
+          color: Colors.white,
+          size: 28,
+        ),
+      ),
+    ),
+  );
+}
+
 class ImageVocabularyDetection {
   final String term;
   final String pronunciation;
@@ -376,12 +401,13 @@ class ImageLearningPage extends StatefulWidget {
 
 class _ImageLearningPageState extends State<ImageLearningPage>
     with WidgetsBindingObserver {
-  static const Color _bg = Color(0xff05070c);
-  static const Color _panel = Color(0xff0d1421);
-  static const Color _panel2 = Color(0xff141c2b);
-  static const Color _border = Color(0xff304267);
-  static const Color _text = Color(0xfff3f7ff);
-  static const Color _muted = Color(0xff93a0b5);
+  static Color get _bg =>
+      AppAppearance.dark ? Colors.black : Colors.transparent;
+  static Color get _panel => AiUiColors(AppAppearance.dark).panel;
+  static Color get _panel2 => AiUiColors(AppAppearance.dark).panel2;
+  static Color get _border => AiUiColors(AppAppearance.dark).border;
+  static Color get _text => AiUiColors(AppAppearance.dark).text;
+  static Color get _muted => AiUiColors(AppAppearance.dark).muted;
   static const Color _blue = Color(0xff4f6dff);
   static const Color _yellow = Color(0xffffcf33);
   static const String _defaultVisionModel = 'gemini-3.1-flash-lite';
@@ -493,7 +519,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   String _cameraError = '';
   String _selectedLanguageCode = 'zh-CN';
   String _selectedVisionModel = _defaultVisionModel;
-  bool _beautifulImage = true;
+  bool _beautifulImage = false;
 
   ImageLearningEntry? get _currentEntry {
     if (_entries.isEmpty) return null;
@@ -556,7 +582,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     );
     if (!mounted) return;
     setState(() {
-      _beautifulImage = generationMode != 'fast';
+      _beautifulImage = generationMode == 'beautiful';
       if (_languages.any((item) => item.code == savedLanguage)) {
         _selectedLanguageCode = savedLanguage!;
       }
@@ -755,7 +781,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     }
     final decoded = jsonDecode(text);
     if (decoded is! Map) {
-      throw const FormatException('AI không trả về object JSON');
+      throw FormatException('AI không trả về object JSON');
     }
     return Map<String, dynamic>.from(decoded);
   }
@@ -797,7 +823,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       ..style = PaintingStyle.stroke
       ..strokeWidth = linePaint.strokeWidth + math.max(2.0, width / 700)
       ..strokeCap = StrokeCap.round;
-    final bubblePaint = Paint()..color = const Color(0xb824272d);
+    final bubblePaint = Paint()..color = Color(0xb824272d);
     final bubbleBorder = Paint()
       ..color = Colors.white.withOpacity(0.96)
       ..style = PaintingStyle.stroke
@@ -895,16 +921,16 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             children: [
               TextSpan(
                 text: '${index + 1}. ${item.term}',
-                style: const TextStyle(color: Colors.white),
+                style: TextStyle(color: Colors.white),
               ),
               if (item.pronunciation.isNotEmpty)
                 TextSpan(
                   text: '  ${item.pronunciation}',
-                  style: const TextStyle(color: Color(0xffd7deeb)),
+                  style: TextStyle(color: Color(0xffd7deeb)),
                 ),
               TextSpan(
                 text: '  ${item.meaningVi}',
-                style: const TextStyle(color: Color(0xffffdf54)),
+                style: TextStyle(color: Color(0xffffdf54)),
               ),
             ],
             style: TextStyle(
@@ -974,13 +1000,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           center.dy + size * 0.45,
         )
         ..close();
-      canvas.drawPath(path, Paint()..color = const Color(0xffff91b8));
+      canvas.drawPath(path, Paint()..color = Color(0xffff91b8));
       canvas.drawPath(path, bubbleBorder);
     }
 
     void drawMusicNote(Offset center, double size) {
       final notePaint = Paint()
-        ..color = const Color(0xffa9b8ff)
+        ..color = Color(0xffa9b8ff)
         ..style = PaintingStyle.stroke
         ..strokeWidth = math.max(2.0, size * 0.18)
         ..strokeCap = StrokeCap.round;
@@ -997,14 +1023,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       canvas.drawCircle(
         Offset(center.dx - size * 0.25, center.dy + size * 0.55),
         size * 0.32,
-        Paint()..color = const Color(0xffa9b8ff),
+        Paint()..color = Color(0xffa9b8ff),
       );
     }
 
     drawStar(
       Offset(width - baseFont * 1.1, baseFont * 1.2),
       baseFont * 0.65,
-      const Color(0xffffdb66),
+      Color(0xffffdb66),
     );
     drawHeart(
       Offset(width - baseFont * 1.35, height - baseFont * 1.2),
@@ -1321,14 +1347,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       drawText(
         placement.item.pronunciation,
         baseFont * 1.35,
-        const Color(0xffd7deeb),
+        Color(0xffd7deeb),
         baseFont * 0.72,
         FontWeight.w600,
       );
       drawText(
         placement.item.meaningVi,
         baseFont * 2.18,
-        const Color(0xffffdf54),
+        Color(0xffffdf54),
         baseFont * 0.78,
         FontWeight.w700,
       );
@@ -1524,7 +1550,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       final decoded = _decodeAnalysis(response);
       final rawItems = decoded['items'];
       if (rawItems is! List) {
-        throw const FormatException('AI không trả về danh sách từ vựng');
+        throw FormatException('AI không trả về danh sách từ vựng');
       }
       final vocabulary = rawItems
           .whereType<Map>()
@@ -1541,7 +1567,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           .take(12)
           .toList();
       if (vocabulary.isEmpty) {
-        throw const FormatException('Không nhận diện được từ vựng trong ảnh');
+        throw FormatException('Không nhận diện được từ vựng trong ảnh');
       }
       final renderStarted = timer.elapsedMilliseconds;
       final annotated = beautifulImage
@@ -1586,7 +1612,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         if (mounted && _pageController.hasClients) {
           _pageController.animateToPage(
             0,
-            duration: const Duration(milliseconds: 280),
+            duration: Duration(milliseconds: 280),
             curve: Curves.easeOutCubic,
           );
         }
@@ -1621,7 +1647,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         dialogTitle: 'Lưu ảnh đã chú thích',
         fileName: fileName,
         type: FileType.custom,
-        allowedExtensions: const ['png'],
+        allowedExtensions: ['png'],
         bytes: bytes,
       );
       if (target == null || !mounted) return;
@@ -1701,9 +1727,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   borderRadius: BorderRadius.circular(12),
                   onTap: () => setDialogState(() => createNew = value),
                   child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 160),
+                    duration: Duration(milliseconds: 160),
                     height: 52,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    padding: EdgeInsets.symmetric(horizontal: 8),
                     decoration: BoxDecoration(
                       color: selected ? _blue : _panel2,
                       borderRadius: BorderRadius.circular(12),
@@ -1716,7 +1742,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           size: 16,
                           color: selected ? Colors.white : _muted,
                         ),
-                        const SizedBox(width: 5),
+                        SizedBox(width: 5),
                         Flexible(
                           child: AppText(
                             label,
@@ -1741,14 +1767,11 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
 
             return AppAlertDialog(
               backgroundColor: _panel,
-              insetPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 22,
-              ),
-              titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-              contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              actionsPadding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-              title: const AppText(
+              insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+              titlePadding: EdgeInsets.fromLTRB(20, 18, 20, 12),
+              contentPadding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              actionsPadding: EdgeInsets.fromLTRB(12, 4, 12, 12),
+              title: AppText(
                 'Lưu từ vựng thành học phần',
                 style: TextStyle(
                   color: _text,
@@ -1766,7 +1789,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       AppSurface(
-                        padding: const EdgeInsets.all(3),
+                        padding: EdgeInsets.all(3),
                         decoration: BoxDecoration(
                           color: _panel2,
                           borderRadius: BorderRadius.circular(14),
@@ -1779,7 +1802,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                               icon: Icons.add_rounded,
                               label: 'Học phần mới',
                             ),
-                            const SizedBox(width: 3),
+                            SizedBox(width: 3),
                             modeTab(
                               value: false,
                               icon: Icons.playlist_add_rounded,
@@ -1788,10 +1811,11 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      SizedBox(height: 16),
                       if (createNew) ...[
                         if (topicRows.isNotEmpty)
-                          DropdownButtonFormField<int>(
+                          StudipheDropdownButtonFormField<int>(
+                            liquidGlass: AppAppearance.liquidGlass,
                             initialValue: selectedTopicId,
                             isExpanded: true,
                             dropdownColor: AppAppearance.menuFill,
@@ -1818,11 +1842,11 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             onChanged: (value) => selectedTopicId = value,
                           )
                         else
-                          const AppText(
+                          AppText(
                             'Chưa có chủ đề: app sẽ tạo chủ đề Học ảnh',
                             style: TextStyle(color: _muted, fontSize: 12),
                           ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         TextField(
                           controller: titleController,
                           style: TextStyle(color: AppColors.text),
@@ -1838,7 +1862,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           ),
                         ),
                       ] else if (rows.isEmpty)
-                        const AppText(
+                        AppText(
                           'Chưa có học phần để thêm vào',
                           style: TextStyle(color: _muted),
                         )
@@ -1889,14 +1913,15 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        SizedBox(height: 12),
                         if (filteredCourseRows.isEmpty)
-                          const AppText(
+                          AppText(
                             'Không tìm thấy học phần phù hợp',
                             style: TextStyle(color: _muted),
                           )
                         else
-                          DropdownButtonFormField<int>(
+                          StudipheDropdownButtonFormField<int>(
+                            liquidGlass: AppAppearance.liquidGlass,
                             key: ValueKey(
                               '$courseSearchQuery-$selectedCourseId',
                             ),
@@ -1926,10 +1951,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             onChanged: (value) => selectedCourseId = value,
                           ),
                       ],
-                      const SizedBox(height: 12),
+                      SizedBox(height: 12),
                       AppText(
                         '${entry.vocabulary.length} từ · ${entry.languageName}',
-                        style: const TextStyle(color: _muted),
+                        style: TextStyle(color: _muted),
                       ),
                     ],
                   ),
@@ -1939,7 +1964,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 AppTextButton(
                   style: TextButton.styleFrom(foregroundColor: _blue),
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const AppText('Hủy'),
+                  child: AppText('Hủy'),
                 ),
                 AppFilledButton(
                   style: FilledButton.styleFrom(
@@ -1963,7 +1988,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             ),
                           );
                         },
-                  child: const AppText('Lưu từ vựng'),
+                  child: AppText('Lưu từ vựng'),
                 ),
               ],
             );
@@ -2084,19 +2109,19 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       context: context,
       builder: (context) => AppAlertDialog(
         backgroundColor: _panel,
-        title: const AppText('Xóa ảnh?', style: TextStyle(color: _text)),
-        content: const AppText(
+        title: AppText('Xóa ảnh?', style: TextStyle(color: _text)),
+        content: AppText(
           'Ảnh gốc, ảnh chú thích và danh sách từ của ảnh này sẽ bị xóa.',
           style: TextStyle(color: _muted),
         ),
         actions: [
           AppTextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const AppText('Hủy'),
+            child: AppText('Hủy'),
           ),
           AppTextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const AppText('Xóa', style: TextStyle(color: Colors.redAccent)),
+            child: AppText('Xóa', style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -2121,18 +2146,21 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     required IconData icon,
     required String tooltip,
     required VoidCallback? onPressed,
-    Color color = _text,
+    Color? color,
   }) {
     return Tooltip(
       message: tooltip,
-      child: IconButton(
+      child: StudipheIconButton(
+        liquidGlass: AppAppearance.liquidGlass,
         onPressed: onPressed,
-        padding: const EdgeInsets.all(8),
-        constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+        padding: EdgeInsets.all(8),
+        constraints: BoxConstraints.tightFor(width: 40, height: 40),
         icon: AppIcon(
           icon,
           size: 23,
-          color: onPressed == null ? _muted.withOpacity(0.45) : color,
+          color: onPressed == null
+              ? _muted.withOpacity(0.45)
+              : (color ?? _text),
         ),
       ),
     );
@@ -2145,14 +2173,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           return appScaffold(
             backgroundColor: Colors.black,
             appBar: AppAppBar(
-              backgroundColor: const Color(0xee05070c),
+              backgroundColor: Color(0xee05070c),
               foregroundColor: Colors.white,
               title: AppText(
                 entry.displayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-              actions: const [
+              actions: [
                 Padding(
                   padding: EdgeInsets.only(right: 14),
                   child: Center(
@@ -2168,13 +2196,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               minScale: 0.5,
               maxScale: 8,
               trackpadScrollCausesScale: true,
-              boundaryMargin: const EdgeInsets.all(180),
+              boundaryMargin: EdgeInsets.all(180),
               clipBehavior: Clip.none,
               child: Center(
                 child: Image.file(
                   File(entry.annotatedPath),
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const AppIcon(
+                  errorBuilder: (_, __, ___) => AppIcon(
                     Icons.broken_image_outlined,
                     color: _muted,
                     size: 58,
@@ -2208,12 +2236,12 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       child: GestureDetector(
         onTap: () => _showZoomableImage(entry),
         child: AppSurface(
-          margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
+          margin: EdgeInsets.symmetric(horizontal: 4, vertical: 9),
           decoration: BoxDecoration(
             color: Colors.black,
             borderRadius: BorderRadius.circular(18),
             border: Border.all(color: _border),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
                 color: Color(0x66000000),
                 blurRadius: 20,
@@ -2229,7 +2257,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 Image.file(
                   File(entry.annotatedPath),
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Center(
+                  errorBuilder: (_, __, ___) => Center(
                     child: AppIcon(Icons.broken_image_outlined, color: _muted),
                   ),
                 ),
@@ -2237,17 +2265,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   top: 10,
                   left: 10,
                   child: AppSurface(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 6,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 9, vertical: 6),
                     decoration: BoxDecoration(
-                      color: const Color(0xc9000000),
+                      color: Color(0xc9000000),
                       borderRadius: BorderRadius.circular(99),
                     ),
                     child: AppText(
                       '${entry.languageName} · ${entry.vocabulary.length} từ',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
@@ -2261,12 +2286,12 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   child: AppSurface(
                     width: 32,
                     height: 32,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: Color(0xc9000000),
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: const AppIcon(
+                    child: AppIcon(
                       Icons.zoom_in_rounded,
                       color: Colors.white,
                       size: 19,
@@ -2289,7 +2314,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     return AppSurface(
       height: height,
       margin: margin,
-      padding: const EdgeInsets.all(10),
+      padding: EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: _panel,
         borderRadius: BorderRadius.circular(14),
@@ -2308,27 +2333,24 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 width: 24,
                 height: 24,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: _blue,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: _blue, shape: BoxShape.circle),
                 child: AppText(
                   '${index + 1}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontSize: 10,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
-              const SizedBox(width: 9),
+              SizedBox(width: 9),
               Expanded(
                 child: Text.rich(
                   TextSpan(
                     children: [
                       TextSpan(
                         text: item.term,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _text,
                           fontWeight: FontWeight.w900,
                           fontFamilyFallback: _annotationFontFallback,
@@ -2337,14 +2359,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       if (item.pronunciation.isNotEmpty)
                         TextSpan(
                           text: '  /${item.pronunciation}/',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _muted,
                             fontFamilyFallback: _annotationFontFallback,
                           ),
                         ),
                       TextSpan(
                         text: '\n${item.meaningVi}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: _yellow,
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
@@ -2370,13 +2392,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         final media = MediaQuery.sizeOf(dialogContext);
         return AppDialog(
           backgroundColor: _panel,
-          insetPadding: const EdgeInsets.symmetric(
-            horizontal: 18,
-            vertical: 28,
-          ),
+          insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 28),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: _border),
+            side: BorderSide(color: _border),
           ),
           child: SizedBox(
             width: math.min(480.0, media.width - 36).toDouble(),
@@ -2384,35 +2403,36 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 12, 8, 8),
+                  padding: EdgeInsets.fromLTRB(18, 12, 8, 8),
                   child: Row(
                     children: [
-                      const AppIcon(Icons.style_rounded, color: _blue),
-                      const SizedBox(width: 9),
+                      AppIcon(Icons.style_rounded, color: _blue),
+                      SizedBox(width: 9),
                       Expanded(
                         child: AppText(
                           '${entry.vocabulary.length} từ · ${entry.languageName}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _text,
                             fontSize: 17,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext),
-                        icon: const AppIcon(Icons.close_rounded, color: _muted),
+                        icon: AppIcon(Icons.close_rounded, color: _muted),
                       ),
                     ],
                   ),
                 ),
-                const Divider(color: _border, height: 1),
+                Divider(color: _border, height: 1),
                 Expanded(
                   child: _buildVocabularyList(
                     entry,
                     height: null,
-                    margin: const EdgeInsets.all(12),
+                    margin: EdgeInsets.all(12),
                   ),
                 ),
               ],
@@ -2438,10 +2458,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             );
             return AppAlertDialog(
               backgroundColor: _panel,
-              title: const AppText(
-                'Cài đặt học ảnh',
-                style: TextStyle(color: _text),
-              ),
+              title: AppText('Cài đặt học ảnh', style: TextStyle(color: _text)),
               content: SizedBox(
                 width: 430,
                 height: math.min(
@@ -2456,11 +2473,11 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         value: beautifulImage,
                         activeColor: _blue,
                         contentPadding: EdgeInsets.zero,
-                        title: const AppText(
+                        title: AppText(
                           'Tạo ảnh đẹp',
                           style: TextStyle(color: _text),
                         ),
-                        subtitle: const AppText(
+                        subtitle: AppText(
                           'Tạo bằng chatbox, sẽ lâu hơn.',
                           style: TextStyle(color: _muted, fontSize: 12),
                         ),
@@ -2471,19 +2488,19 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         value: !beautifulImage,
                         activeColor: _blue,
                         contentPadding: EdgeInsets.zero,
-                        title: const AppText(
+                        title: AppText(
                           'Tạo ảnh nhanh',
                           style: TextStyle(color: _text),
                         ),
-                        subtitle: const AppText(
+                        subtitle: AppText(
                           'AI nhận diện, app vẽ chú thích bằng logic. Áp dụng cho cả Gemini API key và GPT.',
                           style: TextStyle(color: _muted, fontSize: 12),
                         ),
                         onChanged: (_) =>
                             setDialogState(() => beautifulImage = false),
                       ),
-                      const SizedBox(height: 12),
-                      const AppText(
+                      SizedBox(height: 12),
+                      AppText(
                         'Model phân tích ảnh',
                         style: TextStyle(
                           color: _text,
@@ -2491,20 +2508,21 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 8),
                       if (AppAi.useChatGpt.value)
                         AppText(
                           'ChatGPT dùng model đã chọn trong Cài đặt chung để nhận diện ảnh.',
                           style: TextStyle(color: _text),
                         ),
                       if (!AppAi.useChatGpt.value)
-                        DropdownButtonFormField<String>(
+                        StudipheDropdownButtonFormField<String>(
+                          liquidGlass: AppAppearance.liquidGlass,
                           value: selectedModel,
                           isExpanded: true,
                           dropdownColor: AppAppearance.menuFill,
                           menuMaxHeight: 310,
                           borderRadius: BorderRadius.circular(12),
-                          icon: const AppIcon(
+                          icon: AppIcon(
                             Icons.keyboard_arrow_down_rounded,
                             color: _muted,
                           ),
@@ -2516,20 +2534,17 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           decoration: InputDecoration(
                             filled: true,
                             fillColor: AppAppearance.controlFill,
-                            contentPadding: const EdgeInsets.symmetric(
+                            contentPadding: EdgeInsets.symmetric(
                               horizontal: 12,
                               vertical: 12,
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(color: _border),
+                              borderSide: BorderSide(color: _border),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: _blue,
-                                width: 1.4,
-                              ),
+                              borderSide: BorderSide(color: _blue, width: 1.4),
                             ),
                           ),
                           items: _visionModels
@@ -2550,20 +2565,20 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             }
                           },
                         ),
-                      const SizedBox(height: 7),
+                      SizedBox(height: 7),
                       if (!AppAi.useChatGpt.value)
                         AppText(
                           selectedModelOption.description,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _muted,
                             fontSize: 11.5,
                             height: 1.25,
                           ),
                         ),
-                      const SizedBox(height: 16),
-                      const Divider(color: _border, height: 1),
-                      const SizedBox(height: 14),
-                      const AppText(
+                      SizedBox(height: 16),
+                      Divider(color: _border, height: 1),
+                      SizedBox(height: 14),
+                      AppText(
                         'Ngôn ngữ tạo từ vựng',
                         style: TextStyle(
                           color: _text,
@@ -2571,15 +2586,15 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           fontWeight: FontWeight.w800,
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      const AppText(
+                      SizedBox(height: 3),
+                      AppText(
                         'AI sẽ gọi tên mọi vật thể bằng ngôn ngữ bạn chọn.',
                         style: TextStyle(color: _muted, fontSize: 12),
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6),
                       ListView(
                         shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
+                        physics: NeverScrollableScrollPhysics(),
                         children: _languages.map((language) {
                           return RadioListTile<String>(
                             value: language.code,
@@ -2589,14 +2604,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             dense: true,
                             title: AppText(
                               language.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: _text,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
                             subtitle: AppText(
                               language.code,
-                              style: const TextStyle(color: _muted),
+                              style: TextStyle(color: _muted),
                             ),
                             onChanged: (value) {
                               if (value != null) {
@@ -2613,7 +2628,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               actions: [
                 AppTextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const AppText('Hủy'),
+                  child: AppText('Hủy'),
                 ),
                 AppFilledButton(
                   onPressed: () => Navigator.pop(
@@ -2628,7 +2643,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     backgroundColor: _blue,
                     foregroundColor: Colors.white,
                   ),
-                  child: const AppText('Áp dụng'),
+                  child: AppText('Áp dụng'),
                 ),
               ],
             );
@@ -2655,7 +2670,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   Widget _buildCameraView() {
     final controller = _cameraController;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
+      padding: EdgeInsets.fromLTRB(14, 12, 14, 10),
       child: AppSurface(
         decoration: BoxDecoration(
           color: Colors.black,
@@ -2697,28 +2712,28 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             else
               Center(
                 child: _cameraInitializing
-                    ? const CircularProgressIndicator(color: _blue)
+                    ? CircularProgressIndicator(color: _blue)
                     : Padding(
-                        padding: const EdgeInsets.all(28),
+                        padding: EdgeInsets.all(28),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const AppIcon(
+                            AppIcon(
                               Icons.no_photography_outlined,
                               color: _yellow,
                               size: 54,
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
                             AppText(
                               _cameraError,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: _muted),
+                              style: TextStyle(color: _muted),
                             ),
-                            const SizedBox(height: 12),
+                            SizedBox(height: 12),
                             AppOutlinedButton.icon(
                               onPressed: _initializeCamera,
-                              icon: const AppIcon(Icons.refresh_rounded),
-                              label: const AppText('Thử lại camera'),
+                              icon: AppIcon(Icons.refresh_rounded),
+                              label: AppText('Thử lại camera'),
                             ),
                           ],
                         ),
@@ -2728,17 +2743,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               left: 12,
               top: 12,
               child: AppSurface(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 7,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                 decoration: BoxDecoration(
-                  color: const Color(0xd9000000),
+                  color: Color(0xd9000000),
                   borderRadius: BorderRadius.circular(99),
                 ),
                 child: AppText(
                   _selectedLanguage.name,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: Colors.white,
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
@@ -2748,19 +2760,19 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             ),
             if (_processing)
               AppSurface(
-                color: const Color(0xaa000000),
+                color: Color(0xaa000000),
                 alignment: Alignment.center,
                 child: Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: EdgeInsets.all(24),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const CircularProgressIndicator(color: _yellow),
-                      const SizedBox(height: 14),
+                      CircularProgressIndicator(color: _yellow),
+                      SizedBox(height: 14),
                       AppText(
                         _status,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w800,
                         ),
@@ -2790,14 +2802,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
 
   Widget _buildImageLibraryList() {
     if (_entries.isEmpty) {
-      return const Center(
+      return Center(
         child: AppText('Chưa có ảnh đã lưu', style: TextStyle(color: _muted)),
       );
     }
     return ListView.separated(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(14),
       itemCount: _entries.length,
-      separatorBuilder: (_, __) => const SizedBox(height: 10),
+      separatorBuilder: (_, __) => SizedBox(height: 10),
       itemBuilder: (context, index) {
         final entry = _entries[index];
         return AppMaterial(
@@ -2807,7 +2819,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             borderRadius: BorderRadius.circular(14),
             onTap: () => _openEntry(index),
             child: Padding(
-              padding: const EdgeInsets.all(9),
+              padding: EdgeInsets.all(9),
               child: Row(
                 children: [
                   ClipRRect(
@@ -2819,7 +2831,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       fit: BoxFit.cover,
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -2828,30 +2840,30 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           entry.displayName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _text,
                             fontSize: 15,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
-                        const SizedBox(height: 5),
+                        SizedBox(height: 5),
                         AppText(
                           '${entry.languageName} · ${entry.vocabulary.length} từ',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: _yellow,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 3),
+                        SizedBox(height: 3),
                         AppText(
                           _formatImageDate(entry.createdAt),
-                          style: const TextStyle(color: _muted, fontSize: 11),
+                          style: TextStyle(color: _muted, fontSize: 11),
                         ),
                       ],
                     ),
                   ),
-                  const AppIcon(Icons.chevron_right_rounded, color: _muted),
+                  AppIcon(Icons.chevron_right_rounded, color: _muted),
                 ],
               ),
             ),
@@ -2960,7 +2972,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   farIndex != _currentIndex)
                 IgnorePointer(
                   child: Transform.translate(
-                    offset: const Offset(0, 16),
+                    offset: Offset(0, 16),
                     child: Transform.scale(
                       scale: 0.9,
                       child: Opacity(
@@ -2975,7 +2987,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   effectivePeekIndex != _currentIndex)
                 IgnorePointer(
                   child: Transform.translate(
-                    offset: const Offset(0, 8),
+                    offset: Offset(0, 8),
                     child: Transform.scale(
                       scale: 0.96,
                       child: _buildImageCard(
@@ -3007,7 +3019,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
+            padding: EdgeInsets.symmetric(horizontal: 6),
             child: _buildImageDeck(),
           ),
         ),
@@ -3040,7 +3052,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             },
             child: ScrollConfiguration(
               behavior: ScrollConfiguration.of(context).copyWith(
-                dragDevices: const {
+                dragDevices: {
                   PointerDeviceKind.touch,
                   PointerDeviceKind.mouse,
                   PointerDeviceKind.trackpad,
@@ -3053,17 +3065,17 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 scrollbarOrientation: ScrollbarOrientation.bottom,
                 child: ListView.separated(
                   controller: _thumbnailScrollController,
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
                   scrollDirection: Axis.horizontal,
-                  physics: const ClampingScrollPhysics(),
+                  physics: ClampingScrollPhysics(),
                   itemCount: _entries.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
+                  separatorBuilder: (_, __) => SizedBox(width: 8),
                   itemBuilder: (context, index) {
                     final selected = index == _currentIndex;
                     return InkWell(
                       onTap: () => setState(() => _currentIndex = index),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 160),
+                        duration: Duration(milliseconds: 160),
                         width: 56,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(9),
@@ -3107,51 +3119,21 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             };
     }
     return AppSurface(
-      height: _showCamera ? 70 : 58,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: const BoxDecoration(
-        color: _bg,
-        border: Border(top: BorderSide(color: _border)),
+      height:
+          (_showCamera ? 86 : 62) + MediaQuery.viewPaddingOf(context).bottom,
+      padding: EdgeInsets.fromLTRB(
+        12,
+        8,
+        12,
+        8 + MediaQuery.viewPaddingOf(context).bottom,
       ),
       child: _showCamera
           ? SizedBox.expand(
               child: Stack(
+                clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  Tooltip(
-                    message: 'Chụp ảnh',
-                    child: Semantics(
-                      button: true,
-                      label: 'Chụp ảnh',
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: captureAction,
-                        child: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 160),
-                          opacity: captureAction == null ? 0.45 : 1,
-                          child: AppSurface(
-                            width: 54,
-                            height: 54,
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                            ),
-                            child: AppSurface(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: Colors.black,
-                                  width: 3,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                  _ImageShutterButton(onTap: captureAction),
                   Positioned(
                     right: 0,
                     child: _bottomActionIcon(
@@ -3172,39 +3154,39 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   color: _blue,
                   onPressed: captureAction,
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 _bottomActionIcon(
                   icon: Icons.add_photo_alternate_rounded,
                   tooltip: 'Chọn ảnh',
                   onPressed: _processing ? null : _chooseAndAnalyze,
                 ),
                 if (showEntryActions) ...[
-                  const SizedBox(width: 8),
-                  const SizedBox(
+                  SizedBox(width: 8),
+                  SizedBox(
                     height: 28,
                     child: VerticalDivider(color: _border, width: 1),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _bottomActionIcon(
                     icon: Icons.style_rounded,
                     tooltip: 'Từ vựng trong ảnh',
                     color: _yellow,
                     onPressed: () => _showVocabularyPopup(entry!),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _bottomActionIcon(
                     icon: Icons.download_rounded,
                     tooltip: 'Lưu ảnh',
                     onPressed: () => _saveAnnotatedImage(entry!),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _bottomActionIcon(
                     icon: Icons.library_add_rounded,
                     tooltip: 'Lưu từ vựng',
                     color: _blue,
                     onPressed: () => _importVocabulary(entry!),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   _bottomActionIcon(
                     icon: Icons.delete_outline_rounded,
                     tooltip: 'Xóa ảnh',
@@ -3254,19 +3236,20 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           children: [
             AppSurface(
               height: 58,
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              decoration: const BoxDecoration(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              decoration: BoxDecoration(
                 border: Border(bottom: BorderSide(color: _border)),
               ),
               child: Row(
                 children: [
-                  IconButton(
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     onPressed: _handleBack,
-                    icon: const AppIcon(Icons.arrow_back_rounded, color: _text),
+                    icon: AppIcon(Icons.arrow_back_rounded, color: _text),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: AppText(
-                      'Học ảnh',
+                      'HỌC ẢNH',
                       style: TextStyle(
                         color: _text,
                         fontSize: 19,
@@ -3278,13 +3261,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     _entries.isEmpty
                         ? '0/0'
                         : '${_currentIndex + 1}/${_entries.length}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: _muted,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  IconButton(
+                  SizedBox(width: 2),
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     tooltip: 'Danh sách ảnh',
                     onPressed: _entries.isEmpty
                         ? null
@@ -3304,34 +3288,36 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       ),
                     ),
                   ),
-                  IconButton(
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     tooltip: 'Trang AI',
                     onPressed: () => _webImageStudioKey.currentState?.show(
                       AppAi.useChatGpt.value,
                     ),
-                    icon: const AppIcon(Icons.public, color: _text),
+                    icon: AppIcon(Icons.public, color: _text),
                   ),
-                  IconButton(
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     tooltip: 'Cài đặt học ảnh',
                     onPressed: _processing ? null : _showImageSettings,
-                    icon: const AppIcon(Icons.settings_rounded, color: _text),
+                    icon: AppIcon(Icons.settings_rounded, color: _text),
                   ),
                 ],
               ),
             ),
             if (_processing && !_showCamera)
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 14, 2),
+                padding: EdgeInsets.fromLTRB(14, 8, 14, 2),
                 child: Column(
                   children: [
-                    const LinearProgressIndicator(
+                    LinearProgressIndicator(
                       color: _yellow,
                       backgroundColor: _panel2,
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: 6),
                     AppText(
                       _status,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: _muted,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
@@ -3346,9 +3332,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   : _showImageList
                   ? _buildImageLibraryList()
                   : _loading
-                  ? const Center(child: CircularProgressIndicator(color: _blue))
+                  ? Center(child: CircularProgressIndicator(color: _blue))
                   : entry == null
-                  ? const Center(
+                  ? Center(
                       child: AppText(
                         'Chưa có ảnh đã phân tích',
                         style: TextStyle(color: _muted),

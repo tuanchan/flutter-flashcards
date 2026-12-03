@@ -42,7 +42,11 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                     children: [
                       Row(
                         children: [
-                          AppIcon(Icons.settings, color: AppColors.border, size: 26),
+                          AppIcon(
+                            Icons.settings,
+                            color: AppColors.border,
+                            size: 26,
+                          ),
                           SizedBox(width: 10),
                           Expanded(
                             child: AppText(
@@ -54,9 +58,13 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                               ),
                             ),
                           ),
-                          IconButton(
+                          StudipheIconButton(
+                            liquidGlass: AppAppearance.liquidGlass,
                             onPressed: () => Navigator.pop(context),
-                            icon: AppIcon(Icons.close, color: AppColors.onIconButton),
+                            icon: AppIcon(
+                              Icons.close,
+                              color: AppColors.onIconButton,
+                            ),
                           ),
                         ],
                       ),
@@ -70,11 +78,15 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                             value: "underscore",
                             label: "Gạch dưới _",
                           ),
-                          CompactSelectItem(value: "custom", label: "Tùy chỉnh"),
+                          CompactSelectItem(
+                            value: "custom",
+                            label: "Tùy chỉnh",
+                          ),
                         ],
                         onChanged: (value) {
-                          termSeparatorType =
-                              value == "comma" ? "underscore" : value;
+                          termSeparatorType = value == "comma"
+                              ? "underscore"
+                              : value;
                           this.saveCreateCourseSettings();
                           refresh();
                         },
@@ -91,12 +103,18 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                         title: "GIỮA CÁC THẺ",
                         value: cardSeparatorType,
                         items: [
-                          CompactSelectItem(value: "newline", label: "Dòng mới"),
+                          CompactSelectItem(
+                            value: "newline",
+                            label: "Dòng mới",
+                          ),
                           CompactSelectItem(
                             value: "semicolon",
                             label: "Chấm phẩy ;",
                           ),
-                          CompactSelectItem(value: "custom", label: "Tùy chỉnh"),
+                          CompactSelectItem(
+                            value: "custom",
+                            label: "Tùy chỉnh",
+                          ),
                         ],
                         onChanged: (value) {
                           cardSeparatorType = value;
@@ -168,7 +186,8 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                 border: Border.all(color: AppColors.border),
               ),
               child: DropdownButtonHideUnderline(
-                child: DropdownButton<int>(
+                child: StudipheDropdownButton<int>(
+                  liquidGlass: AppAppearance.liquidGlass,
                   value: selectedTopicId,
                   hint: AppText(
                     "Chọn chủ đề",
@@ -229,7 +248,8 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
               border: Border.all(color: AppColors.border),
             ),
             child: DropdownButtonHideUnderline(
-              child: DropdownButton<String>(
+              child: StudipheDropdownButton<String>(
+                liquidGlass: AppAppearance.liquidGlass,
                 value: selectedLanguage,
                 isExpanded: true,
                 dropdownColor: AppAppearance.menuFill,
@@ -361,7 +381,8 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
         decoration: InputDecoration(
           border: InputBorder.none,
           contentPadding: EdgeInsets.all(16),
-          hintText: "Từ 1\tĐịnh nghĩa 1\nTừ 2\tĐịnh nghĩa 2\nTừ 3\tĐịnh nghĩa 3",
+          hintText:
+              "Từ 1\tĐịnh nghĩa 1\nTừ 2\tĐịnh nghĩa 2\nTừ 3\tĐịnh nghĩa 3",
           hintStyle: TextStyle(color: AppColors.muted, fontFamily: "monospace"),
         ),
       ),

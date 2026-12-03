@@ -68,7 +68,8 @@ extension SettingsPageStateAuth on _SettingsPageState {
                 text: 'Đăng nhập',
                 icon: Icons.login_rounded,
                 color: Color(0xff8ee88b),
-                onTap: () => this._showEmailAuthDialog(context, isSignUp: false),
+                onTap: () =>
+                    this._showEmailAuthDialog(context, isSignUp: false),
               ),
             ),
           ],
@@ -102,7 +103,10 @@ extension SettingsPageStateAuth on _SettingsPageState {
                           info.avatarUrl!,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return AppIcon(Icons.person_rounded, color: Color(0xff9ab9ff));
+                            return AppIcon(
+                              Icons.person_rounded,
+                              color: Color(0xff9ab9ff),
+                            );
                           },
                           loadingBuilder: (context, child, loadingProgress) {
                             if (loadingProgress == null) return child;
@@ -280,7 +284,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
       } else {
         // Windows/macOS/Linux desktop loopback redirect
         redirectTo = 'http://localhost:3000/';
-        
+
         // Start the local web server to capture the code exchange
         _globalDesktopOAuthServer ??= _DesktopOAuthServer();
         await _globalDesktopOAuthServer!.start((code) async {
@@ -392,7 +396,8 @@ extension SettingsPageStateAuth on _SettingsPageState {
                               ),
                             ),
                           ),
-                          IconButton(
+                          StudipheIconButton(
+                            liquidGlass: AppAppearance.liquidGlass,
                             onPressed: () => Navigator.pop(dialogContext),
                             icon: AppIcon(
                               Icons.close_rounded,
@@ -411,7 +416,9 @@ extension SettingsPageStateAuth on _SettingsPageState {
                         ),
                         decoration: InputDecoration(
                           labelText: 'Email',
-                          labelStyle: TextStyle(color: AiUiColors(AppColors.activeIsDark).muted),
+                          labelStyle: TextStyle(
+                            color: AiUiColors(AppColors.activeIsDark).muted,
+                          ),
                           filled: true,
                           fillColor: AppAppearance.controlFill,
                           prefixIcon: AppIcon(
@@ -443,7 +450,9 @@ extension SettingsPageStateAuth on _SettingsPageState {
                         ),
                         decoration: InputDecoration(
                           labelText: 'Mật khẩu',
-                          labelStyle: TextStyle(color: AiUiColors(AppColors.activeIsDark).muted),
+                          labelStyle: TextStyle(
+                            color: AiUiColors(AppColors.activeIsDark).muted,
+                          ),
                           filled: true,
                           fillColor: AppAppearance.controlFill,
                           prefixIcon: AppIcon(
@@ -524,9 +533,9 @@ extension SettingsPageStateAuth on _SettingsPageState {
                                   } else {
                                     await SupabaseConfig.client.auth
                                         .signInWithPassword(
-                                      email: email,
-                                      password: password,
-                                    );
+                                          email: email,
+                                          password: password,
+                                        );
                                     if (!dialogContext.mounted) return;
                                     Navigator.pop(dialogContext);
                                     if (mounted) {
@@ -538,15 +547,16 @@ extension SettingsPageStateAuth on _SettingsPageState {
                                       unawaited(
                                         SupabaseSyncService.instance
                                             .beginAuthenticatedSession(
-                                          newLogin: true,
-                                        ),
+                                              newLogin: true,
+                                            ),
                                       );
                                     }
                                   }
                                 } on AuthException catch (e) {
                                   setDialogState(() {
-                                    errorMessage =
-                                        _translateAuthError(e.message);
+                                    errorMessage = _translateAuthError(
+                                      e.message,
+                                    );
                                   });
                                 } catch (e) {
                                   setDialogState(() {
@@ -639,10 +649,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
           accountSyncLogs = result.logs;
           accountSyncMessage = result.downloadSummary;
         });
-        showAppToast(
-          ctx,
-          result.downloadSummary,
-        );
+        showAppToast(ctx, result.downloadSummary);
       }
     }
   }
@@ -681,13 +688,14 @@ extension SettingsPageStateAuth on _SettingsPageState {
     return _AuthDisplayInfo(
       isLoggedIn: true,
       email: user.email ?? '',
-      displayName: meta?['full_name']?.toString() ??
+      displayName:
+          meta?['full_name']?.toString() ??
           meta?['display_name']?.toString() ??
           meta?['name']?.toString() ??
           user.email?.split('@').first ??
           'Người dùng',
-      avatarUrl: meta?['avatar_url']?.toString() ??
-          meta?['picture']?.toString(),
+      avatarUrl:
+          meta?['avatar_url']?.toString() ?? meta?['picture']?.toString(),
     );
   }
 
@@ -703,8 +711,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
     if (lower.contains('invalid email')) {
       return 'Email không hợp lệ';
     }
-    if (lower.contains('weak password') ||
-        lower.contains('at least')) {
+    if (lower.contains('weak password') || lower.contains('at least')) {
       return 'Mật khẩu quá yếu (tối thiểu 6 ký tự)';
     }
     if (lower.contains('rate limit') || lower.contains('too many')) {
@@ -724,9 +731,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
   }
 }
 
-
 const int _signupEmailOtpLength = 8;
-
 
 class _FlashcardsLoginPage extends StatefulWidget {
   final AuthMode initialAuthMode;
@@ -743,8 +748,36 @@ class _FlashcardsLoginPage extends StatefulWidget {
   State<_FlashcardsLoginPage> createState() => _FlashcardsLoginPageState();
 }
 
-
 class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
+  static MemoryImage? _cachedLightLogo;
+  ImageProvider? _lightLogo = _cachedLightLogo;
+
+  Future<void> _loadLightLogo() async {
+    if (_lightLogo != null) return;
+    final data = await rootBundle.load('assets/icon/app_icon.png');
+    final codec = await ui.instantiateImageCodec(data.buffer.asUint8List());
+    final frame = await codec.getNextFrame();
+    final source = frame.image;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    canvas.drawImage(
+      source,
+      Offset.zero,
+      Paint()..colorFilter = AppAppearance.invertImage,
+    );
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(source.width, source.height);
+    final png = await image.toByteData(format: ui.ImageByteFormat.png);
+    image.dispose();
+    picture.dispose();
+    source.dispose();
+    codec.dispose();
+    if (png == null) return;
+    final logo = MemoryImage(png.buffer.asUint8List());
+    _cachedLightLogo = logo;
+    if (mounted) setState(() => _lightLogo = logo);
+  }
+
   bool _loginCompleted = false;
   bool _googleLoginBusy = false;
   bool _showGoogleLogin = false;
@@ -762,6 +795,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
   @override
   void initState() {
     super.initState();
+    unawaited(_loadLightLogo());
     // flutter_login waits 1s, opens the card for 400ms, then reveals the
     // form for 1150ms. Show Google only after that complete sequence.
     _scheduleGoogleReveal(const Duration(milliseconds: 2600));
@@ -779,10 +813,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
 
   void _handleAuthModeSwitch(AuthMode _) {
     // Signup/login field transition takes 800ms plus a 150ms finishing pass.
-    _scheduleGoogleReveal(
-      const Duration(milliseconds: 950),
-      hideFirst: true,
-    );
+    _scheduleGoogleReveal(const Duration(milliseconds: 950), hideFirst: true);
   }
 
   @override
@@ -907,9 +938,9 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
     if (!mounted) return;
     setState(() => _googleLoginBusy = false);
     if (error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: AppText(error)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: AppText(error)));
       return;
     }
     Navigator.pop(context, true);
@@ -947,10 +978,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
     final token = _otpController.text.trim();
     if (email == null) return;
     if (token.length != _signupEmailOtpLength) {
-      setState(
-        () => _otpError =
-            'Vui lòng nhập đủ $_signupEmailOtpLength số',
-      );
+      setState(() => _otpError = 'Vui lòng nhập đủ $_signupEmailOtpLength số');
       return;
     }
 
@@ -1003,11 +1031,19 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Image.asset(
-                          'assets/icon/app_icon.png',
-                          width: 96,
-                          height: 96,
-                          fit: BoxFit.cover,
+                        ColorFiltered(
+                          colorFilter: AppAppearance.dark
+                              ? const ColorFilter.mode(
+                                  Colors.transparent,
+                                  BlendMode.dst,
+                                )
+                              : AppAppearance.invertImage,
+                          child: Image.asset(
+                            'assets/icon/app_icon.png',
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                         SizedBox(height: 18),
                         AppText(
@@ -1053,8 +1089,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                           width: double.infinity,
                           height: 48,
                           child: AppElevatedButton(
-                            onPressed:
-                                _verifyingOtp ? null : _verifySignupOtp,
+                            onPressed: _verifyingOtp ? null : _verifySignupOtp,
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Color(0xff4257ff),
                               foregroundColor: Colors.white,
@@ -1084,7 +1119,10 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                           onPressed: _verifyingOtp
                               ? null
                               : _resendVerificationEmail,
-                          icon: AppIcon(Icons.mark_email_unread_rounded, size: 18),
+                          icon: AppIcon(
+                            Icons.mark_email_unread_rounded,
+                            size: 18,
+                          ),
                           label: AppText('Gửi lại mã OTP'),
                           style: TextButton.styleFrom(
                             foregroundColor: Color(0xff9ab9ff),
@@ -1098,7 +1136,8 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
               Positioned(
                 left: 8,
                 top: 8,
-                child: IconButton(
+                child: StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   tooltip: 'Quay lại đăng nhập',
                   onPressed: _verifyingOtp
                       ? null
@@ -1175,7 +1214,9 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
         children: [
           FlutterLogin(
             title: 'Studiphe',
-            logo: AssetImage('assets/icon/app_icon.png'),
+            logo: AppAppearance.dark
+                ? const AssetImage('assets/icon/app_icon.png')
+                : _lightLogo,
             initialAuthMode: widget.initialAuthMode,
             userType: LoginUserType.email,
             onLogin: _login,
@@ -1219,9 +1260,15 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
               providersTitleSecond: 'với',
             ),
             theme: LoginTheme(
-              primaryColor: AppAppearance.dark ? Colors.black : AppAppearance.lightPalette.first,
-              pageColorLight: AppAppearance.dark ? Colors.black : AppAppearance.lightPalette.first,
-              pageColorDark: AppAppearance.dark ? Colors.black : AppAppearance.lightPalette.first,
+              primaryColor: AppAppearance.dark
+                  ? Colors.black
+                  : AppAppearance.lightPalette.first,
+              pageColorLight: AppAppearance.dark
+                  ? Colors.black
+                  : AppAppearance.lightPalette.first,
+              pageColorDark: AppAppearance.dark
+                  ? Colors.black
+                  : AppAppearance.lightPalette.first,
               accentColor: Color(0xff9ab9ff),
               errorColor: Color(0xffff7f87),
               switchAuthTextColor: Color(0xff9ab9ff),
@@ -1248,13 +1295,17 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                 margin: EdgeInsets.only(top: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: AiUiColors(AppAppearance.dark).border),
+                  side: BorderSide(
+                    color: AiUiColors(AppAppearance.dark).border,
+                  ),
                 ),
               ),
               inputTheme: InputDecorationTheme(
                 filled: true,
                 fillColor: AppAppearance.controlFill,
-                labelStyle: TextStyle(color: AiUiColors(AppAppearance.dark).muted),
+                labelStyle: TextStyle(
+                  color: AiUiColors(AppAppearance.dark).muted,
+                ),
                 prefixIconColor: Color(0xff9ab9ff),
                 suffixIconColor: AiUiColors(AppAppearance.dark).muted,
                 enabledBorder: OutlineInputBorder(
@@ -1263,10 +1314,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: Color(0xff4257ff),
-                    width: 1.5,
-                  ),
+                  borderSide: BorderSide(color: Color(0xff4257ff), width: 1.5),
                 ),
                 errorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1274,10 +1322,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                 ),
                 focusedErrorBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: Color(0xffff7f87),
-                    width: 1.5,
-                  ),
+                  borderSide: BorderSide(color: Color(0xffff7f87), width: 1.5),
                 ),
               ),
               buttonTheme: LoginButtonTheme(
@@ -1293,8 +1338,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
             ),
             footer: 'Đồng bộ an toàn với tài khoản của bạn',
           ),
-          if (_showGoogleLogin &&
-              MediaQuery.viewInsetsOf(context).bottom == 0)
+          if (_showGoogleLogin && MediaQuery.viewInsetsOf(context).bottom == 0)
             Positioned(
               left: 0,
               right: 0,
@@ -1307,9 +1351,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                     child: AppMaterial(
                       color: Colors.transparent,
                       child: InkResponse(
-                        onTap: _googleLoginBusy
-                            ? null
-                            : _handleGoogleSvgLogin,
+                        onTap: _googleLoginBusy ? null : _handleGoogleSvgLogin,
                         splashFactory: NoSplash.splashFactory,
                         highlightColor: Colors.transparent,
                         hoverColor: Colors.transparent,
@@ -1344,7 +1386,8 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
             child: SafeArea(
               child: AppMaterial(
                 color: Colors.transparent,
-                child: IconButton(
+                child: StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   tooltip: 'Quay lại',
                   onPressed: () => Navigator.pop(context, false),
                   icon: AppIcon(Icons.arrow_back_rounded, color: Colors.white),
@@ -1357,7 +1400,6 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
     );
   }
 }
-
 
 class _EmailOtpCodeField extends StatefulWidget {
   final TextEditingController controller;
@@ -1373,7 +1415,6 @@ class _EmailOtpCodeField extends StatefulWidget {
   @override
   State<_EmailOtpCodeField> createState() => _EmailOtpCodeFieldState();
 }
-
 
 class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
   final FocusNode _focusNode = FocusNode();
@@ -1402,8 +1443,7 @@ class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
   void _handleCodeChanged() {
     final code = widget.controller.text;
     if (mounted) setState(() {});
-    if (code.length == _signupEmailOtpLength &&
-        code != _lastCompletedCode) {
+    if (code.length == _signupEmailOtpLength && code != _lastCompletedCode) {
       _lastCompletedCode = code;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && widget.enabled) widget.onCompleted();
@@ -1434,7 +1474,8 @@ class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
           children: [
             Row(
               children: List.generate(_signupEmailOtpLength, (index) {
-                final isActive = widget.enabled &&
+                final isActive =
+                    widget.enabled &&
                     _focusNode.hasFocus &&
                     index == code.length.clamp(0, _signupEmailOtpLength - 1);
                 return Expanded(
@@ -1448,9 +1489,7 @@ class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
                       color: Color(0xff11151d),
                       borderRadius: BorderRadius.circular(11),
                       border: Border.all(
-                        color: isActive
-                            ? Color(0xff9ab9ff)
-                            : Color(0xff2a3342),
+                        color: isActive ? Color(0xff9ab9ff) : Color(0xff2a3342),
                         width: isActive ? 1.5 : 1,
                       ),
                     ),
@@ -1497,7 +1536,6 @@ class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
   }
 }
 
-
 Future<void> showPasswordResetDialog(BuildContext context) async {
   final passwordController = TextEditingController();
   final confirmController = TextEditingController();
@@ -1517,10 +1555,10 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
             labelStyle: TextStyle(color: Color(0xff91a0bd)),
             filled: true,
             fillColor: AppAppearance.controlFill,
-            suffixIcon: IconButton(
-              onPressed: () => setDialogState(
-                () => obscurePassword = !obscurePassword,
-              ),
+            suffixIcon: StudipheIconButton(
+              liquidGlass: AppAppearance.liquidGlass,
+              onPressed: () =>
+                  setDialogState(() => obscurePassword = !obscurePassword),
               icon: AppIcon(
                 obscurePassword
                     ? Icons.visibility_rounded
@@ -1596,7 +1634,8 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
                             ? null
                             : () async {
                                 final password = passwordController.text;
-                                final valid = password.length >= 8 &&
+                                final valid =
+                                    password.length >= 8 &&
                                     RegExp(r'[A-Za-z]').hasMatch(password) &&
                                     RegExp(r'[0-9]').hasMatch(password);
                                 if (!valid) {
@@ -1608,7 +1647,8 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
                                 }
                                 if (password != confirmController.text) {
                                   setDialogState(() {
-                                    errorMessage = 'Mật khẩu nhập lại không khớp';
+                                    errorMessage =
+                                        'Mật khẩu nhập lại không khớp';
                                   });
                                   return;
                                 }
@@ -1673,7 +1713,6 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
   confirmController.dispose();
 }
 
-
 class _AuthDisplayInfo {
   final bool isLoggedIn;
   final String email;
@@ -1687,11 +1726,8 @@ class _AuthDisplayInfo {
     this.avatarUrl,
   });
 
-  factory _AuthDisplayInfo.anonymous() => _AuthDisplayInfo(
-        isLoggedIn: false,
-        email: '',
-        displayName: '',
-      );
+  factory _AuthDisplayInfo.anonymous() =>
+      _AuthDisplayInfo(isLoggedIn: false, email: '', displayName: '');
 }
 
 _DesktopOAuthServer? _globalDesktopOAuthServer;
@@ -1706,7 +1742,7 @@ class _DesktopOAuthServer {
       _server!.listen((HttpRequest request) async {
         final code = request.uri.queryParameters['code'];
         final response = request.response;
-        
+
         response.headers.contentType = ContentType.html;
 
         if (code != null && code.isNotEmpty) {

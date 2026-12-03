@@ -157,7 +157,8 @@ extension ReviewPracticePageStatePart05 on _ReviewPracticePageState {
                                   ),
                                 ),
                                 SizedBox(width: 8),
-                                IconButton(
+                                StudipheIconButton(
+                                  liquidGlass: AppAppearance.liquidGlass,
                                   tooltip: 'Đóng',
                                   onPressed: () => Navigator.pop(sheetContext),
                                   style: IconButton.styleFrom(
@@ -221,7 +222,9 @@ extension ReviewPracticePageStatePart05 on _ReviewPracticePageState {
                                           ),
                                         ),
                                         child: DropdownButtonHideUnderline(
-                                          child: DropdownButton<bool>(
+                                          child: StudipheDropdownButton<bool>(
+                                            liquidGlass:
+                                                AppAppearance.liquidGlass,
                                             value: localAnswerByDefinition,
                                             isExpanded: true,
                                             dropdownColor:
@@ -579,15 +582,17 @@ extension ReviewPracticePageStatePart05 on _ReviewPracticePageState {
     bool primary = false,
   }) {
     final colors = AiUiColors.of(context);
-    final foreground = primary ? colors.blue : colors.text;
+    final foreground = primary && AppAppearance.liquidGlass
+        ? Colors.white
+        : (primary ? colors.blue : colors.text);
     if (AppAppearance.liquidGlass) {
-      return glass.GlassButton.custom(
+      return StudipheGlassButton(
         onTap: onTap,
         height: 48,
         quality: glass.GlassQuality.standard,
         shape: glass.LiquidRoundedSuperellipse(borderRadius: 12),
         color: primary
-            ? colors.blue.withValues(alpha: .14)
+            ? AppUi.primary.withValues(alpha: .88)
             : colors.panel.withValues(alpha: .28),
         child: Row(
           mainAxisSize: MainAxisSize.min,

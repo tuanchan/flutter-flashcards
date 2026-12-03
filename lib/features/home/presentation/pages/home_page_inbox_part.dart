@@ -685,7 +685,8 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
                       ],
                     ),
                   ),
-                  IconButton(
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     onPressed: _busyShareId == null
                         ? () => Navigator.pop(context)
                         : null,

@@ -55,7 +55,8 @@ extension _DeepLearnPageStateUi on _DeepLearnPageState {
           ),
           centerTitle: true,
           actions: [
-            IconButton(
+            StudipheIconButton(
+              liquidGlass: AppAppearance.liquidGlass,
               tooltip: 'Tùy chọn học',
               onPressed: () => setState(() => _settingsOpen = !_settingsOpen),
               color: _settingsOpen
@@ -279,7 +280,8 @@ extension _DeepLearnPageStateUi on _DeepLearnPageState {
               ),
             ),
             SizedBox(width: 4),
-            IconButton(
+            StudipheIconButton(
+              liquidGlass: AppAppearance.liquidGlass,
               tooltip: 'Phát âm từ vựng',
               onPressed: _speakVocabulary,
               icon: SvgPicture.asset(
@@ -758,7 +760,8 @@ extension _DeepLearnPageStateUi on _DeepLearnPageState {
                     ),
                   ),
                   DropdownButtonHideUnderline(
-                    child: DropdownButton<_DeepLearnLanguageMode>(
+                    child: StudipheDropdownButton<_DeepLearnLanguageMode>(
+                      liquidGlass: AppAppearance.liquidGlass,
                       value: _languageMode,
                       dropdownColor: AppAppearance.controlFill,
                       style: TextStyle(

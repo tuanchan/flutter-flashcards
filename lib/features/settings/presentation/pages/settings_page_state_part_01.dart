@@ -21,7 +21,7 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                     SizedBox(width: 12),
                     Expanded(
                       child: AppText(
-                        'Cài Đặt',
+                        'CÀI ĐẶT',
                         style: TextStyle(
                           color: Color(0xfff8fbff),
                           fontSize: 24,
@@ -37,11 +37,15 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                   onSegmentSelected: (index) =>
                       setState(() => appearanceTab = index),
                   segments: const [
-                    glass.GlassSegment(label: 'Cài đặt chung'),
-                    glass.GlassSegment(label: 'Liquid Glass'),
+                    glass.GlassSegment(label: 'CÀI ĐẶT CHUNG'),
+                    glass.GlassSegment(label: 'LIQUID GLASS'),
                   ],
                 ),
                 const SizedBox(height: 16),
+                AppActivityTransition(
+                  key: ValueKey(appearanceTab),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                 if (appearanceTab == 1) const AppearanceSettings(),
                 if (appearanceTab == 0) ...[
                   const ChatGptSettingsCard(),
@@ -70,7 +74,8 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                               padding: EdgeInsets.all(12),
                               child: geminiColorIcon(size: 20),
                             ),
-                            suffixIcon: IconButton(
+                            suffixIcon: StudipheIconButton(
+                              liquidGlass: AppAppearance.liquidGlass,
                               onPressed: () => setState(
                                 () => showGeminiApiKey = !showGeminiApiKey,
                               ),
@@ -99,7 +104,8 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                           ),
                         ),
                         SizedBox(height: 12),
-                        DropdownButtonFormField<String>(
+                        StudipheDropdownButtonFormField<String>(
+                          liquidGlass: AppAppearance.liquidGlass,
                           value: selectedGeminiModel,
                           dropdownColor: AppAppearance.menuFill,
                           borderRadius: BorderRadius.circular(12),
@@ -189,6 +195,9 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                   SizedBox(height: 14),
                   this._buildAccountSection(),
                 ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

@@ -50,8 +50,8 @@ Future<String?> _showDueReviewSetupDialog(
       : (savedListening
             ? 'listening'
             : (savedMatchingPairs
-                ? 'matchingPairs'
-                : (savedDeepLearn ? 'deepLearn' : 'multipleChoice')));
+                  ? 'matchingPairs'
+                  : (savedDeepLearn ? 'deepLearn' : 'multipleChoice')));
   if (savedMultipleChoice && !savedDeepLearn) mode = 'multipleChoice';
   var answerByDefinition = savedAnswerByDefinition;
   var questionLimit = savedLimit.clamp(1, info.count).toInt();
@@ -137,7 +137,8 @@ Future<String?> _showDueReviewSetupDialog(
                           ),
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         onPressed: () => Navigator.pop(dialogContext),
                         icon: const AppIcon(
                           Icons.close_rounded,
@@ -165,7 +166,8 @@ Future<String?> _showDueReviewSetupDialog(
                           ),
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         onPressed: questionLimit <= 1
                             ? null
                             : () => setDialogState(() => questionLimit--),
@@ -179,7 +181,8 @@ Future<String?> _showDueReviewSetupDialog(
                           fontWeight: FontWeight.w900,
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         onPressed: questionLimit >= info.count
                             ? null
                             : () => setDialogState(() => questionLimit++),
@@ -189,7 +192,8 @@ Future<String?> _showDueReviewSetupDialog(
                     ],
                   ),
                   const SizedBox(height: 6),
-                  DropdownButtonFormField<bool>(
+                  StudipheDropdownButtonFormField<bool>(
+                    liquidGlass: AppAppearance.liquidGlass,
                     value: answerByDefinition,
                     dropdownColor: AppAppearance.menuFill,
                     style: const TextStyle(
@@ -211,8 +215,14 @@ Future<String?> _showDueReviewSetupDialog(
                       ),
                     ),
                     items: const [
-                      AppDropdownMenuItem(value: true, child: AppText('Tiếng Việt')),
-                      AppDropdownMenuItem(value: false, child: AppText('Thuật ngữ')),
+                      AppDropdownMenuItem(
+                        value: true,
+                        child: AppText('Tiếng Việt'),
+                      ),
+                      AppDropdownMenuItem(
+                        value: false,
+                        child: AppText('Thuật ngữ'),
+                      ),
                     ],
                     onChanged: (value) {
                       if (value != null) {
@@ -538,7 +548,8 @@ Future<_DueStudyAction?> _showDueStudyTypeDialog(
                       ],
                     ),
                   ),
-                  IconButton(
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     onPressed: () => Navigator.pop(dialogContext),
                     icon: AppIcon(Icons.close_rounded, color: _dueDialogMuted),
                   ),

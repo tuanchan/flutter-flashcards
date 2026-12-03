@@ -112,8 +112,13 @@ class AppAppearance {
 
 /// Keeps existing layout, constraints and callbacks; adapts only its surface.
 class AppSurface extends material.Container {
+  // Content panels remain simple; optical glass is explicitly opt-in.
+  final bool glassSurface;
+  final glass.GlassQuality glassQuality;
   AppSurface({
     super.key,
+    this.glassSurface = false,
+    this.glassQuality = glass.GlassQuality.standard,
     super.alignment,
     super.padding,
     super.color,
@@ -132,22 +137,31 @@ class AppSurface extends material.Container {
   @override
   Widget build(BuildContext context) {
     Theme.of(context); // Rebuild fixed-color legacy surfaces on theme changes.
+    final dropdownHost =
+        AppAppearance.liquidGlass &&
+        (child is DropdownButtonHideUnderline ||
+            child is StudipheDropdownButton);
     final box = decoration is BoxDecoration
         ? decoration as BoxDecoration
         : null;
     final surfaceColor = box?.color ?? color;
     final useGlass =
+        glassSurface &&
         AppAppearance.liquidGlass &&
-        (box == null || box.image == null && box.gradient == null) &&
-        surfaceColor != null &&
-        surfaceColor.a > .5 &&
-        AppAppearance.neutral(surfaceColor) &&
-        (box?.borderRadius != null ||
-            (constraints?.maxHeight ?? double.infinity) <= 100) &&
-        (box?.shape ?? BoxShape.rectangle) == BoxShape.rectangle;
+        box?.borderRadius != null &&
+        box?.image == null &&
+        box?.gradient == null &&
+        (box?.shape ?? BoxShape.rectangle) == BoxShape.rectangle &&
+        (surfaceColor == null || surfaceColor.a > 0);
     final adapted = box?.copyWith(
-      color: box.color == null ? null : AppAppearance.surface(box.color!),
-      border: box.border is Border
+      color: dropdownHost
+          ? Colors.transparent
+          : box.color == null
+          ? null
+          : AppAppearance.surface(box.color!),
+      border: dropdownHost
+          ? Border.fromBorderSide(BorderSide.none)
+          : box.border is Border
           ? Border(
               top: _side((box.border as Border).top),
               bottom: _side((box.border as Border).bottom),
@@ -159,24 +173,39 @@ class AppSurface extends material.Container {
     Widget? content = child;
     if (useGlass) {
       final radius = box?.borderRadius?.resolve(Directionality.of(context));
-      content = glass.GlassContainer(
+      content = StudipheGlassSurface(
         shape: glass.LiquidRoundedSuperellipse(
           borderRadius: radius?.topLeft.x ?? 0,
         ),
-        quality: glass.GlassQuality.standard,
-        color: (AppAppearance.dark ? Colors.black : Colors.white).withValues(
-          alpha: AppAppearance.dark ? .52 : .16,
-        ),
+        quality: glassQuality,
+        color: surfaceColor != null && !AppAppearance.neutral(surfaceColor)
+            ? surfaceColor.withValues(
+                alpha: surfaceColor.a >= .9 ? .86 : surfaceColor.a,
+              )
+            : (AppAppearance.dark ? Colors.black : Colors.white).withValues(
+                alpha: AppAppearance.dark ? .24 : .22,
+              ),
         padding: padding,
         child: content,
       );
     }
     return material.Container(
       alignment: alignment,
-      padding: useGlass ? null : padding,
+      padding: useGlass
+          ? null
+          : dropdownHost
+          ? EdgeInsets.zero
+          : padding,
       color: useGlass || color == null ? null : AppAppearance.surface(color!),
       decoration: useGlass ? null : adapted ?? decoration,
-      foregroundDecoration: foregroundDecoration,
+      foregroundDecoration:
+          foregroundDecoration ??
+          (useGlass && box?.border != null
+              ? BoxDecoration(
+                  border: adapted?.border,
+                  borderRadius: box?.borderRadius,
+                )
+              : null),
       constraints: constraints,
       margin: margin,
       transform: transform,
@@ -191,6 +220,17 @@ class AppSurface extends material.Container {
         ? AiUiColors(AppAppearance.dark).border.withValues(alpha: s.color.a)
         : s.color,
   );
+}
+
+class _AppButtonInk extends InheritedWidget {
+  final bool preserve;
+  const _AppButtonInk({required this.preserve, required super.child});
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AppButtonInk>()?.preserve ??
+      false;
+  @override
+  bool updateShouldNotify(_AppButtonInk oldWidget) =>
+      oldWidget.preserve != preserve;
 }
 
 class AppText extends material.Text {
@@ -219,7 +259,7 @@ class AppText extends material.Text {
     Theme.of(context);
     return material.Text(
       data!,
-      style: AppAppearance.textStyle(style),
+      style: _AppButtonInk.of(context) ? style : AppAppearance.textStyle(style),
       strutStyle: strutStyle,
       textAlign: textAlign,
       textDirection: textDirection,
@@ -265,7 +305,9 @@ class AppIcon extends material.Icon {
       weight: weight,
       grade: grade,
       opticalSize: opticalSize,
-      color: color == null ? null : AppAppearance.ink(color!),
+      color: color == null || _AppButtonInk.of(context)
+          ? color
+          : AppAppearance.ink(color!),
       shadows: shadows,
       semanticLabel: semanticLabel,
       textDirection: textDirection,
@@ -427,7 +469,7 @@ class AppDialog extends material.Dialog {
       shape: shape,
       alignment: alignment,
       child: AppAppearance.liquidGlass && backgroundColor?.a != 0
-          ? glass.GlassContainer(
+          ? StudipheGlassSurface(
               quality: glass.GlassQuality.standard,
               color: AiUiColors(
                 AppAppearance.dark,
@@ -510,7 +552,9 @@ class AppAlertDialog extends material.AlertDialog {
 }
 
 class AppPopupMenuButton<T> extends material.PopupMenuButton<T> {
+  final bool glassTrigger;
   const AppPopupMenuButton({
+    this.glassTrigger = false,
     super.key,
     required super.itemBuilder,
     super.initialValue,
@@ -557,6 +601,51 @@ class AppPopupMenuButton<T> extends material.PopupMenuButton<T> {
   );
   @override
   Clip get clipBehavior => Clip.antiAlias;
+  @override
+  PopupMenuButtonState<T> createState() => _AppPopupMenuButtonState<T>();
+}
+
+class _AppPopupMenuButtonState<T> extends PopupMenuButtonState<T> {
+  @override
+  Widget build(BuildContext context) {
+    if (!AppAppearance.liquidGlass) return super.build(context);
+    final entries = widget.itemBuilder(context);
+    return Tooltip(
+      message:
+          widget.tooltip ?? MaterialLocalizations.of(context).showMenuTooltip,
+      child: StudipheDropdownButton<T>(
+        glassTrigger: (widget as AppPopupMenuButton<T>).glassTrigger,
+        value: widget.initialValue,
+        trigger:
+            widget.child ??
+            widget.icon ??
+            Icon(
+              Icons.more_vert,
+              color: widget.iconColor ?? AppColors.text,
+              size: widget.iconSize,
+            ),
+        onOpened: widget.onOpened,
+        onCanceled: widget.onCanceled,
+        onChanged: !widget.enabled
+            ? null
+            : (value) {
+                if (value != null) widget.onSelected?.call(value);
+              },
+        items: [
+          for (final entry in entries)
+            if (entry is PopupMenuItem<T>)
+              material.DropdownMenuItem<T>(
+                value: entry.value,
+                enabled: entry.enabled,
+                onTap: entry.onTap,
+                child: entry.child ?? const SizedBox.shrink(),
+              )
+            else if (entry is PopupMenuDivider)
+              StudipheMenuDividerItem<T>(),
+        ],
+      ),
+    );
+  }
 }
 
 class AppPopupMenuItem<T> extends material.PopupMenuItem<T> {
@@ -610,13 +699,7 @@ class AppDropdownMenuItem<T> extends material.DropdownMenuItem<T> {
             style: const TextStyle(color: AppAppearance.lightBody),
             child: original,
           );
-    if (!AppAppearance.liquidGlass) return content;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: content,
-      ),
-    );
+    return content;
   }
 }
 
@@ -682,77 +765,45 @@ class AppAppBar extends material.AppBar {
     super.animateColor,
   });
   @override
-  Color? get backgroundColor => AppAppearance.liquidGlass
-      ? Colors.transparent
-      : AppAppearance.dark
-      ? Colors.black
-      : AppAppearance.controlFill;
+  Widget? get title {
+    final source = super.title;
+    if (source is material.Text && source.data != null) {
+      return AppText(
+        source.data!.toUpperCase(),
+        style: source.style,
+        maxLines: source.maxLines ?? 1,
+        overflow: source.overflow ?? TextOverflow.ellipsis,
+        textAlign: source.textAlign,
+        textScaler: source.textScaler,
+      );
+    }
+    return source;
+  }
+
+  @override
+  Color? get backgroundColor => Colors.transparent;
+  @override
+  double? get elevation => 0;
+  @override
+  double? get scrolledUnderElevation => 0;
+  @override
+  Color? get surfaceTintColor => Colors.transparent;
+  @override
+  Color? get shadowColor => Colors.transparent;
   @override
   Color? get foregroundColor => AppColors.text;
   @override
-  Widget? get flexibleSpace => AppAppearance.liquidGlass
-      ? ClipRect(
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-            child: ColoredBox(
-              color: AppAppearance.controlFill,
-              child: super.flexibleSpace,
-            ),
-          ),
-        )
-      : super.flexibleSpace;
+  Widget? get flexibleSpace => super.flexibleSpace;
 }
 
 /// Visual feedback only: the enclosed button retains gestures and semantics.
-class AppPressFeedback extends StatefulWidget {
+class AppPressFeedback extends StatelessWidget {
   final Widget child;
   final bool enabled;
   const AppPressFeedback({super.key, required this.child, this.enabled = true});
   @override
-  State<AppPressFeedback> createState() => _AppPressFeedbackState();
-}
-
-class _AppPressFeedbackState extends State<AppPressFeedback> {
-  bool _pressed = false;
-  void _set(bool value) {
-    if (mounted && value != _pressed) setState(() => _pressed = value);
-  }
-
-  @override
-  Widget build(BuildContext context) => Focus(
-    canRequestFocus: false,
-    skipTraversal: true,
-    onFocusChange: (focused) {
-      if (!focused) _set(false);
-    },
-    onKeyEvent: (node, event) {
-      if (widget.enabled &&
-          (event.logicalKey == LogicalKeyboardKey.enter ||
-              event.logicalKey == LogicalKeyboardKey.space)) {
-        _set(event is KeyDownEvent || event is KeyRepeatEvent);
-      }
-      return KeyEventResult.ignored;
-    },
-    child: Listener(
-      onPointerDown: widget.enabled ? (_) => _set(true) : null,
-      onPointerUp: (_) => _set(false),
-      onPointerCancel: (_) => _set(false),
-      child: AnimatedScale(
-        scale: _pressed && widget.enabled ? .965 : 1,
-        duration: MediaQuery.disableAnimationsOf(context)
-            ? Duration.zero
-            : Duration(milliseconds: _pressed ? 90 : 260),
-        curve: _pressed ? Curves.easeOutCubic : Curves.easeOutBack,
-        child: AnimatedOpacity(
-          opacity: _pressed && widget.enabled ? .90 : 1,
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 120),
-          child: widget.child,
-        ),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      StudiphePressFeedback(enabled: enabled, child: child);
 }
 
 class AppPageTransition extends PageTransitionsBuilder {
@@ -795,17 +846,46 @@ const appPageTransitions = PageTransitionsTheme(
   },
 );
 
+/// Entrance for in-page activities. A stable child is not rebuilt on each tick.
+/// Unlike an outgoing switcher this never keeps two copies of a form alive.
+class AppActivityTransition extends StatelessWidget {
+  final Widget child;
+  const AppActivityTransition({super.key, required this.child});
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (context, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 5 * (1 - value)),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
+
 class AppGlassSearch extends StatelessWidget {
   final Widget child;
   const AppGlassSearch({super.key, required this.child});
+
   @override
   Widget build(BuildContext context) {
     if (!AppAppearance.liquidGlass) return child;
-    return glass.GlassContainer(
-      quality: glass.GlassQuality.standard,
-      shape: const glass.LiquidRoundedSuperellipse(borderRadius: 12),
-      color: AppAppearance.controlFill.withValues(alpha: .18),
-      child: child,
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: ColoredBox(
+          color: AppAppearance.controlFill.withValues(alpha: .32),
+          child: child,
+        ),
+      ),
     );
   }
 }
@@ -939,7 +1019,7 @@ class AppOutlinedButton extends StatelessWidget {
        super(key: key);
   @override
   Widget build(BuildContext context) => AppPressFeedback(
-    enabled: _enabled,
+    enabled: _enabled && !AppAppearance.liquidGlass,
     child: AppAppearance.liquidGlass
         ? _AppGlassMaterialButton(button: _button as ButtonStyleButton)
         : _button,
@@ -1009,7 +1089,7 @@ class AppFilledButton extends StatelessWidget {
        super(key: key);
   @override
   Widget build(BuildContext context) => AppPressFeedback(
-    enabled: _enabled,
+    enabled: _enabled && !AppAppearance.liquidGlass,
     child: AppAppearance.liquidGlass
         ? _AppGlassMaterialButton(button: _button as ButtonStyleButton)
         : _button,
@@ -1079,7 +1159,7 @@ class AppElevatedButton extends StatelessWidget {
        super(key: key);
   @override
   Widget build(BuildContext context) => AppPressFeedback(
-    enabled: _enabled,
+    enabled: _enabled && !AppAppearance.liquidGlass,
     child: AppAppearance.liquidGlass
         ? _AppGlassMaterialButton(button: _button as ButtonStyleButton)
         : _button,
@@ -1112,6 +1192,8 @@ class _AppGlassMaterialButtonState extends State<_AppGlassMaterialButton> {
         ? theme.filledButtonTheme.style
         : source is material.ElevatedButton
         ? theme.elevatedButtonTheme.style
+        : source is material.TextButton
+        ? theme.textButtonTheme.style
         : theme.outlinedButtonTheme.style;
     final style = (inherited ?? const ButtonStyle()).merge(source.style);
     final states = source.statesController ?? _ownStates;
@@ -1133,6 +1215,10 @@ class _AppGlassMaterialButtonState extends State<_AppGlassMaterialButton> {
             ? shape.borderRadius.resolve(Directionality.of(context)).topLeft.x
             : 12.0;
         final transparent = style.copyWith(
+          foregroundColor: color.a > .45 && !AppAppearance.neutral(color)
+              ? const WidgetStatePropertyAll(Colors.white)
+              : style.foregroundColor,
+          side: const WidgetStatePropertyAll(BorderSide.none),
           backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
           elevation: const WidgetStatePropertyAll(0),
           shadowColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -1165,6 +1251,19 @@ class _AppGlassMaterialButtonState extends State<_AppGlassMaterialButton> {
             style: transparent,
             child: source.child!,
           );
+        } else if (source is material.TextButton) {
+          control = material.TextButton(
+            onPressed: source.onPressed,
+            onLongPress: source.onLongPress,
+            onHover: source.onHover,
+            onFocusChange: source.onFocusChange,
+            focusNode: source.focusNode,
+            autofocus: source.autofocus,
+            clipBehavior: source.clipBehavior ?? Clip.none,
+            statesController: states,
+            style: transparent,
+            child: source.child!,
+          );
         } else {
           control = material.OutlinedButton(
             onPressed: source.onPressed,
@@ -1179,11 +1278,37 @@ class _AppGlassMaterialButtonState extends State<_AppGlassMaterialButton> {
             child: source.child!,
           );
         }
-        return glass.GlassContainer(
+        return glass.GlassButton.custom(
+          // The Material child owns actions, long press, focus and semantics.
+          // The library observes the pointer for the optical/elastic surface.
+          onTap: () {},
+          enabled: source.onPressed != null || source.onLongPress != null,
+          width: null,
+          height: null,
+          canRequestFocus: false,
+          excludeFromSemantics: true,
+          settings: studipheGlassSettings(),
           quality: glass.GlassQuality.standard,
-          shape: glass.LiquidRoundedSuperellipse(borderRadius: radius),
-          color: color,
-          child: control,
+          useOwnLayer: true,
+          shape: glass.LiquidRoundedSuperellipse(
+            borderRadius: math.max(20, radius),
+          ),
+          tintColor: color.a == 1 && !AppAppearance.neutral(color)
+              ? color.withValues(alpha: .88)
+              : color,
+          anchorStretch: true,
+          stretch: .35,
+          resistance: .015,
+          anchorStretchSettings: const glass.AnchorStretchSettings(
+            intensity: .30,
+            squashFactor: .10,
+            translationDamping: .08,
+            bounciness: .06,
+          ),
+          child: _AppButtonInk(
+            preserve: color.a > .45 && !AppAppearance.neutral(color),
+            child: control,
+          ),
         );
       },
     );

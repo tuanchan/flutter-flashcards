@@ -408,10 +408,14 @@ buttons:[...document.querySelectorAll('button')].map(e=>({test:e.getAttribute('d
                     onPressed: _signingOut ? null : _signOut,
                     child: AppText(_signingOut ? 'Đang thoát…' : 'Đăng xuất'),
                   ),
-                  IconButton(
+                  StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     tooltip: 'Ẩn trang AI',
                     onPressed: () => setState(() => _visible = false),
-                    icon: AppIcon(Icons.keyboard_arrow_down, color: colors.text),
+                    icon: AppIcon(
+                      Icons.keyboard_arrow_down,
+                      color: colors.text,
+                    ),
                   ),
                 ],
               ),

@@ -292,7 +292,6 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
     );
   }
 
-
   Widget _dashEmpty(String text) {
     return AppText(
       text,
@@ -305,12 +304,10 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
     );
   }
 
-
   double _percent(int value, int total) {
     if (total <= 0) return 0;
     return (value / total * 100).clamp(0, 100).toDouble();
   }
-
 
   Widget _buildError(String text) {
     return SafeArea(
@@ -383,7 +380,6 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
       ),
     );
   }
-
 
   Widget _buildHeader(StatisticsData data) {
     return AppSurface(
@@ -470,7 +466,6 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildTopBar({bool onDark = false}) {
     final color = onDark ? Colors.white : AppColors.text;
     return Row(
@@ -496,7 +491,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
         SizedBox(width: 10),
         Expanded(
           child: AppText(
-            'Thống Kê',
+            'THỐNG KÊ',
             style: TextStyle(
               color: color,
               fontSize: 22,
@@ -525,7 +520,6 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
       ],
     );
   }
-
 
   Widget _buildMiniHeaderPill({required IconData icon, required String text}) {
     return AppSurface(
@@ -556,7 +550,6 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
       ),
     );
   }
-
 
   Widget _buildOverviewGrid(StatisticsData data) {
     return GridView.count(
@@ -595,7 +588,6 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
       ],
     );
   }
-
 
   Widget _buildStatCard(
     String label,
@@ -658,5 +650,4 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
       ),
     );
   }
-
 }

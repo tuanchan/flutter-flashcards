@@ -30,8 +30,9 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
       });
       if (SupabaseConfig.isLoggedIn) {
         unawaited(
-          SupabaseSyncService.instance
-              .deleteRemoteReviewStatesForCards(cardIds),
+          SupabaseSyncService.instance.deleteRemoteReviewStatesForCards(
+            cardIds,
+          ),
         );
       }
 
@@ -58,12 +59,10 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
     }
   }
 
-
   void exitFlashCards() {
     this._finishStudySession();
     Navigator.pop(context, {'courseId': selectedCourseId});
   }
-
 
   Future<void> undoLastCard() async {
     if (_progressHistory.isEmpty) return;
@@ -84,9 +83,9 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
         });
         if (SupabaseConfig.isLoggedIn) {
           unawaited(
-            SupabaseSyncService.instance.deleteRemoteReviewStatesForCards(
-              [undoItem.cardId],
-            ),
+            SupabaseSyncService.instance.deleteRemoteReviewStatesForCards([
+              undoItem.cardId,
+            ]),
           );
         }
       } else {
@@ -134,34 +133,39 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
     await this._deleteFlashStudyResult(undoItem.studyResultId, undoItem.known);
   }
 
-
   void openMicOverlay() {
     final card = currentCard;
     if (card == null) return;
     if (!LocalSpeechRepository.supports(_getCourseLanguageCode())) {
-      showAppDialog<void>(context: context,
+      showAppDialog<void>(
+        context: context,
         barrierColor: Colors.black.withOpacity(0.55),
         builder: (_) => PronunciationOverlay(
           targetText: card.term,
-          subText: card.pronunciation.isNotEmpty ? card.pronunciation : card.definition,
+          subText: card.pronunciation.isNotEmpty
+              ? card.pronunciation
+              : card.definition,
           languageCode: _getCourseLanguageCode(),
-        ));
+        ),
+      );
       return;
     }
-    unawaited(showReadingPractice(context, card.term,
-        languageCode: _getCourseLanguageCode()));
+    unawaited(
+      showReadingPractice(
+        context,
+        card.term,
+        languageCode: _getCourseLanguageCode(),
+      ),
+    );
   }
-
 
   String _getCourseLanguageCode() {
     return _languageCode;
   }
 
-
   void showFlashMessage(String text) {
     showAppToast(context, text);
   }
-
 
   void openSettingsSheet() {
     showAppDialog<void>(
@@ -172,19 +176,22 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
           builder: (context, setDialogState) {
             Widget settingsToggle({
               required bool value,
-              required VoidCallback onTap,
+              required FutureOr<void> Function() onTap,
             }) {
-              return AppSwitch(value: value, onChanged: (_) {
-                onTap();
-                setDialogState(() {});
-              });
+              return AppSwitch(
+                value: value,
+                onChanged: (_) async {
+                  await onTap();
+                  if (context.mounted) setDialogState(() {});
+                },
+              );
             }
 
             Widget settingsRow({
               required String title,
               String? description,
               required bool value,
-              required VoidCallback onTap,
+              required FutureOr<void> Function() onTap,
               bool last = false,
             }) {
               return AppSurface(
@@ -255,7 +262,8 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                               ),
                             ),
                           ),
-                          IconButton(
+                          StudipheIconButton(
+                            liquidGlass: AppAppearance.liquidGlass,
                             tooltip: 'Đóng',
                             onPressed: () => Navigator.pop(dialogContext),
                             icon: AppIcon(
@@ -268,7 +276,9 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                       ),
                       SizedBox(height: 18),
                       ConstrainedBox(
-                        constraints: BoxConstraints(maxHeight: screenHeight * 0.6),
+                        constraints: BoxConstraints(
+                          maxHeight: screenHeight * 0.6,
+                        ),
                         child: SingleChildScrollView(
                           child: Column(
                             children: [

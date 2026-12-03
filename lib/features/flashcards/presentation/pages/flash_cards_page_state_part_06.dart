@@ -10,6 +10,8 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     bool showLabelChip = true,
   }) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.minimal,
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(
@@ -346,7 +348,8 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                       ),
                                     ),
                                   ),
-                                  IconButton(
+                                  StudipheIconButton(
+                                    liquidGlass: AppAppearance.liquidGlass,
                                     tooltip: tableDefinitionVisible
                                         ? 'Ẩn định nghĩa'
                                         : 'Hiện định nghĩa',
@@ -435,7 +438,9 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                           color: rowColor,
                                           alignment: Alignment.center,
                                           padding: EdgeInsets.zero,
-                                          child: IconButton(
+                                          child: StudipheIconButton(
+                                            liquidGlass:
+                                                AppAppearance.liquidGlass,
                                             tooltip: 'Sửa',
                                             onPressed: () {
                                               selectRow();
@@ -465,7 +470,9 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                                   ),
                                                 ),
                                               ),
-                                              IconButton(
+                                              StudipheIconButton(
+                                                liquidGlass:
+                                                    AppAppearance.liquidGlass,
                                                 tooltip: 'Nghe',
                                                 onPressed: () {
                                                   selectRow();
@@ -695,7 +702,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
       ),
     );
     if (AppAppearance.liquidGlass) {
-      return glass.GlassButton.custom(
+      return StudipheGlassButton(
         onTap: onTap,
         height: 54,
         quality: glass.GlassQuality.standard,
@@ -716,11 +723,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     return AppSurface(
       width: double.infinity,
       height: 70 + bottomInset,
-      padding: EdgeInsets.fromLTRB(18, 8, 18, 10 + bottomInset),
-      decoration: BoxDecoration(
-        color: Color(0xff000000),
-        border: Border(top: BorderSide(color: Color(0xff1f2026))),
-      ),
+      padding: EdgeInsets.fromLTRB(12, 8, 12, 10 + bottomInset),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < 680;
@@ -745,31 +748,11 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                       ),
                     ],
                     SizedBox(width: compact ? 8 : 12),
-                    GestureDetector(
-                      onTap: this.toggleProgressMode,
-                      child: AnimatedContainer(
-                        duration: Duration(milliseconds: 200),
-                        width: 44,
-                        height: 24,
-                        padding: EdgeInsets.all(2),
-                        alignment: progressTracking
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        decoration: BoxDecoration(
-                          color: progressTracking
-                              ? Color(0xff3e5cff)
-                              : Color(0xff464650),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: AppSurface(
-                          width: 20,
-                          height: 20,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
+                    AppSwitch(
+                      value: progressTracking,
+                      onChanged: widget.dueOnly
+                          ? null
+                          : (_) => this.toggleProgressMode(),
                     ),
                   ],
                 ),
@@ -831,6 +814,19 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     required IconData icon,
     required VoidCallback? onTap,
   }) {
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        onTap: onTap ?? () {},
+        enabled: onTap != null,
+        width: 44,
+        height: 44,
+        shape: const glass.LiquidRoundedSuperellipse(borderRadius: 14),
+        child: Opacity(
+          opacity: onTap == null ? .3 : 1,
+          child: AppIcon(icon, size: 23),
+        ),
+      );
+    }
     return Opacity(
       opacity: onTap == null ? 0.22 : 1,
       child: InkWell(
@@ -849,6 +845,23 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     required VoidCallback? onTap,
     bool active = false,
   }) {
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        onTap: onTap ?? () {},
+        enabled: onTap != null,
+        width: 44,
+        height: 44,
+        shape: const glass.LiquidRoundedSuperellipse(borderRadius: 14),
+        child: Opacity(
+          opacity: onTap == null ? .3 : 1,
+          child: AppIcon(
+            icon,
+            size: 19,
+            color: active ? AppColors.blue : AppColors.text,
+          ),
+        ),
+      );
+    }
     return Opacity(
       opacity: onTap == null ? 0.28 : 1,
       child: InkWell(
@@ -914,7 +927,8 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     required bool active,
     required VoidCallback onTap,
   }) {
-    return IconButton(
+    return StudipheIconButton(
+      liquidGlass: AppAppearance.liquidGlass,
       onPressed: onTap,
       icon: AppIcon(
         icon,

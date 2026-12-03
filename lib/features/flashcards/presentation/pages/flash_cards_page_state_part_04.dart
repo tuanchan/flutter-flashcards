@@ -27,13 +27,16 @@ extension FlashCardsPageStatePart04 on _FlashCardsPageState {
         whereArgs: [card.id],
         orderBy: 'id ASC',
       );
-      examples = rows.map((row) {
-        return <String, String>{
-          'exampleText': row['exampleText'] as String? ?? '',
-          'meaning': row['meaning'] as String? ?? '',
-          'note': row['pronunciation'] as String? ?? '',
-        };
-      }).where((example) => example['exampleText']!.trim().isNotEmpty).toList();
+      examples = rows
+          .map((row) {
+            return <String, String>{
+              'exampleText': row['exampleText'] as String? ?? '',
+              'meaning': row['meaning'] as String? ?? '',
+              'note': row['pronunciation'] as String? ?? '',
+            };
+          })
+          .where((example) => example['exampleText']!.trim().isNotEmpty)
+          .toList();
       if (examples.isNotEmpty) {
         statusText = 'Đã tải ví dụ đã lưu.';
       }
@@ -59,7 +62,8 @@ extension FlashCardsPageStatePart04 on _FlashCardsPageState {
       });
 
       final level = this._defaultGeminiLevel(_languageCode);
-      final prompt = '''
+      final prompt =
+          '''
 Bạn là trợ lý tạo ví dụ flashcard cho người Việt học ngoại ngữ.
 Ngôn ngữ thẻ: $_languageCode
 Cấp độ/band: $level
@@ -136,7 +140,8 @@ Gợi ý nhớ nhanh: ...
 
       scrollToAnswer();
 
-      final prompt = '''
+      final prompt =
+          '''
 Bạn là trợ lý học ngoại ngữ cho người Việt.
 Hãy trả lời trực tiếp, rõ ràng và ngắn gọn câu hỏi về flashcard sau.
 Ngôn ngữ: $_languageCode
@@ -149,9 +154,10 @@ Câu hỏi của người dùng: $question
       try {
         final answer = await AppAi.generateText(prompt);
         if (!mounted || !dialogAlive) return;
-        final normalizedAnswer = answer
-            .trim()
-            .replaceAll(RegExp(r'\n{3,}'), '\n\n');
+        final normalizedAnswer = answer.trim().replaceAll(
+          RegExp(r'\n{3,}'),
+          '\n\n',
+        );
         setDialogState(() {
           questionAnswer = normalizedAnswer.isEmpty
               ? '${AppAi.name} không trả về nội dung.'
@@ -180,9 +186,7 @@ Câu hỏi của người dùng: $question
           builder: (context, setDialogState) {
             if (examples.isEmpty && !autoGenerationStarted) {
               autoGenerationStarted = true;
-              Future<void>.microtask(
-                () => generateExamples(setDialogState),
-              );
+              Future<void>.microtask(() => generateExamples(setDialogState));
             }
 
             Widget actionButton({
@@ -190,8 +194,11 @@ Câu hỏi của người dùng: $question
               required VoidCallback? onPressed,
               bool primary = false,
             }) {
-              return AppAiButton(text: text, onTap: onPressed, colors: aiColors);
-
+              return AppAiButton(
+                text: text,
+                onTap: onPressed,
+                colors: aiColors,
+              );
             }
 
             Widget accentPanel({
@@ -271,7 +278,8 @@ Câu hỏi của người dùng: $question
                               ),
                             ),
                           ),
-                          IconButton(
+                          StudipheIconButton(
+                            liquidGlass: AppAppearance.liquidGlass,
                             tooltip: 'Đóng',
                             onPressed: () => Navigator.pop(dialogContext),
                             style: IconButton.styleFrom(
@@ -423,9 +431,7 @@ Câu hỏi của người dùng: $question
                                 ),
                                 decoration: InputDecoration(
                                   hintText: 'Đặt câu hỏi riêng về thẻ này...',
-                                  hintStyle: TextStyle(
-                                    color: aiColors.muted,
-                                  ),
+                                  hintStyle: TextStyle(color: aiColors.muted),
                                   filled: true,
                                   fillColor: AppAppearance.controlFill,
                                   contentPadding: EdgeInsets.all(12),
@@ -457,7 +463,8 @@ Câu hỏi của người dùng: $question
                                   SizedBox(width: 8),
                                   actionButton(
                                     text: 'Copy',
-                                    onPressed: questionAnswer.isEmpty || isAsking
+                                    onPressed:
+                                        questionAnswer.isEmpty || isAsking
                                         ? null
                                         : () {
                                             Clipboard.setData(

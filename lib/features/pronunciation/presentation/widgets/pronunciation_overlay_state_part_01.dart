@@ -33,9 +33,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
           padding: EdgeInsets.symmetric(horizontal: 22, vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
-            side: BorderSide(
-              color: outlined ? Color(0x1affffff) : color,
-            ),
+            side: BorderSide(color: outlined ? Color(0x1affffff) : color),
           ),
         ),
       );
@@ -88,7 +86,8 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                         ),
                       ),
                     ),
-                    IconButton(
+                    StudipheIconButton(
+                      liquidGlass: AppAppearance.liquidGlass,
                       tooltip: 'Đóng',
                       onPressed: () => Navigator.pop(context),
                       icon: AppIcon(

@@ -92,9 +92,13 @@ extension SettingsPageStatePart02 on _SettingsPageState {
                         ),
                       ),
                     ),
-                    IconButton(
+                    StudipheIconButton(
+                      liquidGlass: AppAppearance.liquidGlass,
                       onPressed: () => Navigator.pop(dialogContext),
-                      icon: AppIcon(Icons.close_rounded, color: Color(0xff91a0bd)),
+                      icon: AppIcon(
+                        Icons.close_rounded,
+                        color: Color(0xff91a0bd),
+                      ),
                     ),
                   ],
                 ),
@@ -110,7 +114,9 @@ extension SettingsPageStatePart02 on _SettingsPageState {
                     ),
                     child: SingleChildScrollView(
                       child: SelectableText(
-                        content.isEmpty ? 'Chưa có giao tiếp server nào.' : content,
+                        content.isEmpty
+                            ? 'Chưa có giao tiếp server nào.'
+                            : content,
                         style: TextStyle(
                           color: Color(0xffc8d2e5),
                           fontSize: 11.5,
@@ -165,7 +171,6 @@ extension SettingsPageStatePart02 on _SettingsPageState {
       ),
     );
   }
-
 
   Widget _colorRow(String key, String label) {
     final current = AppColors.getByKey(key);

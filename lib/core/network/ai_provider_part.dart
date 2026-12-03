@@ -93,7 +93,7 @@ class AppAiButton extends StatelessWidget {
   Widget build(BuildContext context) => AppAppearance.liquidGlass
       ? ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 88, minHeight: 48),
-          child: glass.GlassButton.custom(
+          child: StudipheGlassButton(
             onTap: onTap ?? () {},
             enabled: onTap != null,
             height: 48,

@@ -1,10 +1,8 @@
 part of flutterflashcard_main;
 
 extension FlashCardsPageStatePart02 on _FlashCardsPageState {
-  Future<({
-    Map<String, Object?>? previousReviewState,
-    int studyResultId,
-  })?> recordCurrentCardProgress(bool known) async {
+  Future<({Map<String, Object?>? previousReviewState, int studyResultId})?>
+  recordCurrentCardProgress(bool known) async {
     final card = currentCard;
     final sessionId = _studySessionId;
     if (card == null || sessionId == null || _studySessionFinished) return null;
@@ -83,10 +81,7 @@ extension FlashCardsPageStatePart02 on _FlashCardsPageState {
             entityId: sessionId,
             queuedAt: now,
           );
-          return (
-            previousReviewState: previousState,
-            studyResultId: resultId,
-          );
+          return (previousReviewState: previousState, studyResultId: resultId);
         });
       } catch (error) {
         debugPrint('RECORD FLASH PROGRESS ERROR: $error');
@@ -96,7 +91,6 @@ extension FlashCardsPageStatePart02 on _FlashCardsPageState {
     _flashStudyWriteTail = operation.then<void>((_) {});
     return await operation;
   }
-
 
   Future<void> playCurrentCardAudio() async {
     final card = currentCard;
@@ -116,12 +110,10 @@ extension FlashCardsPageStatePart02 on _FlashCardsPageState {
     }
   }
 
-
   void _playAutoAudioIfNeeded() {
     if (!autoPlayAudio || currentCard == null || showCompletion) return;
     Future.microtask(playCurrentCardAudio);
   }
-
 
   Future<void> openEditCardDialog() async {
     final card = currentCard;
@@ -213,7 +205,8 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
       } catch (e) {
         if (!isDialogOpen || termController.text.trim() != term) return;
         setDialogState(() {
-          geminiErrorText = 'Không tạo được nghĩa và phiên âm: ${e.toString().replaceFirst('Exception: ', '')}';
+          geminiErrorText =
+              'Không tạo được nghĩa và phiên âm: ${e.toString().replaceFirst('Exception: ', '')}';
         });
       } finally {
         if (isDialogOpen) {
@@ -354,7 +347,8 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                             onPressed: () => generateMeanings(setDialogState),
                           ),
                           SizedBox(width: 4),
-                          IconButton(
+                          StudipheIconButton(
+                            liquidGlass: AppAppearance.liquidGlass,
                             onPressed: () {
                               isDialogOpen = false;
                               Navigator.pop(dialogContext);
@@ -417,7 +411,9 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                               decoration: BoxDecoration(
                                 color: AppUi.of(context).panel2,
                                 borderRadius: BorderRadius.circular(11),
-                                border: Border.all(color: AppUi.of(context).border),
+                                border: Border.all(
+                                  color: AppUi.of(context).border,
+                                ),
                               ),
                               child: Row(
                                 children: [
@@ -431,7 +427,8 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                       ),
                                     ),
                                   ),
-                                  IconButton(
+                                  StudipheIconButton(
+                                    liquidGlass: AppAppearance.liquidGlass,
                                     tooltip: 'Thêm nghĩa này',
                                     onPressed: () {
                                       final current = definitionController.text
@@ -460,12 +457,9 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                             );
                                       }
                                       setDialogState(() {
-                                        meaningSuggestions =
-                                            meaningSuggestions
-                                                .where(
-                                                  (item) => item != suggestion,
-                                                )
-                                                .toList(growable: false);
+                                        meaningSuggestions = meaningSuggestions
+                                            .where((item) => item != suggestion)
+                                            .toList(growable: false);
                                       });
                                     },
                                     icon: AppIcon(
@@ -525,16 +519,16 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                   ),
                                 ),
                               ),
-                              IconButton(
+                              StudipheIconButton(
+                                liquidGlass: AppAppearance.liquidGlass,
                                 tooltip: 'Thêm phiên âm này',
                                 onPressed: () {
                                   pronunciationController.text =
                                       pronunciationSuggestion!;
-                                  pronunciationController.selection =
-                                      TextSelection.collapsed(
-                                        offset:
-                                            pronunciationController.text.length,
-                                      );
+                                  pronunciationController
+                                      .selection = TextSelection.collapsed(
+                                    offset: pronunciationController.text.length,
+                                  );
                                   setDialogState(() {
                                     pronunciationSuggestion = null;
                                   });
@@ -600,7 +594,10 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            icon: AppIcon(Icons.delete_outline_rounded, size: 18),
+                            icon: AppIcon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                            ),
                             label: AppText(
                               "Xóa",
                               style: TextStyle(
@@ -638,36 +635,35 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                           SizedBox(width: 10),
                           AppElevatedButton(
                             onPressed: () {
-                                final term = termController.text.trim();
-                                final definition = definitionController.text
-                                    .trim();
-                                final pronunciation = pronunciationController
-                                    .text
-                                    .trim();
+                              final term = termController.text.trim();
+                              final definition = definitionController.text
+                                  .trim();
+                              final pronunciation = pronunciationController.text
+                                  .trim();
 
-                                if (term.isEmpty) {
-                                  setDialogState(() {
-                                    errorText = "Vui lòng nhập thuật ngữ";
-                                  });
-                                  return;
-                                }
+                              if (term.isEmpty) {
+                                setDialogState(() {
+                                  errorText = "Vui lòng nhập thuật ngữ";
+                                });
+                                return;
+                              }
 
-                                if (definition.isEmpty) {
-                                  setDialogState(() {
-                                    errorText = "Vui lòng nhập định nghĩa";
-                                  });
-                                  return;
-                                }
+                              if (definition.isEmpty) {
+                                setDialogState(() {
+                                  errorText = "Vui lòng nhập định nghĩa";
+                                });
+                                return;
+                              }
 
-                                isDialogOpen = false;
-                                Navigator.pop(
-                                  dialogContext,
-                                  card.copyWith(
-                                    term: term,
-                                    definition: definition,
-                                    pronunciation: pronunciation,
-                                  ),
-                                );
+                              isDialogOpen = false;
+                              Navigator.pop(
+                                dialogContext,
+                                card.copyWith(
+                                  term: term,
+                                  definition: definition,
+                                  pronunciation: pronunciation,
+                                ),
+                              );
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: AppUi.primary,
@@ -757,7 +753,6 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
     }
   }
 
-
   void toggleShuffle() {
     setState(() {
       shuffleEnabled = !shuffleEnabled;
@@ -766,7 +761,6 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
     });
     this.saveFlashSettings();
   }
-
 
   void toggleStarredOnly() {
     setState(() {
@@ -777,36 +771,41 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
     this.saveFlashSettings();
   }
 
-
   Future<void> toggleProgressMode() async {
     if (widget.dueOnly) {
       this.showFlashMessage("Ôn thẻ đến hạn luôn bật theo dõi SRS");
       return;
     }
 
-    final nextValue = !progressTracking;
+    if (_progressModeChanging) return;
+    _progressModeChanging = true;
+    try {
+      final nextValue = !progressTracking;
 
-    await this._finishStudySession();
+      await this._finishStudySession();
+      if (!mounted) return;
 
-    setState(() {
-      progressTracking = nextValue;
-      currentPos = 0;
-      showCompletion = false;
-      progressKnownCount = 0;
-      progressUnknownCount = 0;
-      _progressHistory.clear();
-      _sessionUnknownCardIds.clear();
-      this.rebuildVisibleOrder(resetPosition: true);
-      this.resetFlip();
-    });
+      setState(() {
+        progressTracking = nextValue;
+        currentPos = 0;
+        showCompletion = false;
+        progressKnownCount = 0;
+        progressUnknownCount = 0;
+        _progressHistory.clear();
+        _sessionUnknownCardIds.clear();
+        this.rebuildVisibleOrder(resetPosition: true);
+        this.resetFlip();
+      });
 
-    await this.saveFlashSettings();
+      await this.saveFlashSettings();
 
-    if (progressTracking) {
-      await this._startStudySessionIfNeeded();
+      if (progressTracking) {
+        await this._startStudySessionIfNeeded();
+      }
+    } finally {
+      _progressModeChanging = false;
     }
   }
-
 
   void toggleAutoPlayAudio() {
     setState(() {
@@ -815,7 +814,6 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
     this.saveFlashSettings();
     this._playAutoAudioIfNeeded();
   }
-
 
   Future<void> restartStudy() async {
     await this._finishStudySession();
@@ -831,7 +829,6 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
     });
     await this._startStudySessionIfNeeded();
   }
-
 
   Future<void> restartUnknownCards() async {
     if (_sessionUnknownCardIds.isEmpty) {
@@ -866,5 +863,4 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
     });
     await this._startStudySessionIfNeeded();
   }
-
 }

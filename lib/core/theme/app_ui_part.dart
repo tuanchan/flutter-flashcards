@@ -132,7 +132,7 @@ class AppResultPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AiUiColors.of(context);
     if (AppAppearance.liquidGlass) {
-      return glass.GlassContainer(
+      return StudipheGlassSurface(
         quality: glass.GlassQuality.standard,
         shape: const glass.LiquidRoundedSuperellipse(borderRadius: 22),
         color: colors.panel.withValues(alpha: .60),
@@ -180,6 +180,14 @@ Future<T?> showAppDialog<T>({
   final colors = AppUi.of(context);
   return material.showDialog<T>(
     context: context,
+    animationStyle: MediaQuery.disableAnimationsOf(context)
+        ? AnimationStyle.noAnimation
+        : const AnimationStyle(
+            duration: Duration(milliseconds: 220),
+            reverseDuration: Duration(milliseconds: 160),
+            curve: Curves.easeOutCubic,
+            reverseCurve: Curves.easeInCubic,
+          ),
     barrierDismissible: barrierDismissible,
     barrierColor: barrierColor ?? Colors.black.withValues(alpha: .65),
     barrierLabel: barrierLabel,
@@ -303,21 +311,20 @@ class AppStartQuizButton extends StatelessWidget {
         style: style,
       );
     }
-    final colors = AppUi.of(context);
-    return glass.GlassButton.custom(
+    return StudipheGlassButton(
       onTap: onPressed ?? () {},
       enabled: onPressed != null,
       height: 48,
       quality: glass.GlassQuality.standard,
       shape: const glass.LiquidRoundedSuperellipse(borderRadius: 14),
-      color: colors.blue.withValues(alpha: .14),
+      color: AppUi.primary.withValues(alpha: onPressed == null ? .3 : .88),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
         child: IconTheme(
-          data: IconThemeData(color: colors.blue, size: 18),
+          data: IconThemeData(color: Colors.white, size: 18),
           child: DefaultTextStyle.merge(
             style: TextStyle(
-              color: colors.blue,
+              color: Colors.white,
               fontSize: 14,
               fontWeight: FontWeight.w700,
             ),
@@ -325,9 +332,9 @@ class AppStartQuizButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                icon,
+                _AppButtonInk(preserve: true, child: icon),
                 const SizedBox(width: 8),
-                Flexible(child: label),
+                Flexible(child: _AppButtonInk(preserve: true, child: label)),
               ],
             ),
           ),
@@ -337,7 +344,7 @@ class AppStartQuizButton extends StatelessWidget {
   }
 }
 
-/// Pull on a page at its upper edge; also works on non-scrolling flashcards.
+/// Pull to refresh on pages that explicitly opt in.
 /// Listener observes pointers without taking the child's gesture recognizers.
 class AppRefreshFrame extends StatefulWidget {
   final Widget child;

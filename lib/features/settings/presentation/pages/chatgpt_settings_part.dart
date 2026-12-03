@@ -155,7 +155,8 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
           ),
           const SizedBox(height: 12),
           if (_models.isNotEmpty)
-            DropdownButtonFormField<String>(
+            StudipheDropdownButtonFormField<String>(
+              liquidGlass: AppAppearance.liquidGlass,
               initialValue: _model,
               isExpanded: true,
               dropdownColor: AppAppearance.menuFill,

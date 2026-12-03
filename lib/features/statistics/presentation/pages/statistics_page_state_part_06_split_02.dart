@@ -65,7 +65,8 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                         Row(
                           children: [
                             if (selectedCourseId != null) ...[
-                              IconButton(
+                              StudipheIconButton(
+                                liquidGlass: AppAppearance.liquidGlass,
                                 onPressed: () {
                                   setSheetState(() {
                                     selectedCourseId = null;
@@ -82,69 +83,77 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                             ],
                             Expanded(
                               child: selectedCourseId != null
-                                ? GestureDetector(
-                                    onTap: () {
-                                      setSheetState(() {
-                                        courseDropdownOpen = !courseDropdownOpen;
-                                      });
-                                    },
-                                    child: AppSurface(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 7,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: _dashPanel2,
-                                        borderRadius: BorderRadius.circular(10),
-                                        border: Border.all(
-                                          color: courseDropdownOpen
-                                              ? _dashBlue
-                                              : _dashBorder.withOpacity(0.72),
+                                  ? GestureDetector(
+                                      onTap: () {
+                                        setSheetState(() {
+                                          courseDropdownOpen =
+                                              !courseDropdownOpen;
+                                        });
+                                      },
+                                      child: AppSurface(
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                          vertical: 7,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: _dashPanel2,
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                          border: Border.all(
+                                            color: courseDropdownOpen
+                                                ? _dashBlue
+                                                : _dashBorder.withOpacity(0.72),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: AppText(
+                                                selectedCourseTitle,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: TextStyle(
+                                                  color: _dashText,
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w900,
+                                                ),
+                                              ),
+                                            ),
+                                            SizedBox(width: 6),
+                                            AnimatedRotation(
+                                              turns: courseDropdownOpen
+                                                  ? -0.5
+                                                  : 0,
+                                              duration: getDuration(
+                                                milliseconds: 200,
+                                              ),
+                                              curve: Curves.easeInOut,
+                                              child: SvgPicture.asset(
+                                                'assets/icon/chevron-down-solid-full.svg',
+                                                width: 14,
+                                                height: 14,
+                                                colorFilter: ColorFilter.mode(
+                                                  _dashText,
+                                                  BlendMode.srcIn,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: AppText(
-                                              selectedCourseTitle,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                color: _dashText,
-                                                fontSize: 14,
-                                                fontWeight: FontWeight.w900,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(width: 6),
-                                          AnimatedRotation(
-                                            turns: courseDropdownOpen ? -0.5 : 0,
-                                            duration: getDuration(milliseconds: 200),
-                                            curve: Curves.easeInOut,
-                                            child: SvgPicture.asset(
-                                              'assets/icon/chevron-down-solid-full.svg',
-                                              width: 14,
-                                              height: 14,
-                                              colorFilter: ColorFilter.mode(
-                                                _dashText,
-                                                BlendMode.srcIn,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                    )
+                                  : AppText(
+                                      'Chỉnh SRS',
+                                      style: TextStyle(
+                                        color: _dashText,
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w900,
                                       ),
                                     ),
-                                  )
-                                : AppText(
-                                    'Chỉnh SRS',
-                                    style: TextStyle(
-                                      color: _dashText,
-                                      fontSize: 22,
-                                      fontWeight: FontWeight.w900,
-                                    ),
-                                  ),
                             ),
-                            IconButton(
+                            StudipheIconButton(
+                              liquidGlass: AppAppearance.liquidGlass,
                               onPressed: () => Navigator.pop(sheetContext),
                               icon: AppIcon(
                                 Icons.close_rounded,
@@ -211,9 +220,8 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                             icon: Icons.download_rounded,
                             color: AppColors.yellow,
                             onTap: () => runEditorTask(
-                              () => this._importSrsJsonText(
-                                jsonController.text,
-                              ),
+                              () =>
+                                  this._importSrsJsonText(jsonController.text),
                             ),
                           ),
                         ),
@@ -247,7 +255,9 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                               }
 
                               if (selectedCourseId == null) {
-                                final courses = this._buildSrsEditorCourses(items);
+                                final courses = this._buildSrsEditorCourses(
+                                  items,
+                                );
                                 return ConstrainedBox(
                                   constraints: BoxConstraints(maxHeight: 420),
                                   child: ListView.builder(
@@ -269,9 +279,13 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                 );
                               }
 
-                              final allCourses = this._buildSrsEditorCourses(items);
+                              final allCourses = this._buildSrsEditorCourses(
+                                items,
+                              );
                               final courseItems = items
-                                  .where((item) => item.courseId == selectedCourseId)
+                                  .where(
+                                    (item) => item.courseId == selectedCourseId,
+                                  )
                                   .toList();
 
                               return ConstrainedBox(
@@ -286,9 +300,13 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                         padding: EdgeInsets.all(6),
                                         decoration: BoxDecoration(
                                           color: _dashPanel2,
-                                          borderRadius: BorderRadius.circular(12),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
                                           border: Border.all(
-                                            color: _dashBorder.withOpacity(0.72),
+                                            color: _dashBorder.withOpacity(
+                                              0.72,
+                                            ),
                                           ),
                                         ),
                                         child: Column(
@@ -313,8 +331,9 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                                 ),
                                                 decoration: BoxDecoration(
                                                   color: isActive
-                                                      ? _dashBlue
-                                                          .withOpacity(0.18)
+                                                      ? _dashBlue.withOpacity(
+                                                          0.18,
+                                                        )
                                                       : Colors.transparent,
                                                   borderRadius:
                                                       BorderRadius.circular(8),
@@ -329,8 +348,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                                         ? _dashBlue
                                                         : _dashText,
                                                     fontSize: 13,
-                                                    fontWeight:
-                                                        FontWeight.w800,
+                                                    fontWeight: FontWeight.w800,
                                                   ),
                                                 ),
                                               ),
@@ -370,15 +388,13 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
     if (mounted) this.reloadStatistics();
   }
 
-
-
-
-
   List<_SrsEditorCourse> _buildSrsEditorCourses(List<_SrsEditorItem> items) {
     final now = DateTime.now();
-    final tomorrowStart = DateTime(now.year, now.month, now.day).add(
-      getDuration(days: 1),
-    );
+    final tomorrowStart = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).add(getDuration(days: 1));
     final grouped = <int, List<_SrsEditorItem>>{};
 
     for (final item in items) {
@@ -412,6 +428,4 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
     courses.sort((a, b) => _naturalCompareText(a.title, b.title));
     return courses;
   }
-
-
 }

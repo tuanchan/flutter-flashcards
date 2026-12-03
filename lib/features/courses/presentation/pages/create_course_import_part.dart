@@ -6,7 +6,6 @@ part of flutterflashcard_main;
 // ──────────────────────────────────────────────────────────────────────────────
 
 extension CreateCourseImportPart on _CreateCoursePageState {
-
   // ─── 1. Manual Table Entry Dialog ──────────────────────────────────────────
 
   Future<void> openManualTableDialog() async {
@@ -51,7 +50,6 @@ extension CreateCourseImportPart on _CreateCoursePageState {
       },
     );
   }
-
 
   // ─── 2. Import TXT Files ──────────────────────────────────────────────────
 
@@ -101,7 +99,10 @@ extension CreateCourseImportPart on _CreateCoursePageState {
         // Parse cards using the same format settings
         content = TxtImportFormat.normalize(content);
         final detected = TxtImportFormat.detect(content);
-        final items = _parseTxtContent(content, detectedTermSeparator: detected);
+        final items = _parseTxtContent(
+          content,
+          detectedTermSeparator: detected,
+        );
 
         if (items.isEmpty) {
           skippedNames.add(courseName);
@@ -119,25 +120,27 @@ extension CreateCourseImportPart on _CreateCoursePageState {
 
         final topicName = selectedTopicId != null
             ? availableTopics
-                .firstWhere(
-                  (t) => t.id == selectedTopicId,
-                  orElse: () => CourseTopicItem(
-                    id: -1,
-                    name: 'Chưa chọn',
-                    courseCount: 0,
-                    cardCount: 0,
-                    latestCourseAt: '',
-                  ),
-                )
-                .name
+                  .firstWhere(
+                    (t) => t.id == selectedTopicId,
+                    orElse: () => CourseTopicItem(
+                      id: -1,
+                      name: 'Chưa chọn',
+                      courseCount: 0,
+                      cardCount: 0,
+                      latestCourseAt: '',
+                    ),
+                  )
+                  .name
             : resolvedCourseName; // Auto-created topic uses the resolved name
 
-        pendingSets.add(_PendingTxtImportSet(
-          courseName: resolvedCourseName,
-          items: items,
-          topicName: topicName,
-          languageName: selectedLanguage,
-        ));
+        pendingSets.add(
+          _PendingTxtImportSet(
+            courseName: resolvedCourseName,
+            items: items,
+            topicName: topicName,
+            languageName: selectedLanguage,
+          ),
+        );
       }
 
       if (pendingSets.isEmpty) {
@@ -204,8 +207,7 @@ extension CreateCourseImportPart on _CreateCoursePageState {
               where: 'lower(trim(title)) = ? AND deletedAt IS NULL',
               whereArgs: [normalized],
               limit: 1,
-            ))
-              .isNotEmpty;
+            )).isNotEmpty;
       if (!existsInDatabase) return candidate;
 
       number++;
@@ -216,11 +218,15 @@ extension CreateCourseImportPart on _CreateCoursePageState {
     }
   }
 
-
-  List<FlashCardItem> _parseTxtContent(String content, {String? detectedTermSeparator}) {
+  List<FlashCardItem> _parseTxtContent(
+    String content, {
+    String? detectedTermSeparator,
+  }) {
     final text = TxtImportFormat.normalize(content).trim();
     final termSep = detectedTermSeparator ?? this.getTermSeparator();
-    final cardSep = detectedTermSeparator == null ? this.getCardSeparator() : '\n';
+    final cardSep = detectedTermSeparator == null
+        ? this.getCardSeparator()
+        : '\n';
 
     if (text.isEmpty || termSep.isEmpty || cardSep.isEmpty) {
       return [];
@@ -273,7 +279,6 @@ extension CreateCourseImportPart on _CreateCoursePageState {
     return result;
   }
 
-
   Future<void> _saveTxtCourse({
     required String courseName,
     required List<FlashCardItem> items,
@@ -324,8 +329,7 @@ extension CreateCourseImportPart on _CreateCoursePageState {
           'term': item.term.trim(),
           'definition': item.definition.trim(),
           'pronunciation': item.pronunciation.trim(),
-          'rawText':
-              '${item.term}\t${item.definition} (${item.pronunciation})',
+          'rawText': '${item.term}\t${item.definition} (${item.pronunciation})',
           'inputFormat': 'auto',
           'position': i,
           'isFavorite': 0,
@@ -335,7 +339,9 @@ extension CreateCourseImportPart on _CreateCoursePageState {
         });
       }
 
-      debugPrint("IMPORT TXT: saved courseId=$courseId title=$courseName cards=${items.length}");
+      debugPrint(
+        "IMPORT TXT: saved courseId=$courseId title=$courseName cards=${items.length}",
+      );
 
       // Prepare TTS audio
       await TtsAudioCache.instance.prepareCourseAudio(
@@ -350,7 +356,6 @@ extension CreateCourseImportPart on _CreateCoursePageState {
   }
 }
 
-
 // ─── Manual Table Dialog Widget ──────────────────────────────────────────────
 
 class _ManualTableDialog extends StatefulWidget {
@@ -361,7 +366,6 @@ class _ManualTableDialog extends StatefulWidget {
   @override
   State<_ManualTableDialog> createState() => _ManualTableDialogState();
 }
-
 
 class _ManualTableDialogState extends State<_ManualTableDialog> {
   final List<_ManualTableRow> _rows = [];
@@ -422,11 +426,13 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
 
       if (term.isEmpty && definition.isEmpty) continue;
 
-      items.add(FlashCardItem(
-        term: term.isEmpty ? "Chưa có thuật ngữ" : term,
-        definition: definition.isEmpty ? "Chưa có định nghĩa" : definition,
-        pronunciation: pronunciation,
-      ));
+      items.add(
+        FlashCardItem(
+          term: term.isEmpty ? "Chưa có thuật ngữ" : term,
+          definition: definition.isEmpty ? "Chưa có định nghĩa" : definition,
+          pronunciation: pronunciation,
+        ),
+      );
     }
 
     setState(() => _isSaving = true);
@@ -489,7 +495,8 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
           ),
           _AddRowButton(onTap: _addRow),
           SizedBox(width: 8),
-          IconButton(
+          StudipheIconButton(
+            liquidGlass: AppAppearance.liquidGlass,
             tooltip: 'Đóng',
             onPressed: () => Navigator.pop(context),
             style: IconButton.styleFrom(
@@ -554,10 +561,8 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
                         controller: _scrollController,
                         padding: EdgeInsets.zero,
                         itemCount: _rows.length,
-                        separatorBuilder: (_, __) => AppSurface(
-                          height: 1,
-                          color: Color(0xff202632),
-                        ),
+                        separatorBuilder: (_, __) =>
+                            AppSurface(height: 1, color: Color(0xff202632)),
                         itemBuilder: (context, index) {
                           return _buildTableRow(index);
                         },
@@ -596,9 +601,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
     final row = _rows[index];
 
     return AppSurface(
-      color: index % 2 == 1
-          ? Color(0xff0b0e14)
-          : Color(0xff080a0f),
+      color: index % 2 == 1 ? Color(0xff0b0e14) : Color(0xff080a0f),
       height: 50,
       child: Row(
         children: [
@@ -617,15 +620,9 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
             ),
           ),
           // Term
-          Expanded(
-            flex: 3,
-            child: _tableCellInput(row.termController),
-          ),
+          Expanded(flex: 3, child: _tableCellInput(row.termController)),
           // Definition
-          Expanded(
-            flex: 5,
-            child: _tableCellInput(row.definitionController),
-          ),
+          Expanded(flex: 5, child: _tableCellInput(row.definitionController)),
           // Pronunciation
           Expanded(
             flex: 3,
@@ -635,7 +632,8 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
           SizedBox(
             width: 40,
             child: _rows.length > 1
-                ? IconButton(
+                ? StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     onPressed: () => _removeRow(index),
                     icon: AppIcon(
                       Icons.remove_circle_outline,
@@ -655,9 +653,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
   Widget _tableCellInput(TextEditingController controller) {
     return AppSurface(
       decoration: BoxDecoration(
-        border: Border(
-          left: BorderSide(color: Color(0xff202632)),
-        ),
+        border: Border(left: BorderSide(color: Color(0xff202632))),
       ),
       child: TextField(
         controller: controller,
@@ -684,17 +680,11 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
       padding: EdgeInsets.fromLTRB(16, 12, 16, 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          _SaveButton(
-            isSaving: _isSaving,
-            onTap: _save,
-          ),
-        ],
+        children: [_SaveButton(isSaving: _isSaving, onTap: _save)],
       ),
     );
   }
 }
-
 
 class _ManualTableRow {
   final TextEditingController termController = TextEditingController();
@@ -707,7 +697,6 @@ class _ManualTableRow {
     pronunciationController.dispose();
   }
 }
-
 
 // ─── Add Row Button (+) ─────────────────────────────────────────────────────
 
@@ -746,7 +735,6 @@ class _AddRowButtonState extends State<_AddRowButton> {
   }
 }
 
-
 // ─── Save Button ─────────────────────────────────────────────────────────────
 
 class _SaveButton extends StatefulWidget {
@@ -766,8 +754,12 @@ class _SaveButtonState extends State<_SaveButton> {
   Widget build(BuildContext context) {
     Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return GestureDetector(
-      onTapDown: widget.isSaving ? null : (_) => setState(() => _isPressed = true),
-      onTapUp: widget.isSaving ? null : (_) => setState(() => _isPressed = false),
+      onTapDown: widget.isSaving
+          ? null
+          : (_) => setState(() => _isPressed = true),
+      onTapUp: widget.isSaving
+          ? null
+          : (_) => setState(() => _isPressed = false),
       onTapCancel: () => setState(() => _isPressed = false),
       onTap: widget.isSaving ? null : widget.onTap,
       child: AnimatedContainer(
@@ -799,7 +791,6 @@ class _SaveButtonState extends State<_SaveButton> {
     );
   }
 }
-
 
 // ─── Import Action Chip ─────────────────────────────────────────────────────
 
@@ -866,7 +857,6 @@ class _ImportActionChipState extends State<_ImportActionChip> {
     );
   }
 }
-
 
 // ─── Txt Import Preview Dialog ──────────────────────────────────────────────
 
@@ -999,7 +989,11 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                   ),
                 ],
               ),
-              child: AppIcon(Icons.close, color: AppColors.onIconButton, size: 20),
+              child: AppIcon(
+                Icons.close,
+                color: AppColors.onIconButton,
+                size: 20,
+              ),
             ),
           ),
         ],
@@ -1203,10 +1197,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
             ),
           ),
           SizedBox(width: 12),
-          _SaveButton(
-            isSaving: _isSaving,
-            onTap: _handleSave,
-          ),
+          _SaveButton(isSaving: _isSaving, onTap: _handleSave),
         ],
       ),
     );

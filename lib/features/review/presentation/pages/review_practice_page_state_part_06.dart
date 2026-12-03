@@ -39,7 +39,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
           ),
           Expanded(
             child: AppText(
-              'Kiểm tra',
+              'KIỂM TRA',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
@@ -58,7 +58,8 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: EdgeInsets.only(right: 8),
-                child: IconButton(
+                child: StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   tooltip: 'Tùy chọn kiểm tra',
                   onPressed: this._openSetupSheet,
                   color: (AppAppearance.dark

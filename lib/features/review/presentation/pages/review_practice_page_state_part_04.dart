@@ -130,7 +130,8 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
                               SizedBox(width: 8),
                               aiProviderIcon(size: 22),
                             ],
-                            IconButton(
+                            StudipheIconButton(
+                              liquidGlass: AppAppearance.liquidGlass,
                               onPressed: () => Navigator.pop(sheetContext),
                               icon: AppIcon(
                                 Icons.close_rounded,

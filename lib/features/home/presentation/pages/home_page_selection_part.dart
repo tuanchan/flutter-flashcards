@@ -271,7 +271,8 @@ extension HomePageSelectionPart on _HomePageState {
                           ),
                         ),
                       ),
-                      IconButton(
+                      StudipheIconButton(
+                        liquidGlass: AppAppearance.liquidGlass,
                         onPressed: () => Navigator.pop(sheetContext),
                         icon: AppIcon(
                           Icons.close_rounded,
@@ -968,7 +969,8 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
                     ),
                   ),
                 ),
-                IconButton(
+                StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   onPressed: _sending ? null : () => Navigator.pop(context),
                   icon: AppIcon(Icons.close_rounded, color: Colors.white70),
                 ),
@@ -1102,7 +1104,8 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(
+                StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   tooltip: 'Trang trước',
                   onPressed: _page > 0 && !_loading
                       ? () {
@@ -1120,7 +1123,8 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                IconButton(
+                StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   tooltip: 'Trang sau',
                   onPressed: _hasNext && !_loading
                       ? () {

@@ -756,7 +756,8 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
                 ),
                 SizedBox(height: 15),
                 _label('Học phần'),
-                DropdownButtonFormField<String>(
+                StudipheDropdownButtonFormField<String>(
+                  liquidGlass: AppAppearance.liquidGlass,
                   value: selectedGroup,
                   isExpanded: true,
                   dropdownColor: AppAppearance.menuFill,
@@ -2096,14 +2097,14 @@ Cách trả lời:
     final button = SizedBox(
       height: 46,
       child: AppAppearance.liquidGlass
-          ? glass.GlassButton.custom(
+          ? StudipheGlassButton(
               onTap: onTap ?? () {},
               enabled: onTap != null,
               height: 46,
               quality: glass.GlassQuality.standard,
               shape: const glass.LiquidRoundedSuperellipse(borderRadius: 12),
               color: primary
-                  ? colors.blue.withValues(alpha: .14)
+                  ? AppUi.primary.withValues(alpha: .88)
                   : AppAppearance.controlFill.withValues(alpha: .24),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14),
@@ -2111,7 +2112,20 @@ Cách trả lời:
                   mainAxisSize: MainAxisSize.min,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    iconWidget ?? Icon(icon, size: 18, color: colors.blue),
+                    (iconWidget != null && primary
+                            ? ColorFiltered(
+                                colorFilter: const ColorFilter.mode(
+                                  Colors.white,
+                                  BlendMode.srcIn,
+                                ),
+                                child: iconWidget,
+                              )
+                            : iconWidget) ??
+                        Icon(
+                          icon,
+                          size: 18,
+                          color: primary ? Colors.white : colors.text,
+                        ),
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -2119,7 +2133,9 @@ Cách trả lời:
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: onTap == null ? colors.muted : colors.text,
+                          color: onTap == null
+                              ? colors.muted
+                              : (primary ? Colors.white : colors.text),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -2209,7 +2225,8 @@ Cách trả lời:
     required T value,
     required List<DropdownMenuItem<T>> items,
     required ValueChanged<T?> onChanged,
-  }) => DropdownButtonFormField<T>(
+  }) => StudipheDropdownButtonFormField<T>(
+    liquidGlass: AppAppearance.liquidGlass,
     value: value,
     isExpanded: true,
     dropdownColor: AppAppearance.menuFill,
@@ -2953,7 +2970,7 @@ Cách trả lời:
         side: BorderSide(color: colors.border),
       ),
       child: AppAppearance.liquidGlass
-          ? glass.GlassContainer(
+          ? StudipheGlassSurface(
               quality: glass.GlassQuality.standard,
               shape: const glass.LiquidRoundedSuperellipse(borderRadius: 16),
               color: colors.panel.withValues(alpha: .70),
@@ -2974,7 +2991,8 @@ Cách trả lời:
               Expanded(
                 child: AppText('Danh sách đoạn viết', style: _titleStyle(20)),
               ),
-              IconButton(
+              StudipheIconButton(
+                liquidGlass: AppAppearance.liquidGlass,
                 tooltip: 'Đóng',
                 onPressed: () => _scaffoldKey.currentState?.closeEndDrawer(),
                 icon: AppIcon(Icons.close, color: colors.text),
@@ -3269,7 +3287,8 @@ Cách trả lời:
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: EdgeInsets.only(top: 5),
-                  child: IconButton(
+                  child: StudipheIconButton(
+                    liquidGlass: AppAppearance.liquidGlass,
                     tooltip: 'Lưu đoạn viết thành JSON cục bộ',
                     onPressed: _busy ? null : _saveCurrentWritingJson,
                     style: IconButton.styleFrom(
@@ -3328,7 +3347,8 @@ Cách trả lời:
             ],
             Row(
               children: [
-                IconButton(
+                StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   tooltip: _busyPhase == 'hint' ? 'Đang gợi ý...' : 'Gợi ý',
                   onPressed: _busy ? null : _requestHint,
                   style: IconButton.styleFrom(
@@ -3342,7 +3362,8 @@ Cách trả lời:
                   ),
                 ),
                 SizedBox(width: 3),
-                IconButton(
+                StudipheIconButton(
+                  liquidGlass: AppAppearance.liquidGlass,
                   tooltip: 'Xóa bài',
                   onPressed: _busy ? null : _clearAnswer,
                   style: IconButton.styleFrom(
@@ -3393,7 +3414,8 @@ Cách trả lời:
         elevation: 0,
         toolbarHeight: 66,
         centerTitle: true,
-        leading: IconButton(
+        leading: StudipheIconButton(
+          liquidGlass: AppAppearance.liquidGlass,
           onPressed: () => Navigator.maybePop(context),
           icon: AppIcon(Icons.arrow_back),
         ),
@@ -3406,7 +3428,8 @@ Cách trả lời:
           ),
         ),
         actions: [
-          IconButton(
+          StudipheIconButton(
+            liquidGlass: AppAppearance.liquidGlass,
             tooltip: 'JSON đã lưu',
             onPressed: _openWritingLibrary,
             icon: SvgPicture.asset(
@@ -3416,7 +3439,8 @@ Cách trả lời:
               colorFilter: ColorFilter.mode(colors.text, BlendMode.srcIn),
             ),
           ),
-          IconButton(
+          StudipheIconButton(
+            liquidGlass: AppAppearance.liquidGlass,
             tooltip: _showSettings ? 'Ẩn thiết lập' : 'Hiện thiết lập',
             onPressed: () => setState(() => _showSettings = !_showSettings),
             icon: AnimatedRotation(
@@ -3469,10 +3493,12 @@ Cách trả lời:
                         if (constraints.maxWidth < 860) {
                           return Column(
                             children: [
-                              if (_showSettings) ...[
-                                _buildSettingsPanel(),
-                                SizedBox(height: 14),
-                              ],
+                              AnimatedSize(
+                                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic, alignment: Alignment.topCenter,
+                                child: _showSettings ? AppActivityTransition(
+                                  child: Column(children: [_buildSettingsPanel(), SizedBox(height: 14)]))
+                                  : SizedBox.shrink()),
                               _buildWorkspace(),
                             ],
                           );
@@ -3480,13 +3506,13 @@ Cách trả lời:
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            if (_showSettings) ...[
-                              SizedBox(
-                                width: 340,
-                                child: _buildSettingsPanel(),
-                              ),
-                              SizedBox(width: 14),
-                            ],
+                            AnimatedSize(
+                              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic, alignment: Alignment.topLeft,
+                              child: _showSettings ? SizedBox(width: 354,
+                                child: Padding(padding: EdgeInsets.only(right: 14),
+                                  child: AppActivityTransition(child: _buildSettingsPanel())))
+                                  : SizedBox.shrink()),
                             Expanded(child: _buildWorkspace()),
                           ],
                         );

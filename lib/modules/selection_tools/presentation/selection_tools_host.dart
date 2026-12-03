@@ -1,5 +1,6 @@
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import '../../../core/theme/studiphe_glass.dart';
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
@@ -271,7 +272,8 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
                                 ),
                               ),
                             ),
-                            IconButton(
+                            StudipheIconButton(
+                              liquidGlass: widget.liquidGlass,
                               tooltip: 'Đóng',
                               onPressed: widget.onClose,
                               icon: const Icon(Icons.close, size: 18),
@@ -309,7 +311,8 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
                             ),
                           ),
                           if (widget.speaking)
-                            IconButton(
+                            StudipheIconButton(
+                              liquidGlass: widget.liquidGlass,
                               tooltip: 'Nghe mẫu cả câu',
                               onPressed: state.recording || state.busy
                                   ? null
@@ -434,41 +437,48 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
                                   Row(
                                     children: [
                                       Expanded(
-                                        child: DropdownButtonFormField<String>(
-                                          key: ValueKey(
-                                            '${state.deviceId}/${state.inputs.map((d) => d.id).join(',')}',
-                                          ),
-                                          initialValue: state.deviceId,
-                                          isExpanded: true,
-                                          decoration: const InputDecoration(
-                                            labelText: 'Microphone',
-                                          ),
-                                          items: [
-                                            const DropdownMenuItem(
-                                              value: '',
-                                              child: Text('Mic mặc định'),
-                                            ),
-                                            for (final device in state.inputs)
-                                              DropdownMenuItem(
-                                                value: device.id,
-                                                child: Text(
-                                                  device.label.isEmpty
-                                                      ? device.id
-                                                      : device.label,
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
-                                                ),
+                                        child:
+                                            StudipheDropdownButtonFormField<
+                                              String
+                                            >(
+                                              liquidGlass: widget.liquidGlass,
+                                              key: ValueKey(
+                                                '${state.deviceId}/${state.inputs.map((d) => d.id).join(',')}',
                                               ),
-                                          ],
-                                          onChanged:
-                                              state.busy ||
-                                                  state.recording ||
-                                                  state.loadingInputs
-                                              ? null
-                                              : (id) => c.selectInput(id ?? ''),
-                                        ),
+                                              initialValue: state.deviceId,
+                                              isExpanded: true,
+                                              decoration: const InputDecoration(
+                                                labelText: 'Microphone',
+                                              ),
+                                              items: [
+                                                const DropdownMenuItem(
+                                                  value: '',
+                                                  child: Text('Mic mặc định'),
+                                                ),
+                                                for (final device
+                                                    in state.inputs)
+                                                  DropdownMenuItem(
+                                                    value: device.id,
+                                                    child: Text(
+                                                      device.label.isEmpty
+                                                          ? device.id
+                                                          : device.label,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                    ),
+                                                  ),
+                                              ],
+                                              onChanged:
+                                                  state.busy ||
+                                                      state.recording ||
+                                                      state.loadingInputs
+                                                  ? null
+                                                  : (id) =>
+                                                        c.selectInput(id ?? ''),
+                                            ),
                                       ),
-                                      IconButton(
+                                      StudipheIconButton(
+                                        liquidGlass: widget.liquidGlass,
                                         tooltip: 'Làm mới danh sách mic',
                                         onPressed:
                                             state.busy ||
@@ -562,13 +572,15 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
                                   ),
                                 ),
                                 if (state.busy)
-                                  IconButton(
+                                  StudipheIconButton(
+                                    liquidGlass: widget.liquidGlass,
                                     tooltip: 'Dừng',
                                     onPressed: c.stop,
                                     icon: const Icon(Icons.stop, size: 20),
                                   )
                                 else
-                                  IconButton(
+                                  StudipheIconButton(
+                                    liquidGlass: widget.liquidGlass,
                                     tooltip: 'Gửi',
                                     onPressed: send,
                                     icon: const Icon(
@@ -699,7 +711,7 @@ class _SpeechGlassSurface extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) => enabled
-      ? glass.GlassContainer(
+      ? StudipheGlassSurface(
           quality: glass.GlassQuality.standard,
           shape: glass.LiquidRoundedSuperellipse(borderRadius: radius),
           color: Theme.of(context).colorScheme.surface.withValues(alpha: .60),
