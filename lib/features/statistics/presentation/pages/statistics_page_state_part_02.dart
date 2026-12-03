@@ -582,7 +582,7 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
         ),
         SizedBox(width: 12),
         Expanded(
-          child: Text(
+          child: AppText(
             'Dashboard SRS',
             style: TextStyle(
               color: _dashText,
@@ -609,7 +609,7 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
       child: SizedBox(
         width: 42,
         height: 42,
-        child: Center(child: Icon(icon, color: _dashText, size: 24)),
+        child: Center(child: AppIcon(icon, color: _dashText, size: 24)),
       ),
     );
   }

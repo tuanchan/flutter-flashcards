@@ -87,6 +87,7 @@ class FlashCardsPage extends StatefulWidget {
 
 class ReviewPracticePage extends StatefulWidget {
   final int courseId;
+  final List<int>? courseIds;
   final String courseTitle;
   final String courseLanguageCode;
   final bool dueOnly;
@@ -98,6 +99,7 @@ class ReviewPracticePage extends StatefulWidget {
     required this.courseId,
     required this.courseTitle,
     required this.courseLanguageCode,
+    this.courseIds,
     this.dueOnly = false,
     this.presetMode,
     this.cardIds,
@@ -187,6 +189,7 @@ class _SilverShimmerBlockState extends State<_SilverShimmerBlock>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return SizedBox(
       width: widget.width,
       height: widget.height,
@@ -353,6 +356,7 @@ class _MicButtonState extends State<_MicButton> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return GestureDetector(
       onTapDown: (_) => setState(() => isPressed = true),
       onTapUp: (_) => setState(() => isPressed = false),
@@ -381,7 +385,7 @@ class _MicButtonState extends State<_MicButton> {
             ),
           ],
         ),
-        child: Text(
+        child: AppText(
           widget.label,
           style: TextStyle(
             color: AppColors.border,
@@ -401,7 +405,8 @@ class SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppText(
       text,
       style: TextStyle(
         color: AppColors.text,
@@ -427,6 +432,7 @@ class LightInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return SizedBox(
       height: height,
       child: TextField(
@@ -444,7 +450,7 @@ class LightInput extends StatelessWidget {
             fontWeight: FontWeight.w700,
           ),
           filled: true,
-          fillColor: AppColors.panel,
+          fillColor: AppAppearance.controlFill,
           contentPadding: EdgeInsets.symmetric(horizontal: 14),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),

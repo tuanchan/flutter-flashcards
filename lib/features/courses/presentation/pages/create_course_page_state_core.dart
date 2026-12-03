@@ -51,6 +51,7 @@ class _CreateCoursePageState extends State<CreateCoursePage> {
 
   @override
   Widget build(BuildContext context) {
-    return this._buildCreateCoursePagePage(context);
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppRefreshFrame(onRefresh: () => Future<void>.sync(() { if (mounted) setState(() {}); }), child: this._buildCreateCoursePagePage(context));
   }
 }

@@ -9,7 +9,7 @@ extension HomeVocabularyReminderPart on _HomePageState {
       course.id,
     );
     if (!mounted) return;
-    final saved = await showDialog<bool>(
+    final saved = await showAppDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (_) => _VocabularyReminderDialog(
@@ -25,7 +25,7 @@ extension HomeVocabularyReminderPart on _HomePageState {
 }
 
 class _VocabularyReminderDialog extends StatefulWidget {
-  const _VocabularyReminderDialog({
+  _VocabularyReminderDialog({
     required this.course,
     required this.initialConfig,
     required this.initialStatus,
@@ -67,7 +67,7 @@ class _VocabularyReminderDialogState
     final config = widget.initialConfig;
     _enabled = config.enabled;
     _intervalMinutes = config.enabled ? config.intervalMinutes : 0.5;
-    _notificationsPerDay = math.max(1, widget.initialStatus.totalCards);
+    _notificationsPerDay = config.notificationsPerDay.clamp(1, 100000).toInt();
     _intervalController = TextEditingController(
       text: _formatDecimal(_intervalMinutes),
     );
@@ -106,7 +106,13 @@ class _VocabularyReminderDialogState
       });
       return false;
     }
+    final quantity = int.tryParse(_quantityController.text.trim());
+    if (quantity == null || quantity < 1 || quantity > 100000) {
+      setState(() => _message = 'Số lượng từ phải là số nguyên từ 1 đến 100.000');
+      return false;
+    }
     _intervalMinutes = interval;
+    _notificationsPerDay = quantity;
     return true;
   }
 
@@ -189,26 +195,26 @@ class _VocabularyReminderDialogState
   }
 
   Future<void> _resetLearned() async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        backgroundColor: const Color(0xff111722),
-        title: const Text(
+      builder: (dialogContext) => AppAlertDialog(
+        backgroundColor: AppUi.of(context).panel,
+        title: AppText(
           'Đặt lại từ đã thuộc?',
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppUi.of(context).text),
         ),
-        content: const Text(
+        content: AppText(
           'Tất cả từ từng bấm “Đã thuộc” sẽ được đưa lại vào hàng đợi Toast.',
-          style: TextStyle(color: Color(0xffaeb8ca)),
+          style: TextStyle(color: AppUi.of(context).muted),
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Hủy'),
+            child: AppText('Hủy'),
           ),
-          FilledButton(
+          AppFilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Đặt lại'),
+            child: AppText('Đặt lại'),
           ),
         ],
       ),
@@ -239,16 +245,16 @@ class _VocabularyReminderDialogState
       showTitleActions: true,
       currentTime: DateTime(2000, 1, 1, hour, minute),
       locale: dt_picker.LocaleType.vi,
-      theme: const dt_picker.DatePickerTheme(
-        backgroundColor: Color(0xff192131),
+      theme: dt_picker.DatePickerTheme(
+        backgroundColor: AppUi.of(context).panel2,
         itemStyle: TextStyle(
-          color: Colors.white,
+          color: AppUi.of(context).text,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
-        cancelStyle: TextStyle(color: Color(0xffaeb8ca), fontSize: 14),
+        cancelStyle: TextStyle(color: AppUi.of(context).muted, fontSize: 14),
         doneStyle: TextStyle(
-          color: Color(0xff8fb5ff),
+          color: AppUi.of(context).blue,
           fontSize: 14,
           fontWeight: FontWeight.w800,
         ),
@@ -270,30 +276,31 @@ class _VocabularyReminderDialogState
 
   @override
   Widget build(BuildContext context) {
-    const panel = Color(0xff111722);
-    const panel2 = Color(0xff192131);
-    const border = Color(0xff31405a);
-    const text = Color(0xfff4f7fb);
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    final panel = AppUi.of(context).panel;
+    final panel2 = AppUi.of(context).panel2;
+    final border = AppUi.of(context).border;
+    final text = AppUi.of(context).text;
 
-    return Dialog(
+    return AppDialog(
       backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+      insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 590, maxHeight: 760),
-        child: Container(
+        constraints: BoxConstraints(maxWidth: 590, maxHeight: 760),
+        child: AppSurface(
           decoration: BoxDecoration(
             color: panel,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(8),
             border: Border.all(color: border),
           ),
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 18, 12, 14),
+                padding: EdgeInsets.fromLTRB(20, 18, 12, 14),
                 child: Row(
                   children: [
                     Expanded(
-                      child: const Text(
+                      child: AppText(
                         'THIẾT LẬP TOAST TỪ VỰNG',
                         style: TextStyle(
                           color: text,
@@ -305,10 +312,10 @@ class _VocabularyReminderDialogState
                   ],
                 ),
               ),
-              const Divider(height: 1, color: border),
+              Divider(height: 1, color: border),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(18),
+                  padding: EdgeInsets.all(18),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -317,26 +324,26 @@ class _VocabularyReminderDialogState
                         value: _enabled,
                         onChanged: (value) => setState(() => _enabled = value),
                       ),
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14),
                       FutureBuilder<VocabularyReminderStatus>(
                         future: _statusFuture,
                         builder: (context, snapshot) {
                           final status = snapshot.data;
-                          return Container(
+                          return AppSurface(
                             width: double.infinity,
-                            padding: const EdgeInsets.all(13),
+                            padding: EdgeInsets.all(13),
                             decoration: BoxDecoration(
                               color: panel2,
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(8),
                               border: Border.all(color: border),
                             ),
-                            child: Text(
+                            child: AppText(
                               status == null
                                   ? 'Đang đọc trạng thái từ vựng...'
                                   : '${status.eligibleCards} từ đang chờ • '
                                       '${status.learnedCards} đã thuộc • '
                                       '${status.scheduledNotifications} thông báo đã xếp lịch',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: text,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w800,
@@ -345,9 +352,9 @@ class _VocabularyReminderDialogState
                           );
                         },
                       ),
-                      const SizedBox(height: 18),
-                      const _ReminderSectionTitle('LỊCH THÔNG BÁO'),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 18),
+                      _ReminderSectionTitle('LỊCH THÔNG BÁO'),
+                      SizedBox(height: 10),
                       Row(
                         children: [
                           Expanded(
@@ -358,19 +365,18 @@ class _VocabularyReminderDialogState
                               hintText: '0.5',
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          SizedBox(width: 10),
                           Expanded(
                             child: _numberField(
                               label: 'Số lượng từ',
                               controller: _quantityController,
                               suffixText: 'từ',
                               hintText: '',
-                              readOnly: true,
                             ),
                           ),
                         ],
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10),
                       Row(
                         children: [
                           Expanded(
@@ -381,7 +387,7 @@ class _VocabularyReminderDialogState
                               onTap: () => _pickTime(isStart: true),
                             ),
                           ),
-                          const SizedBox(width: 10),
+                          SizedBox(width: 10),
                           Expanded(
                             child: _timePickerField(
                               label: 'Kết thúc',
@@ -392,9 +398,9 @@ class _VocabularyReminderDialogState
                           ),
                         ],
                       ),
-                      const SizedBox(height: 18),
-                      const _ReminderSectionTitle('NỘI DUNG & CHỌN TỪ'),
-                      const SizedBox(height: 8),
+                      SizedBox(height: 18),
+                      _ReminderSectionTitle('NỘI DUNG & CHỌN TỪ'),
+                      SizedBox(height: 8),
                       _switchTile(
                         title: 'Hiện phiên âm',
                         value: _includePronunciation,
@@ -432,36 +438,37 @@ class _VocabularyReminderDialogState
                             setState(() => _showInForeground = value),
                       ),
                       if (_message != null) ...[
-                        const SizedBox(height: 12),
-                        Text(
+                        SizedBox(height: 12),
+                        AppText(
                           _message!,
-                          style: const TextStyle(
-                            color: Color(0xffffc857),
+                          style: TextStyle(
+                            color: AppUi.of(context).dark
+                                ? Color(0xffffc857) : Color(0xff8a5200),
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
-                      const SizedBox(height: 14),
+                      SizedBox(height: 14),
                       Wrap(
                         spacing: 9,
                         runSpacing: 9,
                         children: [
-                          OutlinedButton(
+                          AppOutlinedButton(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xff3b82f6),
-                              side: const BorderSide(color: Color(0xff3b82f6)),
+                              foregroundColor: AppUi.of(context).blue,
+                              side: BorderSide(color: AppUi.of(context).blue),
                             ),
                             onPressed: _busy ? null : _testNotification,
-                            child: const Text('Gửi thử'),
+                            child: AppText('Gửi thử'),
                           ),
-                          OutlinedButton(
+                          AppOutlinedButton(
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xff3b82f6),
-                              side: const BorderSide(color: Color(0xff3b82f6)),
+                              foregroundColor: AppUi.of(context).blue,
+                              side: BorderSide(color: AppUi.of(context).blue),
                             ),
                             onPressed: _busy ? null : _resetLearned,
-                            child: const Text('Đặt lại từ đã thuộc'),
+                            child: AppText('Đặt lại từ đã thuộc'),
                           ),
                         ],
                       ),
@@ -469,29 +476,29 @@ class _VocabularyReminderDialogState
                   ),
                 ),
               ),
-              const Divider(height: 1, color: border),
+              Divider(height: 1, color: border),
               Padding(
-                padding: const EdgeInsets.all(14),
+                padding: EdgeInsets.all(14),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
-                    TextButton(
+                    AppTextButton(
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xff60a5fa),
+                        foregroundColor: AppUi.of(context).blue,
                       ),
                       onPressed: _busy ? null : () => Navigator.pop(context),
-                      child: const Text('Hủy'),
+                      child: AppText('Hủy'),
                     ),
-                    const SizedBox(width: 8),
-                    FilledButton(
+                    SizedBox(width: 8),
+                    AppFilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xff2563eb),
+                        backgroundColor: AppUi.primary,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: const Color(0xff1e3a8a),
+                        disabledBackgroundColor: Color(0xff1e3a8a),
                       ),
                       onPressed: _busy ? null : _save,
                       child: _busy
-                          ? const SizedBox(
+                          ? SizedBox(
                               width: 15,
                               height: 15,
                               child: CircularProgressIndicator(
@@ -499,7 +506,7 @@ class _VocabularyReminderDialogState
                                 color: Colors.white,
                               ),
                             )
-                          : const Text('Lưu thiết lập'),
+                          : AppText('Lưu thiết lập'),
                     ),
                   ],
                 ),
@@ -516,25 +523,11 @@ class _VocabularyReminderDialogState
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return Material(
-      type: MaterialType.transparency,
-      child: SwitchListTile.adaptive(
-        contentPadding: EdgeInsets.zero,
-        dense: true,
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: Color(0xfff4f7fb),
-            fontSize: 13,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        value: value,
-        activeThumbColor: Colors.white,
-        activeTrackColor: const Color(0xff2563eb),
-        onChanged: _busy ? null : onChanged,
-      ),
-    );
+    return Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [
+      Expanded(child: AppText(title, style: TextStyle(color: AppUi.of(context).text,
+          fontSize: 13, fontWeight: FontWeight.w800))),
+      AppSwitch(value: value, onChanged: _busy ? null : onChanged),
+    ]));
   }
 
   Widget _numberField({
@@ -548,10 +541,10 @@ class _VocabularyReminderDialogState
       controller: controller,
       enabled: !_busy,
       readOnly: readOnly,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      keyboardType: TextInputType.numberWithOptions(decimal: true),
       textInputAction: TextInputAction.done,
-      style: const TextStyle(
-        color: Colors.white,
+      style: TextStyle(
+        color: AppUi.of(context).text,
         fontSize: 12,
         fontWeight: FontWeight.w800,
       ),
@@ -559,21 +552,21 @@ class _VocabularyReminderDialogState
         labelText: label,
         hintText: hintText,
         suffixText: suffixText,
-        labelStyle: const TextStyle(color: Color(0xffaeb8ca)),
-        hintStyle: const TextStyle(color: Color(0xff718096)),
-        suffixStyle: const TextStyle(
-          color: Color(0xffaeb8ca),
+        labelStyle: TextStyle(color: AppUi.of(context).muted),
+        hintStyle: TextStyle(color: AppUi.of(context).muted),
+        suffixStyle: TextStyle(
+          color: AppUi.of(context).muted,
           fontWeight: FontWeight.w700,
         ),
         filled: true,
-        fillColor: const Color(0xff192131),
+        fillColor: AppAppearance.controlFill,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xff31405a)),
+          borderSide: BorderSide(color: AppUi.of(context).border),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: const BorderSide(color: Color(0xff3b82f6)),
+          borderSide: BorderSide(color: AppUi.of(context).blue),
         ),
       ),
     );
@@ -585,8 +578,8 @@ class _VocabularyReminderDialogState
     required int minute,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: const Color(0xff192131),
+    return AppMaterial(
+      color: AppUi.of(context).panel2,
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         borderRadius: BorderRadius.circular(10),
@@ -594,21 +587,21 @@ class _VocabularyReminderDialogState
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(color: Color(0xffaeb8ca)),
+            labelStyle: TextStyle(color: AppUi.of(context).muted),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xff31405a)),
+              borderSide: BorderSide(color: AppUi.of(context).border),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xff31405a)),
+              borderSide: BorderSide(color: AppUi.of(context).border),
             ),
           ),
-          child: Text(
+          child: AppText(
             '${hour.toString().padLeft(2, '0')}:'
             '${minute.toString().padLeft(2, '0')}',
-            style: const TextStyle(
-              color: Colors.white,
+            style: TextStyle(
+              color: AppUi.of(context).text,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
@@ -626,16 +619,17 @@ class _VocabularyReminderDialogState
 }
 
 class _ReminderSectionTitle extends StatelessWidget {
-  const _ReminderSectionTitle(this.text);
+  _ReminderSectionTitle(this.text);
 
   final String text;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppText(
       text,
-      style: const TextStyle(
-        color: Color(0xff8fb5ff),
+      style: TextStyle(
+        color: AppUi.of(context).blue,
         fontSize: 11,
         fontWeight: FontWeight.w900,
         letterSpacing: 0.6,

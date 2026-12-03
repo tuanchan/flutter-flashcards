@@ -13,23 +13,32 @@ extension ReviewPracticePageStatePart01Split02 on _ReviewPracticePageState {
     });
   }
 
-
-
-
-
   Future<void> _finishStudySessionOnce() async {
-    final sessionId = _studySessionId;
-    if (sessionId == null || _studySessionFinished) return;
+    if (_studySessionId == null || _studySessionFinished) return;
     _studySessionFinished = true;
-
     try {
-      // An answer can still be committing while the user closes the screen.
-      // Never count/delete the session until every previously accepted answer
-      // has finished its atomic SQLite write.
       await _studyWriteTail;
-      final db = await AppDatabase.instance.database;
-      final summaryRows = await db.rawQuery(
-        '''
+      final sessions = _studySessionIdsByCourse.values.toSet().toList();
+      if (sessions.isEmpty) sessions.add(_studySessionId!);
+      for (final sessionId in sessions) {
+        await this._finishCourseStudySession(sessionId);
+      }
+      _studySessionId = null;
+      _studySessionIdsByCourse.clear();
+    } catch (e) {
+      _studySessionFinished = false;
+      debugPrint('FINISH REVIEW SESSION ERROR: $e');
+    }
+  }
+
+  Future<void> _finishCourseStudySession(int sessionId) async {
+    // An answer can still be committing while the user closes the screen.
+    // Never count/delete the session until every previously accepted answer
+    // has finished its atomic SQLite write.
+    await _studyWriteTail;
+    final db = await AppDatabase.instance.database;
+    final summaryRows = await db.rawQuery(
+      '''
         SELECT
           COUNT(*) AS totalCount,
           COALESCE(SUM(CASE WHEN isCorrect = 1 THEN 1 ELSE 0 END), 0)
@@ -37,66 +46,59 @@ extension ReviewPracticePageStatePart01Split02 on _ReviewPracticePageState {
         FROM study_results
         WHERE sessionId = ?
         ''',
-        [sessionId],
-      );
-      final resultCount = _dbInt(summaryRows.first['totalCount']);
-      final correctCount = _dbInt(summaryRows.first['correctCount']);
-      if (resultCount == 0) {
-        await AppDatabase.instance.ensureSyncOutboxTable();
-        await db.transaction((txn) async {
-          await txn.delete(
-            'study_sessions',
-            where: 'id = ?',
-            whereArgs: [sessionId],
-          );
-          await txn.delete(
-            'sync_outbox',
-            where: 'kind = ? AND entityId = ?',
-            whereArgs: ['review_session', '$sessionId'],
-          );
-        });
-        _studySessionId = null;
-        return;
-      }
+      [sessionId],
+    );
+    final resultCount = _dbInt(summaryRows.first['totalCount']);
+    final correctCount = _dbInt(summaryRows.first['correctCount']);
+    if (resultCount == 0) {
       await AppDatabase.instance.ensureSyncOutboxTable();
       await db.transaction((txn) async {
-        await txn.update(
+        await txn.delete(
           'study_sessions',
-          {
-            'correctCount': correctCount,
-            'wrongCount': resultCount - correctCount,
-            'endedAt': DateTime.now().toIso8601String(),
-          },
           where: 'id = ?',
           whereArgs: [sessionId],
         );
-        await AppDatabase.instance.enqueueSyncOutbox(
-          txn,
-          kind: 'review_session',
-          entityId: sessionId,
+        await txn.delete(
+          'sync_outbox',
+          where: 'kind = ? AND entityId = ?',
+          whereArgs: ['review_session', '$sessionId'],
         );
       });
-      if (SupabaseConfig.isLoggedIn) {
-        await SupabaseSyncService.instance.syncReviewStatesAfterStudy(
-          sessionId: sessionId,
-        );
-      }
-    } catch (e) {
-      _studySessionFinished = false;
-      debugPrint('FINISH REVIEW SESSION ERROR: $e');
+      return;
+    }
+    await AppDatabase.instance.ensureSyncOutboxTable();
+    await db.transaction((txn) async {
+      await txn.update(
+        'study_sessions',
+        {
+          'correctCount': correctCount,
+          'wrongCount': resultCount - correctCount,
+          'endedAt': DateTime.now().toIso8601String(),
+        },
+        where: 'id = ?',
+        whereArgs: [sessionId],
+      );
+      await AppDatabase.instance.enqueueSyncOutbox(
+        txn,
+        kind: 'review_session',
+        entityId: sessionId,
+      );
+    });
+    if (SupabaseConfig.isLoggedIn) {
+      await SupabaseSyncService.instance.syncReviewStatesAfterStudy(
+        sessionId: sessionId,
+      );
     }
   }
-
-
-
-
 
   Future<void> _recordStudyResult({
     required StudyCardItem card,
     required String answerText,
     required bool isCorrect,
   }) {
-    final sessionId = _studySessionId;
+    final sessionId = _isBatchReview
+        ? _studySessionIdsByCourse[card.courseId]
+        : (_studySessionIdsByCourse[widget.courseId] ?? _studySessionId);
     if (sessionId == null ||
         _studySessionFinished ||
         _recordedResultCardIds.contains(card.id)) {
@@ -197,5 +199,4 @@ extension ReviewPracticePageStatePart01Split02 on _ReviewPracticePageState {
     _studyWriteTail = operation;
     return operation;
   }
-
 }

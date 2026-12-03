@@ -9,7 +9,7 @@ extension HomePageStatePart01 on _HomePageState {
   static const Color _homeBlue = Color(0xff9ab9ff);
 
   Widget _buildHomePagePage(BuildContext context) {
-    return Scaffold(
+    return appScaffold(
       backgroundColor: _homeBg,
       body: SafeArea(
         bottom: false,
@@ -59,18 +59,15 @@ extension HomePageStatePart01 on _HomePageState {
       IconButton(
         tooltip: 'Cài đặt API',
         onPressed: this.openSettingsPage,
-        icon: Icon(Icons.settings_outlined, color: _homeMuted, size: 21),
+        icon: AppIcon(Icons.settings_outlined, color: _homeMuted, size: 21),
       ),
     ];
 
     if (!compact) {
-      return Container(
+      return AppSurface(
         height: 84,
         padding: EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: _homeBg,
-          border: Border(bottom: BorderSide(color: _homeBorder)),
-        ),
+        decoration: BoxDecoration(color: Colors.transparent),
         child: Row(
           children: [
             this._buildHomeBrand(),
@@ -95,12 +92,9 @@ extension HomePageStatePart01 on _HomePageState {
     return AnimatedSize(
       duration: Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
-      child: Container(
+      child: AppSurface(
         width: double.infinity,
-        decoration: BoxDecoration(
-          color: _homeBg,
-          border: Border(bottom: BorderSide(color: _homeBorder)),
-        ),
+        decoration: BoxDecoration(color: Colors.transparent),
         child: Column(
           children: [
             SizedBox(
@@ -124,7 +118,7 @@ extension HomePageStatePart01 on _HomePageState {
                       icon: AnimatedRotation(
                         turns: _isHomeNavExpanded ? 0.25 : 0,
                         duration: Duration(milliseconds: 220),
-                        child: Icon(
+                        child: AppIcon(
                           _isHomeNavExpanded
                               ? Icons.close_rounded
                               : Icons.menu_rounded,
@@ -142,11 +136,7 @@ extension HomePageStatePart01 on _HomePageState {
                 padding: EdgeInsets.fromLTRB(18, 0, 18, 16),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Wrap(
-                    spacing: 4,
-                    runSpacing: 2,
-                    children: actions,
-                  ),
+                  child: Wrap(spacing: 4, runSpacing: 2, children: actions),
                 ),
               ),
           ],
@@ -158,8 +148,8 @@ extension HomePageStatePart01 on _HomePageState {
   Widget _buildHomeAccountButton() {
     final user = SupabaseConfig.currentUser;
     final metadata = user?.userMetadata;
-    final avatarUrl = metadata?['avatar_url']?.toString() ??
-        metadata?['picture']?.toString();
+    final avatarUrl =
+        metadata?['avatar_url']?.toString() ?? metadata?['picture']?.toString();
     final hasAvatar = avatarUrl != null && avatarUrl.trim().isNotEmpty;
 
     return Tooltip(
@@ -186,14 +176,14 @@ extension HomePageStatePart01 on _HomePageState {
                         width: 30,
                         height: 30,
                         fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => Icon(
+                        errorBuilder: (_, __, ___) => AppIcon(
                           Icons.account_circle_outlined,
                           color: _homeMuted,
                           size: 24,
                         ),
                       ),
                     )
-                  : Icon(
+                  : AppIcon(
                       Icons.account_circle_outlined,
                       color: _homeMuted,
                       size: 24,
@@ -216,7 +206,7 @@ extension HomePageStatePart01 on _HomePageState {
       message: 'Tổng sao SRS của chủ đề: $stars',
       child: Semantics(
         label: 'Chủ đề có tổng cộng $stars sao SRS',
-        child: Container(
+        child: AppSurface(
           height: 34,
           padding: EdgeInsets.symmetric(horizontal: 6),
           child: Row(
@@ -257,19 +247,14 @@ extension HomePageStatePart01 on _HomePageState {
                 ),
               ),
               SizedBox(width: 4),
-              Text(
+              AppText(
                 '× $stars',
                 style: TextStyle(
                   color: Color(0xffe8e8e8),
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
                   letterSpacing: 0.2,
-                  shadows: [
-                    Shadow(
-                      color: Color(0x52ffff99),
-                      blurRadius: 5,
-                    ),
-                  ],
+                  shadows: [Shadow(color: Color(0x52ffff99), blurRadius: 5)],
                 ),
               ),
             ],
@@ -365,27 +350,28 @@ extension HomePageStatePart01 on _HomePageState {
       mainAxisSize: MainAxisSize.min,
       children: [
         ClipRect(
-          child: Image.asset(
-            'assets/icon/app_icon.png',
-            width: 76,
-            height: 76,
-            fit: BoxFit.cover,
+          child: ColorFiltered(
+            colorFilter: AppAppearance.logoCutout,
+            child: Image.asset(
+              'assets/icon/app_icon.png',
+              width: 76,
+              height: 76,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
         SizedBox(width: 10),
-        Flexible(
-          child: this._buildAnimatedHomeLogoText(),
-        ),
+        Flexible(child: this._buildAnimatedHomeLogoText()),
       ],
     );
   }
 
   Widget _buildAnimatedHomeLogoText() {
-    const logoText = 'FLASH\nCARDS';
+    const logoText = 'Studiphe';
     final logoStyle = TextStyle(
       fontSize: 28,
       height: 0.92,
-      letterSpacing: 1.4,
+      letterSpacing: 0.4,
       fontWeight: FontWeight.w900,
     );
 
@@ -425,7 +411,7 @@ extension HomePageStatePart01 on _HomePageState {
             ),
           );
         },
-        child: Text(
+        child: AppText(
           logoText,
           maxLines: 2,
           style: logoStyle.copyWith(color: Colors.white),
@@ -433,26 +419,28 @@ extension HomePageStatePart01 on _HomePageState {
       );
     }
 
-    return RepaintBoundary(child: Stack(
-      children: [
-        Text(
-          logoText,
-          maxLines: 2,
-          style: logoStyle.copyWith(
-            foreground: Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.3
-              ..color = Colors.white.withOpacity(0.86),
+    return RepaintBoundary(
+      child: Stack(
+        children: [
+          AppText(
+            logoText,
+            maxLines: 2,
+            style: logoStyle.copyWith(
+              foreground: Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 1.3
+                ..color = AppColors.text.withValues(alpha: 0.86),
+            ),
           ),
-        ),
-        movingBeam(second: false),
-        movingBeam(second: true),
-      ],
-    ));
+          movingBeam(second: false),
+          movingBeam(second: true),
+        ],
+      ),
+    );
   }
 
   Widget _homeNavButton(String text, VoidCallback onTap) {
-    return TextButton(
+    return AppTextButton(
       onPressed: () {
         if (_isHomeNavExpanded) {
           setState(() => _isHomeNavExpanded = false);
@@ -461,12 +449,14 @@ extension HomePageStatePart01 on _HomePageState {
       },
       style: TextButton.styleFrom(
         foregroundColor: _homeBlue,
+        backgroundColor: Colors.transparent,
+        side: BorderSide.none,
         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         minimumSize: Size(0, 36),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
       ),
-      child: Text(text),
+      child: AppText(text),
     );
   }
 
@@ -485,9 +475,7 @@ extension HomePageStatePart01 on _HomePageState {
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(child: this._buildHomeDashboardGrid(compact)),
-            ],
+            children: [Expanded(child: this._buildHomeDashboardGrid(compact))],
           ),
         ),
       ),
@@ -499,7 +487,7 @@ extension HomePageStatePart01 on _HomePageState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           activeTopic?.name ?? 'Danh sách chủ đề',
           style: TextStyle(
             color: _homeText,
@@ -509,59 +497,70 @@ extension HomePageStatePart01 on _HomePageState {
           ),
         ),
         SizedBox(height: 4),
-        Text(
+        AppText(
           activeTopic == null
               ? 'Có ${visibleTopics.length} chủ đề'
               : 'Có ${this.visibleCoursesForTopic(activeTopic.id).length} học phần',
-          style: TextStyle(color: _homeBlue, fontSize: 14),
+          style: TextStyle(
+            color: AppAppearance.dark ? _homeBlue : AppAppearance.lightMuted,
+            fontSize: 14,
+          ),
         ),
       ],
     );
   }
 
   Widget _buildDashboardFilters(bool compact) {
-    final search = SizedBox(
-      height: 42,
-      child: TextField(
-        controller: courseSearchController,
-        onChanged: (_) => setState(() {}),
-        style: TextStyle(
-          color: _homeText,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-        ),
-        decoration: InputDecoration(
-          hintText: _activeHomeTopic == null
-              ? 'Tìm chủ đề...'
-              : 'Tìm học phần...',
-          hintStyle: TextStyle(
-            color: _homeBlue,
+    final search = AppGlassSearch(
+      child: SizedBox(
+        height: 42,
+        child: TextField(
+          controller: courseSearchController,
+          onChanged: (_) => setState(() {}),
+          style: TextStyle(
+            color: AppColors.text,
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
-          filled: true,
-          fillColor: _homeBg,
-          contentPadding: EdgeInsets.symmetric(horizontal: 13),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: _homeBorder),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: _homeBorder),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(color: Color(0xff4b6aaf)),
+          decoration: InputDecoration(
+            hintText: _activeHomeTopic == null
+                ? 'Tìm chủ đề...'
+                : 'Tìm học phần...',
+            hintStyle: TextStyle(
+              color: AppAppearance.dark
+                  ? _homeBlue
+                  : AppAppearance.lightPlaceholder,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+            filled: !AppAppearance.liquidGlass,
+            fillColor: AppAppearance.controlFill,
+            contentPadding: EdgeInsets.symmetric(horizontal: 13),
+            border: AppAppearance.liquidGlass
+                ? InputBorder.none
+                : OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: _homeBorder),
+                  ),
+            enabledBorder: AppAppearance.liquidGlass
+                ? InputBorder.none
+                : OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: BorderSide(color: _homeBorder),
+                  ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Color(0xff4b6aaf)),
+            ),
           ),
         ),
       ),
     );
 
-    final filter = PopupMenuButton<String>(
+    final filter = AppPopupMenuButton<String>(
       tooltip: 'Sắp xếp và lọc',
       initialValue: courseSortType,
-      color: Color(0xff0b0d12),
+      color: AppAppearance.menuFill,
       onSelected: this.setCourseSortType,
       itemBuilder: (_) => [
         this._homePopupItem('updatedDesc', 'Mặc định'),
@@ -570,7 +569,7 @@ extension HomePageStatePart01 on _HomePageState {
         this._homePopupItem('cardsDesc', 'Nhiều thẻ nhất'),
         this._homePopupItem('cardsAsc', 'Ít thẻ nhất'),
       ],
-      child: Container(
+      child: AppSurface(
         height: 44,
         padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
         decoration: BoxDecoration(
@@ -581,21 +580,20 @@ extension HomePageStatePart01 on _HomePageState {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.filter_alt_rounded, color: _homeText, size: 22),
+            AppIcon(Icons.filter_alt_rounded, color: _homeText, size: 22),
             if (!compact) ...[
               SizedBox(width: 8),
-              Text(
-                courseSortType == 'updatedDesc'
-                    ? 'Mặc định'
-                    : courseSortLabel,
-                style: TextStyle(
-                  color: _homeText,
-                  fontWeight: FontWeight.w700,
-                ),
+              AppText(
+                courseSortType == 'updatedDesc' ? 'Mặc định' : courseSortLabel,
+                style: TextStyle(color: _homeText, fontWeight: FontWeight.w700),
               ),
             ],
             SizedBox(width: 8),
-            Icon(Icons.keyboard_arrow_down_rounded, color: _homeText, size: 20),
+            AppIcon(
+              Icons.keyboard_arrow_down_rounded,
+              color: _homeText,
+              size: 20,
+            ),
           ],
         ),
       ),
@@ -610,13 +608,19 @@ extension HomePageStatePart01 on _HomePageState {
         ],
       );
     }
-    return Row(children: [SizedBox(width: 240, child: search), SizedBox(width: 12), filter]);
+    return Row(
+      children: [
+        SizedBox(width: 240, child: search),
+        SizedBox(width: 12),
+        filter,
+      ],
+    );
   }
 
   PopupMenuItem<String> _homePopupItem(String value, String label) {
-    return PopupMenuItem<String>(
+    return AppPopupMenuItem<String>(
       value: value,
-      child: Text(label, style: TextStyle(color: _homeText)),
+      child: AppText(label, style: TextStyle(color: _homeText)),
     );
   }
 
@@ -635,26 +639,35 @@ extension HomePageStatePart01 on _HomePageState {
     showMenu<String>(
       context: context,
       position: position,
-      color: const Color(0xff0b0d12),
+      color: AppAppearance.menuFill,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       items: [
-        PopupMenuItem(
+        AppPopupMenuItem(
           value: 'edit',
           child: Row(
             children: [
-              Icon(Icons.edit_rounded, color: _homeText, size: 18),
+              AppIcon(Icons.edit_rounded, color: _homeText, size: 18),
               SizedBox(width: 10),
-              Text('Sửa', style: TextStyle(color: _homeText, fontWeight: FontWeight.w700)),
+              AppText(
+                'Sửa',
+                style: TextStyle(color: _homeText, fontWeight: FontWeight.w700),
+              ),
             ],
           ),
         ),
-        PopupMenuItem(
+        AppPopupMenuItem(
           value: 'delete',
           child: Row(
             children: [
-              Icon(Icons.delete_rounded, color: Color(0xffef4444), size: 18),
+              AppIcon(Icons.delete_rounded, color: Color(0xffef4444), size: 18),
               SizedBox(width: 10),
-              Text('Xóa', style: TextStyle(color: Color(0xffef4444), fontWeight: FontWeight.w700)),
+              AppText(
+                'Xóa',
+                style: TextStyle(
+                  color: Color(0xffef4444),
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ],
           ),
         ),
@@ -667,9 +680,7 @@ extension HomePageStatePart01 on _HomePageState {
 
   Widget _buildHomeDashboardGrid(bool compact) {
     if (isLoadingCourses) {
-      return Center(
-        child: CircularProgressIndicator(color: Color(0xff5f82d7)),
-      );
+      return Center(child: CircularProgressIndicator(color: Color(0xff5f82d7)));
     }
     final activeTopic = _activeHomeTopic;
     if (activeTopic != null) {
@@ -681,8 +692,8 @@ extension HomePageStatePart01 on _HomePageState {
         final columns = constraints.maxWidth >= 900
             ? 4
             : constraints.maxWidth >= 580
-                ? 2
-                : 2;
+            ? 2
+            : 2;
         final spacing = constraints.maxWidth < 580 ? 12.0 : 20.0;
         final shownTopics = visibleTopics;
         return Stack(
@@ -693,19 +704,23 @@ extension HomePageStatePart01 on _HomePageState {
                 child: CustomScrollView(
                   controller: _homeTopicScrollController,
                   slivers: [
-                    SliverToBoxAdapter(child: this._buildScrollableHomeDashboardHeader(compact)),
+                    SliverToBoxAdapter(
+                      child: this._buildScrollableHomeDashboardHeader(compact),
+                    ),
                     SliverGrid(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: columns, crossAxisSpacing: spacing,
+                        crossAxisCount: columns,
+                        crossAxisSpacing: spacing,
                         mainAxisSpacing: spacing,
-                        mainAxisExtent: constraints.maxWidth < 580 ? 140 : 200),
+                        mainAxisExtent: constraints.maxWidth < 580 ? 140 : 200,
+                      ),
                       delegate: SliverChildBuilderDelegate((context, index) {
                         if (index == 0) {
                           return this._buildHomeCourseActionCard(
-                              key: _homeCreateTopicCardKey,
-                              icon: Icons.add_rounded,
-                              label: 'Tạo chủ đề',
-                              onTap: this.openCreateTopicDialog,
+                            key: _homeCreateTopicCardKey,
+                            icon: Icons.add_rounded,
+                            label: 'Tạo chủ đề',
+                            onTap: this.openCreateTopicDialog,
                           );
                         }
                         return this._buildHomeTopicCard(shownTopics[index - 1]);
@@ -727,13 +742,10 @@ extension HomePageStatePart01 on _HomePageState {
                   child: AnimatedOpacity(
                     opacity: _showFloatingTopicTop ? 1 : 0,
                     duration: Duration(milliseconds: 160),
-                    child: Material(
+                    child: AppMaterial(
                       color: Color(0xff07090d),
                       shape: CircleBorder(
-                        side: BorderSide(
-                          color: Color(0xff2563eb),
-                          width: 1.2,
-                        ),
+                        side: BorderSide(color: Color(0xff2563eb), width: 1.2),
                       ),
                       elevation: 8,
                       child: IconButton(
@@ -795,7 +807,7 @@ extension HomePageStatePart01 on _HomePageState {
       },
       onLongPress: () => this._startHomeTopicSelection(topic),
       borderRadius: BorderRadius.circular(12),
-      child: Container(
+      child: AppSurface(
         height: cardHeight,
         padding: EdgeInsets.all(isMobile ? 12 : 20),
         decoration: BoxDecoration(
@@ -872,12 +884,12 @@ extension HomePageStatePart01 on _HomePageState {
                     final columns = constraints.maxWidth >= 900
                         ? 4
                         : constraints.maxWidth >= 580
-                            ? 2
-                            : 2;
+                        ? 2
+                        : 2;
                     final spacing = constraints.maxWidth < 580 ? 12.0 : 20.0;
                     final width =
                         (constraints.maxWidth - ((columns - 1) * spacing)) /
-                            columns;
+                        columns;
                     final cards = <Widget>[
                       this._buildHomeCourseActionCard(
                         key: _homeBackCardKey,
@@ -890,19 +902,17 @@ extension HomePageStatePart01 on _HomePageState {
                         label: 'Tạo học phần',
                         onTap: this.openCreateCourse,
                       ),
-                      ...pageCourses.asMap().entries.map(
-                        (entry) {
-                          final course = entry.value;
-                          final isFirst = entry.key == 0;
-                          final isSelected = selectedHomeCourse?.id == course.id;
-                          return this._buildWebCourseTile(
-                            course,
-                            key: isSelected
-                                ? _homeSelectedCourseCardKey
-                                : (isFirst ? _homeFirstCourseCardKey : null),
-                          );
-                        },
-                      ),
+                      ...pageCourses.asMap().entries.map((entry) {
+                        final course = entry.value;
+                        final isFirst = entry.key == 0;
+                        final isSelected = selectedHomeCourse?.id == course.id;
+                        return this._buildWebCourseTile(
+                          course,
+                          key: isSelected
+                              ? _homeSelectedCourseCardKey
+                              : (isFirst ? _homeFirstCourseCardKey : null),
+                        );
+                      }),
                     ];
 
                     return SingleChildScrollView(
@@ -946,7 +956,7 @@ extension HomePageStatePart01 on _HomePageState {
               child: AnimatedOpacity(
                 opacity: _showFloatingTopicBack ? 1 : 0,
                 duration: Duration(milliseconds: 160),
-                child: Material(
+                child: AppMaterial(
                   color: Color(0xff07090d),
                   shape: CircleBorder(
                     side: BorderSide(color: Color(0xff2563eb), width: 1.2),
@@ -983,7 +993,10 @@ extension HomePageStatePart01 on _HomePageState {
       final languageCode = course.languageCode.trim();
       return course.title.toLowerCase().contains(keyword) ||
           languageCode.toLowerCase().contains(keyword) ||
-          this.languageNameFromCode(languageCode).toLowerCase().contains(keyword);
+          this
+              .languageNameFromCode(languageCode)
+              .toLowerCase()
+              .contains(keyword);
     }).toList();
   }
 
@@ -1124,10 +1137,10 @@ extension HomePageStatePart01 on _HomePageState {
   Widget _buildHomePagination(int totalPages) {
     final items = this._homePaginationItems(totalPages, _homeCoursePage);
     return SizedBox(
-      height: 48,
+      height: 60,
       child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -1140,7 +1153,7 @@ extension HomePageStatePart01 on _HomePageState {
                 if (item == null) {
                   return Padding(
                     padding: EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
+                    child: AppText(
                       '…',
                       style: TextStyle(
                         color: _homeMuted,
@@ -1201,43 +1214,33 @@ extension HomePageStatePart01 on _HomePageState {
     bool selected = false,
     bool enabled = true,
   }) {
+    final accent = AppAppearance.dark
+        ? const Color(0xff9ab9ff)
+        : AppAppearance.lightAction;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 3),
-      child: InkWell(
-        onTap: enabled ? onTap : null,
-        borderRadius: BorderRadius.circular(6),
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: 160),
-          curve: Curves.easeOut,
-          constraints: BoxConstraints(minWidth: 38),
-          height: 38,
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(6),
-            border: selected
-                ? Border.all(color: Color(0xff2563eb), width: 1.2)
-                : null,
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: Color(0x592563eb),
-                      blurRadius: 0,
-                      spreadRadius: 2,
-                    ),
-                  ]
-                : null,
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: AppOutlinedButton(
+        onPressed: enabled ? onTap : null,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          foregroundColor: selected ? accent : _homeText,
+          disabledForegroundColor: _homeMuted.withValues(alpha: 0.45),
+          backgroundColor: selected
+              ? accent.withValues(alpha: AppAppearance.dark ? 0.22 : 0.14)
+              : AppAppearance.controlFill,
+          side: BorderSide(
+            color: selected
+                ? accent.withValues(alpha: 0.55)
+                : _homeMuted.withValues(alpha: 0.16),
           ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: enabled ? _homeText : _homeMuted.withOpacity(0.42),
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-            ),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
           ),
+          animationDuration: const Duration(milliseconds: 220),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
+        child: Text(label),
       ),
     );
   }
@@ -1280,7 +1283,7 @@ extension HomePageStatePart01 on _HomePageState {
           radius: 12,
           strokeWidth: 1.5,
         ),
-        child: Container(
+        child: AppSurface(
           height: cardHeight,
           decoration: BoxDecoration(
             color: _homePanel,
@@ -1289,7 +1292,7 @@ extension HomePageStatePart01 on _HomePageState {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: Color(0xff3983ff), size: isMobile ? 22 : 27),
+              AppIcon(icon, color: Color(0xff3983ff), size: isMobile ? 22 : 27),
               SizedBox(height: isMobile ? 10 : 18),
               AutoShrinkText(
                 label,
@@ -1327,7 +1330,7 @@ extension HomePageStatePart01 on _HomePageState {
       },
       onLongPress: () => this._startHomeCourseSelection(course),
       borderRadius: BorderRadius.circular(12),
-      child: Container(
+      child: AppSurface(
         height: cardHeight,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
@@ -1351,110 +1354,108 @@ extension HomePageStatePart01 on _HomePageState {
                       Positioned.fill(
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: selected
-                                ? Color(0xff101b35)
-                                : _homePanel,
+                            color: Colors.transparent,
                             image: DecorationImage(
                               image: AssetImage('assets/icon/app_icon.png'),
                               fit: BoxFit.cover,
-                              colorFilter: ColorFilter.mode(
-                                Colors.black.withOpacity(0.52),
-                                BlendMode.darken,
-                              ),
+                              colorFilter: AppAppearance.logoCutout,
                             ),
                           ),
                         ),
                       ),
                       Padding(
                         padding: EdgeInsets.all(isMobile ? 12 : 20),
-                child: Stack(
-                  children: [
-            Align(
-              alignment: Alignment.topLeft,
-              child: Padding(
-                padding: EdgeInsets.zero,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (course.hasLocalNameConflict) ...[
-                      Tooltip(
-                        message: 'HP LOCAL',
-                        child: SvgPicture.asset(
-                          'assets/icon/triangle-exclamation-solid-full.svg',
-                          width: isMobile ? 15 : 19,
-                          height: isMobile ? 15 : 19,
-                          colorFilter: ColorFilter.mode(
-                            Color(0xffffc107),
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 8),
-                    ],
-                    Expanded(
-                      child: AutoShrinkText(
-                        course.title,
-                        maxLines: 2,
-                        style: TextStyle(
-                          color: _homeText,
-                          fontSize: isMobile ? 15 : 19,
-                          height: 1.3,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                    if (_homeSelectionMode)
-                      SizedBox(width: isMobile ? 28 : 34),
-                  ],
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.bottomLeft,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Tooltip(
-                    message: 'SRS cấp $srsStars',
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(
-                        displayedSrsStars,
-                        (index) => Padding(
-                          padding: EdgeInsets.only(
-                            right: index == displayedSrsStars - 1 ? 0 : 3,
-                          ),
-                          child: SvgPicture.asset(
-                            'assets/icon/star-solid-full.svg',
-                            width: isMobile ? 11 : 13,
-                            height: isMobile ? 11 : 13,
-                            colorFilter: ColorFilter.mode(
-                              srsStars == 0
-                                  ? _homeMuted.withOpacity(0.65)
-                                  : Color(0xffffc107),
-                              BlendMode.srcIn,
+                        child: Stack(
+                          children: [
+                            Align(
+                              alignment: Alignment.topLeft,
+                              child: Padding(
+                                padding: EdgeInsets.zero,
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    if (course.hasLocalNameConflict) ...[
+                                      Tooltip(
+                                        message: 'HP LOCAL',
+                                        child: SvgPicture.asset(
+                                          'assets/icon/triangle-exclamation-solid-full.svg',
+                                          width: isMobile ? 15 : 19,
+                                          height: isMobile ? 15 : 19,
+                                          colorFilter: ColorFilter.mode(
+                                            Color(0xffffc107),
+                                            BlendMode.srcIn,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                    ],
+                                    Expanded(
+                                      child: AutoShrinkText(
+                                        course.title,
+                                        maxLines: 2,
+                                        style: TextStyle(
+                                          color: _homeText,
+                                          fontSize: isMobile ? 15 : 19,
+                                          height: 1.3,
+                                          fontWeight: FontWeight.w800,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_homeSelectionMode)
+                                      SizedBox(width: isMobile ? 28 : 34),
+                                  ],
+                                ),
+                              ),
                             ),
-                          ),
+                            Align(
+                              alignment: Alignment.bottomLeft,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Tooltip(
+                                    message: 'SRS cấp $srsStars',
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: List.generate(
+                                        displayedSrsStars,
+                                        (index) => Padding(
+                                          padding: EdgeInsets.only(
+                                            right:
+                                                index == displayedSrsStars - 1
+                                                ? 0
+                                                : 3,
+                                          ),
+                                          child: SvgPicture.asset(
+                                            'assets/icon/star-solid-full.svg',
+                                            width: isMobile ? 11 : 13,
+                                            height: isMobile ? 11 : 13,
+                                            colorFilter: ColorFilter.mode(
+                                              srsStars == 0
+                                                  ? _homeMuted.withOpacity(0.65)
+                                                  : Color(0xffffc107),
+                                              BlendMode.srcIn,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(height: isMobile ? 4 : 6),
+                                  AutoShrinkText(
+                                    '${course.cardCount} thẻ · ${course.languageCode}',
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      color: _homeText,
+                                      fontSize: isMobile ? 12 : 15,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: isMobile ? 4 : 6),
-                  AutoShrinkText(
-                    '${course.cardCount} thẻ · ${course.languageCode}',
-                    maxLines: 1,
-                    style: TextStyle(
-                      color: _homeText,
-                      fontSize: isMobile ? 12 : 15,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-                  ],
-                ),
                       ),
                     ],
                   ),
@@ -1466,7 +1467,9 @@ extension HomePageStatePart01 on _HomePageState {
                 child: IgnorePointer(
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: Color(0x78000000),
+                      color: AppAppearance.dark
+                          ? Colors.black.withValues(alpha: .48)
+                          : Colors.white.withValues(alpha: .20),
                       borderRadius: BorderRadius.circular(11),
                     ),
                   ),
@@ -1480,13 +1483,13 @@ extension HomePageStatePart01 on _HomePageState {
                     SizedBox(
                       width: isMobile ? 112 : 132,
                       height: isMobile ? 36 : 40,
-                      child: OutlinedButton.icon(
+                      child: AppOutlinedButton.icon(
                         onPressed: () => this.openFlashCards(course),
-                        icon: Icon(Icons.style_rounded, size: 17),
-                        label: Text('Học thẻ'),
+                        icon: AppIcon(Icons.style_rounded, size: 17),
+                        label: AppText('Học thẻ'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Color(0xd90b0d12),
+                          foregroundColor: AppColors.text,
+                          backgroundColor: AppAppearance.controlFill,
                           side: BorderSide(color: Color(0xff4f7ee8)),
                           padding: EdgeInsets.symmetric(horizontal: 10),
                           textStyle: TextStyle(
@@ -1503,21 +1506,21 @@ extension HomePageStatePart01 on _HomePageState {
                     SizedBox(
                       width: isMobile ? 112 : 132,
                       height: isMobile ? 36 : 40,
-                      child: OutlinedButton.icon(
+                      child: AppOutlinedButton.icon(
                         onPressed: () => this.openReviewPractice(course),
                         icon: SvgPicture.asset(
                           'assets/icon/lightbulb-solid-full.svg',
                           width: 17,
                           height: 17,
                           colorFilter: ColorFilter.mode(
-                            Colors.white,
+                            AppColors.text,
                             BlendMode.srcIn,
                           ),
                         ),
-                        label: Text('Kiểm tra'),
+                        label: AppText('Kiểm tra'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Color(0xd90b0d12),
+                          foregroundColor: AppColors.text,
+                          backgroundColor: AppAppearance.controlFill,
                           side: BorderSide(color: Color(0xff4f7ee8)),
                           padding: EdgeInsets.symmetric(horizontal: 10),
                           textStyle: TextStyle(
@@ -1534,22 +1537,22 @@ extension HomePageStatePart01 on _HomePageState {
                     SizedBox(
                       width: isMobile ? 112 : 132,
                       height: isMobile ? 36 : 40,
-                      child: OutlinedButton.icon(
+                      child: AppOutlinedButton.icon(
                         onPressed: () =>
                             this.openVocabularyReminderSettings(course),
                         icon: SvgPicture.asset(
                           'assets/icon/bell-solid-full.svg',
                           width: 16,
                           height: 16,
-                          colorFilter: const ColorFilter.mode(
-                            Colors.white,
+                          colorFilter: ColorFilter.mode(
+                            AppColors.text,
                             BlendMode.srcIn,
                           ),
                         ),
-                        label: Text('Toast'),
+                        label: AppText('Toast'),
                         style: OutlinedButton.styleFrom(
-                          foregroundColor: Colors.white,
-                          backgroundColor: Color(0xd90b0d12),
+                          foregroundColor: AppColors.text,
+                          backgroundColor: AppAppearance.controlFill,
                           side: BorderSide(color: Color(0xff4f7ee8)),
                           padding: EdgeInsets.symmetric(horizontal: 10),
                           textStyle: TextStyle(
@@ -1652,11 +1655,12 @@ class AutoShrinkText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return LayoutBuilder(
       builder: (context, constraints) {
         final maxWidth = constraints.maxWidth;
         if (maxWidth <= 0 || maxWidth.isInfinite) {
-          return Text(
+          return AppText(
             text,
             style: style,
             maxLines: maxLines,
@@ -1671,14 +1675,17 @@ class AutoShrinkText extends StatelessWidget {
         if (maxLines > 1) {
           for (double s = maxFontSize; s >= minSingleLineFontSize; s -= 1.0) {
             final textPainter = TextPainter(
-              text: TextSpan(text: text, style: style.copyWith(fontSize: s)),
+              text: TextSpan(
+                text: text,
+                style: style.copyWith(fontSize: s),
+              ),
               maxLines: 1,
               textDirection: TextDirection.ltr,
               textAlign: textAlign,
             );
             textPainter.layout(maxWidth: maxWidth);
             if (!textPainter.didExceedMaxLines) {
-              return Text(
+              return AppText(
                 text,
                 maxLines: 1,
                 overflow: overflow,
@@ -1693,7 +1700,10 @@ class AutoShrinkText extends StatelessWidget {
         double chosenFontSize = minFontSize;
         for (double s = maxFontSize; s >= minFontSize; s -= 1.0) {
           final textPainter = TextPainter(
-            text: TextSpan(text: text, style: style.copyWith(fontSize: s)),
+            text: TextSpan(
+              text: text,
+              style: style.copyWith(fontSize: s),
+            ),
             maxLines: maxLines,
             textDirection: TextDirection.ltr,
             textAlign: textAlign,
@@ -1705,7 +1715,7 @@ class AutoShrinkText extends StatelessWidget {
           }
         }
 
-        return Text(
+        return AppText(
           text,
           maxLines: maxLines,
           overflow: overflow,

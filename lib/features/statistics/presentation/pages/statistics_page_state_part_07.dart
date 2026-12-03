@@ -2,7 +2,7 @@ part of flutterflashcard_main;
 
 extension StatisticsPageStatePart07 on _StatisticsPageState {
   Widget _buildInlineSrsManager(StatisticsData data) {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
@@ -16,7 +16,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
           LayoutBuilder(
             builder: (context, constraints) {
               final compact = constraints.maxWidth < 720;
-              final title = Text(
+              final title = AppText(
                 'QUẢN LÝ SRS & THẺ ĐẾN HẠN',
                 style: TextStyle(
                   color: _dashText,
@@ -64,7 +64,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                 decoration: InputDecoration(
                   hintText: 'Tìm học phần, từ vựng, nghĩa...',
                   hintStyle: TextStyle(color: _dashMuted),
-                  prefixIcon: Icon(Icons.search_rounded, color: _dashMuted),
+                  prefixIcon: AppIcon(Icons.search_rounded, color: _dashMuted),
                   suffixIcon: _srsSearchController.text.isEmpty
                       ? null
                       : IconButton(
@@ -72,10 +72,10 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                             _srsSearchController.clear();
                             setState(() {});
                           },
-                          icon: Icon(Icons.close_rounded, color: _dashMuted),
+                          icon: AppIcon(Icons.close_rounded, color: _dashMuted),
                         ),
                   filled: true,
-                  fillColor: _dashPanel2,
+                  fillColor: AppAppearance.controlFill,
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 14,
                     vertical: 12,
@@ -116,7 +116,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                             horizontal: 2,
                             vertical: 8,
                           ),
-                          child: Text(
+                          child: AppText(
                             'Chỉ thẻ đến hạn hôm nay',
                             style: TextStyle(
                               color: _dashText,
@@ -271,7 +271,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
       () => DateTime(defaultDate.year, defaultDate.month, defaultDate.day),
     );
 
-    return Container(
+    return AppSurface(
       margin: EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: _dashPanel2,
@@ -300,7 +300,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                         AnimatedRotation(
                           turns: expanded ? 0.25 : 0,
                           duration: Duration(milliseconds: 160),
-                          child: Icon(
+                          child: AppIcon(
                             Icons.play_arrow_rounded,
                             size: 15,
                             color: _dashBlue,
@@ -311,7 +311,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
+                              AppText(
                                 course.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -322,7 +322,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                                 ),
                               ),
                               SizedBox(height: 3),
-                              Text(
+                              AppText(
                                 '${course.cardCount} thẻ • đã ôn ${course.reviewedCount} • đến hạn ${course.dueCount}',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -357,7 +357,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
           ),
           AnimatedCrossFade(
             firstChild: SizedBox.shrink(),
-            secondChild: Container(
+            secondChild: AppSurface(
               width: double.infinity,
               padding: EdgeInsets.fromLTRB(12, 4, 12, 2),
               decoration: BoxDecoration(
@@ -406,15 +406,15 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
       bool danger = false,
     }) {
       final color = danger ? _dashRed : _dashText;
-      return PopupMenuItem<String>(
+      return AppPopupMenuItem<String>(
         value: value,
         height: 40,
         child: Row(
           children: [
-            Icon(icon, size: 17, color: color),
+            AppIcon(icon, size: 17, color: color),
             SizedBox(width: 10),
             Expanded(
-              child: Text(
+              child: AppText(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -430,7 +430,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
       );
     }
 
-    return PopupMenuButton<String>(
+    return AppPopupMenuButton<String>(
       tooltip: 'Chỉnh sửa SRS học phần',
       color: _dashPanel2,
       elevation: 12,
@@ -505,7 +505,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
           danger: true,
         ),
       ],
-      child: Container(
+      child: AppSurface(
         width: 32,
         height: 32,
         decoration: BoxDecoration(
@@ -513,7 +513,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: _dashBorder),
         ),
-        child: Icon(
+        child: AppIcon(
           Icons.edit_rounded,
           size: 17,
           color: _dashBlue,
@@ -526,7 +526,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     return InkWell(
       borderRadius: BorderRadius.circular(7),
       onTap: onTap,
-      child: Container(
+      child: AppSurface(
         height: 24,
         padding: EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(
@@ -537,7 +537,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
         child: Align(
           widthFactor: 1,
           alignment: Alignment.center,
-          child: Text(
+          child: AppText(
             text,
             style: TextStyle(
               color: _dashText,
@@ -554,7 +554,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     return InkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
-      child: Container(
+      child: AppSurface(
         width: 36,
         height: 36,
         decoration: BoxDecoration(
@@ -562,7 +562,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: _dashBorder),
         ),
-        child: Icon(icon, color: _dashText, size: 18),
+        child: AppIcon(icon, color: _dashText, size: 18),
       ),
     );
   }
@@ -580,12 +580,12 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
 
   Future<int?> _showSrsLevelDialog(int current) {
     var value = current.clamp(0, 8).toInt();
-    return showDialog<int>(
+    return showAppDialog<int>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+        builder: (context, setDialogState) => AppAlertDialog(
           backgroundColor: _dashPanel,
-          title: Text('Chọn cấp độ SRS', style: TextStyle(color: _dashText)),
+          title: AppText('Chọn cấp độ SRS', style: TextStyle(color: _dashText)),
           content: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -594,7 +594,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                 () => setDialogState(() => value = math.max(0, value - 1)),
               ),
               SizedBox(width: 18),
-              Text(
+              AppText(
                 '$value',
                 style: TextStyle(
                   color: _dashText,
@@ -610,13 +610,13 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
             ],
           ),
           actions: [
-            TextButton(
+            AppTextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text('Hủy'),
+              child: AppText('Hủy'),
             ),
-            TextButton(
+            AppTextButton(
               onPressed: () => Navigator.pop(dialogContext, value),
-              child: Text('Chọn'),
+              child: AppText('Chọn'),
             ),
           ],
         ),
@@ -639,11 +639,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
       lastDate: DateTime(now.year + 5),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: ColorScheme.dark(
-            primary: _dashBlue,
-            surface: _dashPanel,
-            onSurface: _dashText,
-          ),
+          colorScheme: AiUiColors(AppColors.activeIsDark).scheme,
         ),
         child: child!,
       ),
@@ -747,23 +743,23 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     String message, {
     required String confirmText,
   }) {
-    return showDialog<bool>(
+    return showAppDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppAlertDialog(
         backgroundColor: _dashPanel,
-        title: Text('Xác nhận', style: TextStyle(color: _dashText)),
-        content: Text(
+        title: AppText('Xác nhận', style: TextStyle(color: _dashText)),
+        content: AppText(
           message,
           style: TextStyle(color: _dashMuted, height: 1.4),
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Hủy'),
+            child: AppText('Hủy'),
           ),
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(confirmText),
+            child: AppText(confirmText),
           ),
         ],
       ),
@@ -1141,7 +1137,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
+        AppText(
           label.toUpperCase(),
           style: const TextStyle(
             color: Color(0xff8e92a2),
@@ -1166,23 +1162,23 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: const TextStyle(
-        color: Color(0xfff8fbff),
+      style: TextStyle(
+        color: AppColors.text,
         fontSize: 12,
         fontWeight: FontWeight.w800,
       ),
       cursorColor: _dashBlue,
       decoration: InputDecoration(
         filled: true,
-        fillColor: const Color(0xdd0c1222),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+        fillColor: AppAppearance.controlFill,
+        contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 0),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(7),
-          borderSide: const BorderSide(color: Color(0x784d5b81)),
+          borderSide: BorderSide(color: Color(0x784d5b81)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(7),
-          borderSide: const BorderSide(color: _dashBlue),
+          borderSide: BorderSide(color: _dashBlue),
         ),
       ),
     );
@@ -1203,11 +1199,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
           lastDate: DateTime(now.year + 10),
           builder: (context, child) => Theme(
             data: Theme.of(context).copyWith(
-              colorScheme: const ColorScheme.dark(
-                primary: _dashBlue,
-                surface: _dashPanel,
-                onSurface: _dashText,
-              ),
+              colorScheme: AiUiColors(AppColors.activeIsDark).scheme,
             ),
             child: child!,
           ),
@@ -1218,7 +1210,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
           });
         }
       },
-      child: Container(
+      child: AppSurface(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         alignment: Alignment.centerLeft,
         decoration: BoxDecoration(
@@ -1230,7 +1222,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
-              child: Text(
+              child: AppText(
                 text,
                 style: const TextStyle(
                   color: Color(0xfff8fbff),
@@ -1239,7 +1231,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                 ),
               ),
             ),
-            const Icon(Icons.calendar_month_rounded, color: Color(0xff8e92a2), size: 14),
+            const AppIcon(Icons.calendar_month_rounded, color: Color(0xff8e92a2), size: 14),
           ],
         ),
       ),
@@ -1256,7 +1248,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(7),
-      child: Container(
+      child: AppSurface(
         height: 24,
         padding: const EdgeInsets.symmetric(horizontal: 7),
         decoration: BoxDecoration(
@@ -1267,7 +1259,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
         child: Align(
           widthFactor: 1,
           alignment: Alignment.center,
-          child: Text(
+          child: AppText(
             text,
             style: const TextStyle(
               color: Color(0xffeaf0ff),
@@ -1282,6 +1274,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     final due = DateTime.tryParse(widget.item.nextReviewAt);
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day).add(const Duration(days: 1));
@@ -1291,7 +1284,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
         ? const Color(0x0eefaf0b) // Amber hue for due card
         : const Color(0x05ffffff); // Muted dark for non-due card
 
-    return Container(
+    return AppSurface(
       padding: const EdgeInsets.all(10),
       margin: const EdgeInsets.symmetric(vertical: 4),
       decoration: BoxDecoration(
@@ -1304,7 +1297,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
           final infoColumn = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 widget.item.term,
                 style: const TextStyle(
                   color: Colors.white,
@@ -1314,7 +1307,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
               ),
               if (widget.item.pronunciation != null && widget.item.pronunciation!.trim().isNotEmpty) ...[
                 const SizedBox(height: 2),
-                Text(
+                AppText(
                   widget.item.pronunciation!,
                   style: const TextStyle(
                     color: Color(0xff8e92a2),
@@ -1324,7 +1317,7 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                 ),
               ],
               const SizedBox(height: 4),
-              Text(
+              AppText(
                 widget.item.definition,
                 style: const TextStyle(
                   color: Color(0xffa8b6d6),
@@ -1390,23 +1383,23 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                 text: 'Xóa SRS',
                 isDanger: false,
                 onTap: () async {
-                  final confirmed = await showDialog<bool>(
+                  final confirmed = await showAppDialog<bool>(
                     context: context,
-                    builder: (dialogContext) => AlertDialog(
+                    builder: (dialogContext) => AppAlertDialog(
                       backgroundColor: _dashPanel,
-                      title: const Text('Xác nhận', style: TextStyle(color: _dashText)),
-                      content: Text(
+                      title: const AppText('Xác nhận', style: TextStyle(color: _dashText)),
+                      content: AppText(
                         'Xóa tiến độ SRS của từ “${widget.item.term}”?',
                         style: const TextStyle(color: _dashMuted, height: 1.4),
                       ),
                       actions: [
-                        TextButton(
+                        AppTextButton(
                           onPressed: () => Navigator.pop(dialogContext, false),
-                          child: const Text('Hủy'),
+                          child: const AppText('Hủy'),
                         ),
-                        TextButton(
+                        AppTextButton(
                           onPressed: () => Navigator.pop(dialogContext, true),
-                          child: const Text('Xóa SRS'),
+                          child: const AppText('Xóa SRS'),
                         ),
                       ],
                     ),
@@ -1424,23 +1417,23 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
                 text: 'Xóa từ',
                 isDanger: true,
                 onTap: () async {
-                  final confirmed = await showDialog<bool>(
+                  final confirmed = await showAppDialog<bool>(
                     context: context,
-                    builder: (dialogContext) => AlertDialog(
+                    builder: (dialogContext) => AppAlertDialog(
                       backgroundColor: _dashPanel,
-                      title: const Text('Xác nhận', style: TextStyle(color: _dashText)),
-                      content: Text(
+                      title: const AppText('Xác nhận', style: TextStyle(color: _dashText)),
+                      content: AppText(
                         'Xóa hoàn toàn từ “${widget.item.term}” khỏi học phần?',
                         style: const TextStyle(color: _dashMuted, height: 1.4),
                       ),
                       actions: [
-                        TextButton(
+                        AppTextButton(
                           onPressed: () => Navigator.pop(dialogContext, false),
-                          child: const Text('Hủy'),
+                          child: const AppText('Hủy'),
                         ),
-                        TextButton(
+                        AppTextButton(
                           onPressed: () => Navigator.pop(dialogContext, true),
-                          child: const Text('Xóa từ', style: TextStyle(color: _dashRed)),
+                          child: const AppText('Xóa từ', style: TextStyle(color: _dashRed)),
                         ),
                       ],
                     ),

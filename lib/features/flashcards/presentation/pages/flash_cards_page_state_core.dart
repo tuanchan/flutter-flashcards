@@ -154,6 +154,7 @@ class _FlashCardsPageState extends State<FlashCardsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return this._buildFlashCardsPagePage(context);
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppRefreshFrame(onRefresh: () => this.refreshPageData(), child: this._buildFlashCardsPagePage(context));
   }
 }

@@ -19,7 +19,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     required Widget child,
     double minHeight = 220,
   }) {
-    return Container(
+    return AppSurface(
       constraints: BoxConstraints(minHeight: minHeight),
       padding: EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
@@ -30,7 +30,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             title,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -41,7 +41,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
             ),
           ),
           SizedBox(height: 14),
-          Container(height: 1, color: _dashBorder.withOpacity(0.35)),
+          AppSurface(height: 1, color: _dashBorder.withOpacity(0.35)),
           SizedBox(height: 16),
           child,
         ],
@@ -63,7 +63,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         '${item.label} (${item.subtitle})',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -74,7 +74,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                         ),
                       ),
                     ),
-                    Text(
+                    AppText(
                       '${item.count} (${percent.toStringAsFixed(1)}%)',
                       style: TextStyle(
                         color: _dashText,
@@ -162,7 +162,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                         padding: EdgeInsets.only(bottom: 12),
                         child: Row(
                           children: [
-                            Container(
+                            AppSurface(
                               width: 10,
                               height: 10,
                               decoration: BoxDecoration(
@@ -172,7 +172,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                             ),
                             SizedBox(width: 8),
                             Expanded(
-                              child: Text(
+                              child: AppText(
                                 item.label,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -184,7 +184,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                               ),
                             ),
                             SizedBox(width: 8),
-                            Text(
+                            AppText(
                               '${item.count} thẻ ($percent%)',
                               style: TextStyle(
                                 color: _dashText,
@@ -230,7 +230,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      Text(
+                      AppText(
                         item.reviewCount.toString(),
                         style: TextStyle(
                           color: isToday ? _dashText : _dashMuted,
@@ -257,7 +257,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                         ),
                       ),
                       SizedBox(height: 7),
-                      Text(
+                      AppText(
                         item.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -283,7 +283,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     required String value,
     required Color color,
   }) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
         color: color.withOpacity(0.09),
@@ -293,7 +293,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
+          AppText(
             label,
             style: TextStyle(
               color: _dashMuted,
@@ -302,7 +302,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
             ),
           ),
           SizedBox(width: 7),
-          Text(
+          AppText(
             value,
             style: TextStyle(
               color: color,
@@ -404,7 +404,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     String note,
     Color valueColor,
   ) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: _dashPanel2,
@@ -415,7 +415,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(
+          AppText(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -429,7 +429,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
-            child: Text(
+            child: AppText(
               value,
               style: TextStyle(
                 color: valueColor,
@@ -439,7 +439,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
             ),
           ),
           SizedBox(height: 5),
-          Text(
+          AppText(
             note,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
@@ -494,7 +494,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                 strokeWidth: 7,
               ),
               child: Center(
-                child: Text(
+                child: AppText(
                   '$percent%',
                   style: TextStyle(
                     color: _dashText,
@@ -506,7 +506,7 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
             ),
           ),
           SizedBox(height: 12),
-          Text(
+          AppText(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

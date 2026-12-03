@@ -7,7 +7,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
   }) {
     return GestureDetector(
       onTap: onOpen,
-      child: Container(
+      child: AppSurface(
         margin: EdgeInsets.only(bottom: 10),
         padding: EdgeInsets.all(13),
         decoration: BoxDecoration(
@@ -21,7 +21,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     course.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -32,7 +32,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
                     ),
                   ),
                   SizedBox(height: 5),
-                  Text(
+                  AppText(
                     '${course.cardCount} thẻ • đã ôn ${course.reviewedCount} • đến hạn ${course.dueCount} • ${course.languageCode}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -46,7 +46,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
               ),
             ),
             SizedBox(width: 10),
-            Icon(Icons.chevron_right_rounded, color: _dashText, size: 24),
+            AppIcon(Icons.chevron_right_rounded, color: _dashText, size: 24),
           ],
         ),
       ),
@@ -70,7 +70,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
           await onTap();
           await refresh();
         },
-        child: Container(
+        child: AppSurface(
           width: 34,
           height: 34,
           decoration: BoxDecoration(
@@ -78,7 +78,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
             borderRadius: BorderRadius.circular(10),
             border: Border.all(color: _dashBorder),
           ),
-          child: Icon(icon, color: _dashText, size: 18),
+          child: AppIcon(icon, color: _dashText, size: 18),
         ),
       );
     }
@@ -87,7 +87,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
       required String text,
       required Color color,
     }) {
-      return Container(
+      return AppSurface(
         height: 34,
         padding: EdgeInsets.symmetric(horizontal: 12),
         alignment: Alignment.center,
@@ -96,7 +96,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: _dashBorder),
         ),
-        child: Text(
+        child: AppText(
           text,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
@@ -123,42 +123,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
             lastDate: DateTime(now.year + 3),
             builder: (ctx, child) {
               return Theme(
-                data: Theme.of(ctx).copyWith(
-                  colorScheme: ColorScheme.dark(
-                    primary: _dashBlue,
-                    surface: _dashPanel,
-                    onSurface: _dashText,
-                    onPrimary: Colors.white,
-                  ),
-                  dialogTheme: DialogThemeData(
-                    backgroundColor: _dashPanel,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                  textTheme: TextTheme(
-                    bodyLarge: TextStyle(color: _dashText),
-                    bodyMedium: TextStyle(color: _dashText),
-                    titleSmall: TextStyle(color: _dashText),
-                    labelLarge: TextStyle(color: _dashText),
-                    headlineLarge: TextStyle(color: _dashText),
-                  ),
-                  inputDecorationTheme: InputDecorationTheme(
-                    labelStyle: TextStyle(color: _dashMuted),
-                    hintStyle: TextStyle(color: _dashMuted),
-                    enabledBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: _dashBorder),
-                    ),
-                    focusedBorder: UnderlineInputBorder(
-                      borderSide: BorderSide(color: _dashBlue),
-                    ),
-                  ),
-                  textButtonTheme: TextButtonThemeData(
-                    style: TextButton.styleFrom(
-                      foregroundColor: _dashText,
-                    ),
-                  ),
-                ),
+                data: AppUi.theme(ctx, AiUiColors(AppColors.activeIsDark)),
                 child: child!,
               );
             },
@@ -168,11 +133,11 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
             await refresh();
           }
         },
-        child: Container(
+        child: AppSurface(
           width: 34,
           height: 34,
           alignment: Alignment.center,
-          child: Icon(
+          child: AppIcon(
             Icons.calendar_month_rounded,
             color: _dashText,
             size: 20,
@@ -181,7 +146,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
       );
     }
 
-    return Container(
+    return AppSurface(
       margin: EdgeInsets.only(bottom: 10),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -192,7 +157,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             item.term,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -203,7 +168,7 @@ extension StatisticsPageStatePart06Split03 on _StatisticsPageState {
             ),
           ),
           SizedBox(height: 3),
-          Text(
+          AppText(
             '${item.definition} • ${item.courseTitle}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

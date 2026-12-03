@@ -39,6 +39,7 @@ class _PronunciationOverlayState extends State<PronunciationOverlay> with Single
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return this._buildPronunciationOverlayPage(context);
   }
 }

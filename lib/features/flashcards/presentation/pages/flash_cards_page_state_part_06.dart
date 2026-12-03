@@ -9,7 +9,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     required bool isStarred,
     bool showLabelChip = true,
   }) {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(
@@ -33,7 +33,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                           horizontal: 4,
                           vertical: 7,
                         ),
-                        child: Text(
+                        child: AppText(
                           label,
                           style: TextStyle(
                             color: Color(0xff8f96aa),
@@ -71,11 +71,11 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
             ),
             !isBack || subText.trim().isEmpty
                 ? SizedBox(height: 48)
-                : Container(
+                : AppSurface(
                     height: 56,
                     alignment: Alignment.center,
                     padding: EdgeInsets.symmetric(horizontal: 20),
-                    child: Text(
+                    child: AppText(
                       subText,
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -90,7 +90,6 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
       ),
     );
   }
-
 
   Widget buildAdaptiveCardText(String value) {
     final displayText = value.trim();
@@ -158,7 +157,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                 runSpacing: fontSize * 0.12,
                 children: [
                   for (final word in words)
-                    Text(
+                    AppText(
                       word,
                       maxLines: 1,
                       softWrap: false,
@@ -175,24 +174,23 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     );
   }
 
-
   Widget buildCardIcon(
     IconData icon,
     VoidCallback onTap, {
     bool active = false,
   }) {
-    return Material(
+    return AppMaterial(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         hoverColor: Color(0x14ffffff),
         splashColor: Color(0x1fffffff),
-        child: Container(
+        child: AppSurface(
           width: 34,
           height: 30,
           alignment: Alignment.center,
-          child: Icon(
+          child: AppIcon(
             icon,
             size: 18,
             color: active ? Color(0xffffd166) : Color(0xffcfcfe8),
@@ -202,16 +200,15 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     );
   }
 
-
   Widget buildGeminiCardIcon(VoidCallback onTap) {
-    return Material(
+    return AppMaterial(
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         hoverColor: Color(0x14ffffff),
         splashColor: Color(0x1fffffff),
-        child: Container(
+        child: AppSurface(
           width: 34,
           height: 30,
           alignment: Alignment.center,
@@ -243,7 +240,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
           EdgeInsets padding = const EdgeInsets.symmetric(horizontal: 9),
           bool rightBorder = true,
         }) {
-          return Container(
+          return AppSurface(
             width: width,
             height: 38,
             alignment: alignment,
@@ -267,7 +264,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
           Alignment alignment = Alignment.centerLeft,
           bool rightBorder = true,
         }) {
-          return Container(
+          return AppSurface(
             width: width,
             height: 40,
             alignment: alignment,
@@ -290,17 +287,12 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
             .map((index) => allCards[index])
             .toList();
 
-        return Container(
+        return AppSurface(
           color: Color(0xff0b0c0f),
-          padding: EdgeInsets.fromLTRB(
-            18,
-            18,
-            isPhoneTable ? 18 : 28,
-            24,
-          ),
+          padding: EdgeInsets.fromLTRB(18, 18, isPhoneTable ? 18 : 28, 24),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
-            child: Container(
+            child: AppSurface(
               decoration: BoxDecoration(
                 color: Color(0xff000000),
                 border: Border.all(color: Color(0xff1f2026)),
@@ -330,7 +322,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                           ),
                           headerCell(
                             width: termWidth,
-                            child: Text(
+                            child: AppText(
                               'Từ mới',
                               style: TextStyle(
                                 color: Colors.white,
@@ -345,7 +337,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                               child: Row(
                                 children: [
                                   Expanded(
-                                    child: Text(
+                                    child: AppText(
                                       'Định nghĩa',
                                       style: TextStyle(
                                         color: Colors.white,
@@ -364,7 +356,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                             !tableDefinitionVisible;
                                       });
                                     },
-                                    icon: Icon(
+                                    icon: AppIcon(
                                       tableDefinitionVisible
                                           ? Icons.visibility_outlined
                                           : Icons.visibility_off_outlined,
@@ -378,7 +370,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                             headerCell(
                               width: pronunciationWidth,
                               rightBorder: false,
-                              child: Text(
+                              child: AppText(
                                 'Phiên âm',
                                 style: TextStyle(
                                   color: Colors.white,
@@ -393,7 +385,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                       Expanded(
                         child: rows.isEmpty
                             ? Center(
-                                child: Text(
+                                child: AppText(
                                   'Chưa có từ vựng để hiển thị.',
                                   style: TextStyle(
                                     color: Color(0xffa8b6d6),
@@ -430,7 +422,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                           width: indexWidth,
                                           color: indexColor,
                                           alignment: Alignment.center,
-                                          child: Text(
+                                          child: AppText(
                                             '${rowIndex + 1}',
                                             style: TextStyle(
                                               color: Colors.white,
@@ -449,7 +441,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                               selectRow();
                                               this.openEditCardDialog();
                                             },
-                                            icon: Icon(
+                                            icon: AppIcon(
                                               Icons.edit_outlined,
                                               color: Color(0xffcbd5e1),
                                               size: 18,
@@ -462,7 +454,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                           child: Row(
                                             children: [
                                               Expanded(
-                                                child: Text(
+                                                child: AppText(
                                                   card.term,
                                                   maxLines: 1,
                                                   overflow:
@@ -479,7 +471,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                                   selectRow();
                                                   this.playCurrentCardAudio();
                                                 },
-                                                icon: Icon(
+                                                icon: AppIcon(
                                                   Icons.volume_up_outlined,
                                                   color: Color(0xffcfd7ff),
                                                   size: 18,
@@ -492,7 +484,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                           tableCell(
                                             width: definitionWidth,
                                             color: rowColor,
-                                            child: Text(
+                                            child: AppText(
                                               tableDefinitionVisible
                                                   ? card.definition
                                                   : '••••••',
@@ -505,8 +497,8 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                                 fontWeight: FontWeight.w600,
                                                 letterSpacing:
                                                     tableDefinitionVisible
-                                                        ? 0
-                                                        : 2.2,
+                                                    ? 0
+                                                    : 2.2,
                                               ),
                                             ),
                                           ),
@@ -514,7 +506,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                                             width: pronunciationWidth,
                                             color: rowColor,
                                             rightBorder: false,
-                                            child: Text(
+                                            child: AppText(
                                               card.pronunciation,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
@@ -542,126 +534,141 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     );
   }
 
-
   Widget buildCompletionOverlay() {
-    return Positioned.fill(
-      child: Container(
+    final colors = AiUiColors.of(context);
+    final green = AppAppearance.dark
+        ? const Color(0xff78e0a0)
+        : const Color(0xff167443);
+    final red = AppAppearance.dark
+        ? const Color(0xffff9caa)
+        : const Color(0xffb52c45);
+    Widget statistic(String label, int count, Color accent) => Expanded(
+      child: material.Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
         decoration: BoxDecoration(
-          color: Color(0xf7000000),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: Color(0x8cffffff), width: 0.75),
+          color: accent.withValues(alpha: .10),
+          borderRadius: BorderRadius.circular(14),
         ),
-        child: Center(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(18),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxWidth: 520),
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  color: Color(0xff141428),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Color(0x405a78ff)),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x99000000),
-                      blurRadius: 44,
-                      offset: Offset(0, 12),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.celebration_outlined,
-                      size: 38,
-                      color: Color(0xff8899ff),
-                    ),
-                    SizedBox(height: 12),
-                    Text(
-                      "Hoàn thành thẻ ghi nhớ",
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xffe6e6f0),
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      progressTracking
-                          ? 'Bạn đã hoàn thành lượt học này.'
-                          : 'Bạn đã đi hết $displayTotal thẻ.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xff8a8ab4),
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    if (progressTracking) ...[
-                      SizedBox(height: 18),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              'Đã thuộc: $progressKnownCount',
-                              style: TextStyle(
-                                color: Color(0xff6ed296),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              'Chưa thuộc: $progressUnknownCount',
-                              textAlign: TextAlign.right,
-                              style: TextStyle(
-                                color: Color(0xffeb7878),
-                                fontSize: 14,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                    SizedBox(height: 22),
-                    Wrap(
-                      alignment: WrapAlignment.center,
-                      spacing: 10,
-                      runSpacing: 10,
-                      children: [
-                        this.buildFinishButton(
-                          text: "Học lại",
-                          icon: Icons.refresh_rounded,
-                          color: Color(0xffffd166),
-                          onTap: this.restartStudy,
+        child: Column(
+          children: [
+            Text(
+              '$count',
+              style: TextStyle(
+                color: accent,
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: accent,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Positioned.fill(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: ColoredBox(
+          color: Colors.black.withValues(alpha: AppAppearance.dark ? .68 : .28),
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: AppResultPanel(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Hoàn thành thẻ ghi nhớ',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colors.text,
+                          fontSize: 20,
+                          height: 1.25,
+                          fontWeight: FontWeight.w800,
                         ),
-                        this.buildFinishButton(
-                          text: "Thẻ chưa thuộc",
-                          icon: Icons.school_outlined,
-                          color: Color(0xffff7a95),
-                          onTap: this.restartUnknownCards,
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        progressTracking
+                            ? 'Bạn đã hoàn thành lượt học này.'
+                            : 'Bạn đã đi hết $displayTotal thẻ.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: colors.muted,
+                          fontSize: 13,
+                          height: 1.5,
                         ),
-                        this.buildFinishButton(
-                          text: "Đặt lại ghi nhớ",
-                          icon: Icons.restart_alt_rounded,
-                          color: Color(0xffc0c0d8),
-                          onTap: this.resetMemorizedCards,
-                        ),
-                        this.buildFinishButton(
-                          text: "Thoát",
-                          icon: Icons.logout_rounded,
-                          color: Color(0xff8899ff),
-                          onTap: this.exitFlashCards,
+                      ),
+                      if (progressTracking) ...[
+                        const SizedBox(height: 18),
+                        Row(
+                          children: [
+                            statistic('Đã thuộc', progressKnownCount, green),
+                            const SizedBox(width: 10),
+                            statistic('Chưa thuộc', progressUnknownCount, red),
+                          ],
                         ),
                       ],
-                    ),
-                  ],
+                      const SizedBox(height: 20),
+                      LayoutBuilder(
+                        builder: (context, bounds) {
+                          final width = (bounds.maxWidth - 10) / 2;
+                          return Wrap(
+                            spacing: 10,
+                            runSpacing: 10,
+                            children: [
+                              SizedBox(
+                                width: width,
+                                child: buildFinishButton(
+                                  text: 'Học lại',
+                                  icon: Icons.refresh_rounded,
+                                  color: colors.blue,
+                                  onTap: restartStudy,
+                                ),
+                              ),
+                              SizedBox(
+                                width: width,
+                                child: buildFinishButton(
+                                  text: 'Thẻ chưa thuộc',
+                                  icon: Icons.school_outlined,
+                                  color: red,
+                                  onTap: restartUnknownCards,
+                                ),
+                              ),
+                              SizedBox(
+                                width: width,
+                                child: buildFinishButton(
+                                  text: 'Đặt lại ghi nhớ',
+                                  icon: Icons.restart_alt_rounded,
+                                  color: colors.blue,
+                                  onTap: resetMemorizedCards,
+                                ),
+                              ),
+                              SizedBox(
+                                width: width,
+                                child: buildFinishButton(
+                                  text: 'Thoát',
+                                  icon: Icons.logout_rounded,
+                                  color: colors.muted,
+                                  onTap: exitFlashCards,
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -671,45 +678,42 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     );
   }
 
-
   Widget buildFinishButton({
     required String text,
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-        decoration: BoxDecoration(
-          color: Color(0x0fffffff),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Color(0x1affffff)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 18, color: color),
-            SizedBox(width: 6),
-            Text(
-              text,
-              style: TextStyle(
-                color: Color(0xffe6e6f0),
-                fontWeight: FontWeight.w800,
-                fontSize: 13,
-              ),
-            ),
-          ],
-        ),
+    final colors = AiUiColors.of(context);
+    final label = Text(
+      text,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        color: colors.text,
+        fontWeight: FontWeight.w700,
+        fontSize: 13,
       ),
+    );
+    if (AppAppearance.liquidGlass) {
+      return glass.GlassButton.custom(
+        onTap: onTap,
+        height: 54,
+        quality: glass.GlassQuality.standard,
+        shape: const glass.LiquidRoundedSuperellipse(borderRadius: 13),
+        color: colors.panel.withValues(alpha: .22),
+        child: label,
+      );
+    }
+    return AppOutlinedButton(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 54)),
+      child: label,
     );
   }
 
-
   Widget buildBottomBar() {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
-    return Container(
+    return AppSurface(
       width: double.infinity,
       height: 70 + bottomInset,
       padding: EdgeInsets.fromLTRB(18, 8, 18, 10 + bottomInset),
@@ -731,7 +735,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                     ),
                     if (!compact) ...[
                       SizedBox(width: 12),
-                      Text(
+                      AppText(
                         'Theo dõi tiến độ',
                         style: TextStyle(
                           color: Color(0xff9aa3b8),
@@ -757,7 +761,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                               : Color(0xff464650),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Container(
+                        child: AppSurface(
                           width: 20,
                           height: 20,
                           decoration: BoxDecoration(
@@ -778,12 +782,12 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                     onTap: showCompletion
                         ? null
                         : progressTracking
-                            ? () => this.moveCard(-1)
-                            : (canPrev ? () => this.moveCard(-1) : null),
+                        ? () => this.moveCard(-1)
+                        : (canPrev ? () => this.moveCard(-1) : null),
                   ),
                   SizedBox(
                     width: compact ? 58 : 82,
-                    child: Text(
+                    child: AppText(
                       '$displayIndex / $displayTotal',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -834,7 +838,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
         child: SizedBox(
           width: 52,
           height: 52,
-          child: Icon(icon, color: Colors.white, size: 25),
+          child: AppIcon(icon, color: Colors.white, size: 25),
         ),
       ),
     );
@@ -849,7 +853,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
       opacity: onTap == null ? 0.28 : 1,
       child: InkWell(
         onTap: onTap,
-        child: Container(
+        child: AppSurface(
           width: 38,
           height: 34,
           alignment: Alignment.center,
@@ -857,7 +861,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
             color: Color(0xff000000),
             border: Border.all(color: Color(0x59ffffff), width: 0.75),
           ),
-          child: Icon(
+          child: AppIcon(
             icon,
             size: 19,
             color: active ? Color(0xff4c92f5) : Color(0xff9fa8c8),
@@ -878,7 +882,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
       opacity: onTap == null ? 0.42 : 1,
       child: GestureDetector(
         onTap: onTap,
-        child: Container(
+        child: AppSurface(
           width: 54,
           height: 54,
           decoration: chromeless
@@ -895,12 +899,15 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
                     ),
                   ],
                 ),
-          child: Icon(icon, color: iconColor ?? AppColors.onIconButton, size: 34),
+          child: AppIcon(
+            icon,
+            color: iconColor ?? AppColors.onIconButton,
+            size: 34,
+          ),
         ),
       ),
     );
   }
-
 
   Widget buildSmallBottomIcon({
     required IconData icon,
@@ -909,7 +916,10 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
   }) {
     return IconButton(
       onPressed: onTap,
-      icon: Icon(icon, color: active ? Color(0xffffb020) : AppColors.onIconButton),
+      icon: AppIcon(
+        icon,
+        color: active ? Color(0xffffb020) : AppColors.onIconButton,
+      ),
     );
   }
 }

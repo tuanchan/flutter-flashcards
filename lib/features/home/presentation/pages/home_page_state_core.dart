@@ -255,24 +255,24 @@ class _HomePageState extends State<HomePage>
 
   List<DropdownMenuItem<String>> buildLanguageItems() {
     return [
-      DropdownMenuItem(
+      AppDropdownMenuItem(
         value: "Tiếng Trung Phồn thể (Traditional Chinese)",
-        child: Text("Tiếng Trung Phồn thể"),
+        child: AppText("Tiếng Trung Phồn thể"),
       ),
-      DropdownMenuItem(
+      AppDropdownMenuItem(
         value: "Tiếng Trung Giản thể (Simplified Chinese)",
-        child: Text("Tiếng Trung Giản thể"),
+        child: AppText("Tiếng Trung Giản thể"),
       ),
-      DropdownMenuItem(value: "Tiếng Anh (English)", child: Text("Tiếng Anh")),
-      DropdownMenuItem(value: "Tiếng Đức (German)", child: Text("Tiếng Đức")),
-      DropdownMenuItem(
+      AppDropdownMenuItem(value: "Tiếng Anh (English)", child: AppText("Tiếng Anh")),
+      AppDropdownMenuItem(value: "Tiếng Đức (German)", child: AppText("Tiếng Đức")),
+      AppDropdownMenuItem(
         value: "Tiếng Nhật (Japanese)",
-        child: Text("Tiếng Nhật"),
+        child: AppText("Tiếng Nhật"),
       ),
-      DropdownMenuItem(value: "Tiếng Hàn (Korean)", child: Text("Tiếng Hàn")),
-      DropdownMenuItem(
+      AppDropdownMenuItem(value: "Tiếng Hàn (Korean)", child: AppText("Tiếng Hàn")),
+      AppDropdownMenuItem(
         value: "Tiếng Việt (Vietnamese)",
-        child: Text("Tiếng Việt"),
+        child: AppText("Tiếng Việt"),
       ),
     ];
   }
@@ -378,6 +378,7 @@ class _HomePageState extends State<HomePage>
 
   @override
   Widget build(BuildContext context) {
-    return this._buildHomePagePage(context);
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppRefreshFrame(onRefresh: () => this.loadCourses(showLoading: false), child: this._buildHomePagePage(context));
   }
 }

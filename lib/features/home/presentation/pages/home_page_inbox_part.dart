@@ -11,51 +11,53 @@ extension HomePageInboxPart on _HomePageState {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-              TextButton(
-                onPressed: _homeIncomingShareCountLoading
-                    ? null
-                    : this._openHomeShareInbox,
-                style: TextButton.styleFrom(
-                  foregroundColor: Color(0xff9ab9ff),
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                  minimumSize: Size(0, 36),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            AppTextButton(
+              onPressed: _homeIncomingShareCountLoading
+                  ? null
+                  : this._openHomeShareInbox,
+              style: TextButton.styleFrom(
+                foregroundColor: Color(0xff9ab9ff),
+                backgroundColor: Colors.transparent,
+                side: BorderSide.none,
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                minimumSize: Size(0, 36),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('Thông báo'),
+                textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
               ),
-              if (count > 0)
-                Positioned(
-                  top: -6,
-                  right: -7,
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: Color(0xffe63950),
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Color(0xff05070b), width: 1.4),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Padding(
-                        padding: EdgeInsets.all(2),
-                        child: Text(
-                          '$count',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            height: 1,
-                            fontWeight: FontWeight.w900,
-                          ),
+              child: AppText('Thông báo'),
+            ),
+            if (count > 0)
+              Positioned(
+                top: -6,
+                right: -7,
+                child: AppSurface(
+                  width: 20,
+                  height: 20,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Color(0xffe63950),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Color(0xff05070b), width: 1.4),
+                  ),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Padding(
+                      padding: EdgeInsets.all(2),
+                      child: AppText(
+                        '$count',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          height: 1,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
                     ),
                   ),
                 ),
+              ),
           ],
         ),
       ),
@@ -174,14 +176,20 @@ extension HomePageInboxPart on _HomePageState {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Color(0xff101217),
+      backgroundColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (_) => _HomeShareInboxSheet(
-        loadShares: this._loadHomeIncomingShares,
-        onAccept: this._acceptHomeIncomingShare,
-        onDecline: this._declineHomeIncomingShare,
+      builder: (_) => Theme(
+        data: AppUi.theme(context, AiUiColors(AppColors.activeIsDark)),
+        child: AppResultPanel(
+          padding: EdgeInsets.zero,
+          child: _HomeShareInboxSheet(
+            loadShares: this._loadHomeIncomingShares,
+            onAccept: this._acceptHomeIncomingShare,
+            onDecline: this._declineHomeIncomingShare,
+          ),
+        ),
       ),
     );
     if (mounted) await this._loadHomeIncomingShareCount();
@@ -238,13 +246,16 @@ extension HomePageInboxPart on _HomePageState {
     );
     if (SupabaseConfig.isLoggedIn && !result.alreadyImported) {
       unawaited(
-        SupabaseSyncService.instance.syncPendingChanges().then((syncResult) {
-          if (syncResult.hasError) {
-            debugPrint('RECEIVED SHARE SYNC ERROR: ${syncResult.error}');
-          }
-        }).catchError((error, stackTrace) {
-          debugPrint('RECEIVED SHARE SYNC ERROR: $error\n$stackTrace');
-        }),
+        SupabaseSyncService.instance
+            .syncPendingChanges()
+            .then((syncResult) {
+              if (syncResult.hasError) {
+                debugPrint('RECEIVED SHARE SYNC ERROR: ${syncResult.error}');
+              }
+            })
+            .catchError((error, stackTrace) {
+              debugPrint('RECEIVED SHARE SYNC ERROR: $error\n$stackTrace');
+            }),
       );
     }
   }
@@ -286,7 +297,9 @@ extension HomePageInboxPart on _HomePageState {
       var cardCount = 0;
 
       Future<int> createReceivedTopic(String rawName) async {
-        final sourceName = rawName.trim().isEmpty ? 'Được chia sẻ' : rawName.trim();
+        final sourceName = rawName.trim().isEmpty
+            ? 'Được chia sẻ'
+            : rawName.trim();
         final cacheKey = sourceName.toLowerCase();
         final cached = topicIdsBySourceName[cacheKey];
         if (cached != null) return cached;
@@ -319,8 +332,8 @@ extension HomePageInboxPart on _HomePageState {
         );
         final languageCode =
             rawCourse['languageCode']?.toString().trim().isNotEmpty == true
-                ? rawCourse['languageCode'].toString().trim()
-                : 'en-US';
+            ? rawCourse['languageCode'].toString().trim()
+            : 'en-US';
         final cards = _homeMapList(rawCourse['cards']);
         final courseId = await txn.insert('courses', {
           'topicId': topicId,
@@ -328,8 +341,8 @@ extension HomePageInboxPart on _HomePageState {
           'description': rawCourse['description']?.toString() ?? '',
           'languageName':
               rawCourse['languageName']?.toString().trim().isNotEmpty == true
-                  ? rawCourse['languageName'].toString().trim()
-                  : this.languageNameFromCode(languageCode),
+              ? rawCourse['languageName'].toString().trim()
+              : this.languageNameFromCode(languageCode),
           'languageCode': languageCode,
           'cardCount': cards.length,
           'isFavorite': 0,
@@ -347,9 +360,12 @@ extension HomePageInboxPart on _HomePageState {
           final cardId = await txn.insert('cards', {
             'courseId': courseId,
             'term': term.isEmpty ? 'Chưa có thuật ngữ' : term,
-            'definition': definition.isEmpty ? 'Chưa có định nghĩa' : definition,
+            'definition': definition.isEmpty
+                ? 'Chưa có định nghĩa'
+                : definition,
             'pronunciation': pronunciation,
-            'rawText': card['rawText']?.toString() ??
+            'rawText':
+                card['rawText']?.toString() ??
                 '$term\t$pronunciation\t$definition',
             'inputFormat': card['inputFormat']?.toString() ?? 'shared',
             'extraMeaning': card['extraMeaning']?.toString(),
@@ -483,10 +499,9 @@ class _HomeIncomingShare {
 
   int get courseCount {
     if (itemType == 'course') return _homeMapList(payload['courses']).length;
-    return _homeMapList(payload['topics']).fold<int>(
-      0,
-      (sum, topic) => sum + _homeMapList(topic['courses']).length,
-    );
+    return _homeMapList(
+      payload['topics'],
+    ).fold<int>(0, (sum, topic) => sum + _homeMapList(topic['courses']).length);
   }
 
   int get cardCount {
@@ -496,6 +511,7 @@ class _HomeIncomingShare {
         yield* _homeMapList(topic['courses']);
       }
     }
+
     return allCourses().fold<int>(
       0,
       (sum, course) => sum + _homeMapList(course['cards']).length,
@@ -527,7 +543,8 @@ class _HomeIncomingShare {
       itemType: row['item_type']?.toString() ?? 'course',
       title: row['title']?.toString() ?? 'Mục được chia sẻ',
       payload: payload,
-      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(row['created_at']?.toString() ?? '') ??
           DateTime.now(),
       openedAt: DateTime.tryParse(row['opened_at']?.toString() ?? ''),
     );
@@ -613,86 +630,114 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.84,
-      child: Column(
-        children: [
-          SizedBox(height: 10),
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Color(0xff4b5260),
-              borderRadius: BorderRadius.circular(99),
+      child: AppRefreshFrame(
+        onRefresh: _load,
+        child: Column(
+          children: [
+            SizedBox(height: 10),
+            AppSurface(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Color(0xff4b5260),
+                borderRadius: BorderRadius.circular(99),
+              ),
             ),
-          ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(16, 12, 8, 8),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Color(0x252f80ff),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.notifications_rounded, color: Color(0xff4595ff)),
-                ),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Thông báo',
-                        style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
-                      ),
-                      Text(
-                        '${_shares.length} mục được chia sẻ đang chờ',
-                        style: TextStyle(color: Color(0xff9ca3af), fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  onPressed: _busyShareId == null ? () => Navigator.pop(context) : null,
-                  icon: Icon(Icons.close_rounded, color: Colors.white70),
-                ),
-              ],
-            ),
-          ),
-          Divider(height: 1, color: Color(0xff292d35)),
-          if (_error != null)
             Padding(
-              padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Text(_error!, style: TextStyle(color: Color(0xffff7777), fontSize: 12)),
+              padding: EdgeInsets.fromLTRB(16, 12, 8, 8),
+              child: Row(
+                children: [
+                  AppSurface(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: Color(0x252f80ff),
+                      shape: BoxShape.circle,
+                    ),
+                    child: AppIcon(
+                      Icons.notifications_rounded,
+                      color: Color(0xff4595ff),
+                    ),
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        AppText(
+                          'Thông báo',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        AppText(
+                          '${_shares.length} mục được chia sẻ đang chờ',
+                          style: TextStyle(
+                            color: Color(0xff9ca3af),
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: _busyShareId == null
+                        ? () => Navigator.pop(context)
+                        : null,
+                    icon: AppIcon(Icons.close_rounded, color: Colors.white70),
+                  ),
+                ],
+              ),
             ),
-          Expanded(
-            child: _loading
-                ? Center(child: CircularProgressIndicator(color: Color(0xff3983ff)))
-                : _shares.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.notifications_none_rounded, color: Color(0xff596273), size: 46),
-                            SizedBox(height: 10),
-                            Text('Không có mục nào đang chờ', style: TextStyle(color: Color(0xff9ca3af))),
-                          ],
-                        ),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _load,
-                        child: ListView.separated(
-                          padding: EdgeInsets.all(14),
-                          itemCount: _shares.length,
-                          separatorBuilder: (_, __) => SizedBox(height: 10),
-                          itemBuilder: (context, index) => _buildShareCard(_shares[index]),
-                        ),
+            Divider(height: 1, color: Color(0xff292d35)),
+            if (_error != null)
+              Padding(
+                padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: AppText(
+                  _error!,
+                  style: TextStyle(color: Color(0xffff7777), fontSize: 12),
+                ),
+              ),
+            Expanded(
+              child: _loading
+                  ? Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xff3983ff),
                       ),
-          ),
-        ],
+                    )
+                  : _shares.isEmpty
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AppIcon(
+                            Icons.notifications_none_rounded,
+                            color: Color(0xff596273),
+                            size: 46,
+                          ),
+                          SizedBox(height: 10),
+                          AppText(
+                            'Không có mục nào đang chờ',
+                            style: TextStyle(color: Color(0xff9ca3af)),
+                          ),
+                        ],
+                      ),
+                    )
+                  : ListView.separated(
+                      padding: EdgeInsets.all(14),
+                      itemCount: _shares.length,
+                      separatorBuilder: (_, __) => SizedBox(height: 10),
+                      itemBuilder: (context, index) =>
+                          _buildShareCard(_shares[index]),
+                    ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -702,7 +747,7 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
     final accepting = busy && _busyAction == 'accept';
     final declining = busy && _busyAction == 'decline';
     final disabled = _busyShareId != null;
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Color(0xff191c23),
@@ -717,11 +762,21 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
               CircleAvatar(
                 radius: 22,
                 backgroundColor: Color(0xff2b3444),
-                backgroundImage: share.senderAvatarUrl != null && share.senderAvatarUrl!.trim().isNotEmpty
+                backgroundImage:
+                    share.senderAvatarUrl != null &&
+                        share.senderAvatarUrl!.trim().isNotEmpty
                     ? NetworkImage(share.senderAvatarUrl!)
                     : null,
-                child: share.senderAvatarUrl == null || share.senderAvatarUrl!.trim().isEmpty
-                    ? Text(share.senderName.substring(0, 1).toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900))
+                child:
+                    share.senderAvatarUrl == null ||
+                        share.senderAvatarUrl!.trim().isEmpty
+                    ? AppText(
+                        share.senderName.substring(0, 1).toUpperCase(),
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      )
                     : null,
               ),
               SizedBox(width: 10),
@@ -729,29 +784,56 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(share.senderName, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900)),
+                    AppText(
+                      share.senderName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                     if (share.senderEmail.isNotEmpty)
-                      Text(share.senderEmail, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xff939baa), fontSize: 12)),
+                      AppText(
+                        share.senderEmail,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Color(0xff939baa),
+                          fontSize: 12,
+                        ),
+                      ),
                   ],
                 ),
               ),
-              Container(
+              AppSurface(
                 padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: Color(0x252f80ff),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(
+                child: AppText(
                   share.itemType == 'topic' ? 'CHỦ ĐỀ' : 'HỌC PHẦN',
-                  style: TextStyle(color: Color(0xff71a7ff), fontSize: 10, fontWeight: FontWeight.w900),
+                  style: TextStyle(
+                    color: Color(0xff71a7ff),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ],
           ),
           SizedBox(height: 12),
-          Text(share.title, style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+          AppText(
+            share.title,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
           SizedBox(height: 5),
-          Text(
+          AppText(
             '${share.courseCount} học phần · ${share.cardCount} thẻ · ${_homeInboxTime(share.createdAt)}',
             style: TextStyle(color: Color(0xff9ca3af), fontSize: 12),
           ),
@@ -759,14 +841,16 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: AppOutlinedButton(
                   onPressed: disabled ? null : () => _confirmDecline(share),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Color(0xffff7474),
                     side: BorderSide(color: Color(0xff67353b)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
-                  child: Text(
+                  child: AppText(
                     declining ? 'Đang xử lý...' : 'Từ chối',
                     style: TextStyle(fontWeight: FontWeight.w800),
                   ),
@@ -774,19 +858,31 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
               ),
               SizedBox(width: 10),
               Expanded(
-                child: ElevatedButton.icon(
+                child: AppElevatedButton.icon(
                   onPressed: disabled
                       ? null
                       : () => _handle(share, widget.onAccept, 'accept'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xff247bf0),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
                   ),
                   icon: accepting
-                      ? SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Icon(Icons.download_done_rounded, size: 18),
-                  label: Text(accepting ? 'Đang nhận...' : 'Nhận', style: TextStyle(fontWeight: FontWeight.w900)),
+                      ? SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : AppIcon(Icons.download_done_rounded, size: 18),
+                  label: AppText(
+                    accepting ? 'Đang nhận...' : 'Nhận',
+                    style: TextStyle(fontWeight: FontWeight.w900),
+                  ),
                 ),
               ),
             ],
@@ -797,17 +893,29 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
   }
 
   Future<void> _confirmDecline(_HomeIncomingShare share) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppAlertDialog(
         backgroundColor: Color(0xff191c23),
-        title: Text('Từ chối mục được chia sẻ?', style: TextStyle(color: Colors.white)),
-        content: Text('“${share.title}” sẽ được xóa khỏi danh sách đang chờ.', style: TextStyle(color: Color(0xffc7ccd5))),
+        title: AppText(
+          'Từ chối mục được chia sẻ?',
+          style: TextStyle(color: Colors.white),
+        ),
+        content: AppText(
+          '“${share.title}” sẽ được xóa khỏi danh sách đang chờ.',
+          style: TextStyle(color: Color(0xffc7ccd5)),
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text('Hủy')),
-          TextButton(
+          AppTextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: AppText('Hủy'),
+          ),
+          AppTextButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Từ chối', style: TextStyle(color: Color(0xffff6b6b))),
+            child: AppText(
+              'Từ chối',
+              style: TextStyle(color: Color(0xffff6b6b)),
+            ),
           ),
         ],
       ),

@@ -4,21 +4,21 @@ extension HomePageStatePart03 on _HomePageState {
   Future<void> openCreateTopicDialog() async {
     final controller = TextEditingController();
 
-    await showDialog(
+    await showAppDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.72),
       builder: (dialogContext) {
-        return Dialog(
+        return AppDialog(
           insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
           backgroundColor: Colors.transparent,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 460),
-            child: Container(
+            child: AppSurface(
               padding: EdgeInsets.all(18),
               decoration: BoxDecoration(
-                color: Color(0xff0b0d12),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Color(0xff2a334a)),
+                color: AppUi.of(context).panel,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppUi.of(context).border),
                 boxShadow: [
                   BoxShadow(
                     color: Color(0x66000000),
@@ -34,10 +34,10 @@ extension HomePageStatePart03 on _HomePageState {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           'Tạo chủ đề',
                           style: TextStyle(
-                            color: Color(0xfff8fafc),
+                            color: AppUi.of(context).text,
                             fontSize: 22,
                             fontWeight: FontWeight.w900,
                           ),
@@ -46,18 +46,18 @@ extension HomePageStatePart03 on _HomePageState {
                       IconButton(
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext),
-                        icon: Icon(
+                        icon: AppIcon(
                           Icons.close_rounded,
-                          color: Color(0xff94a3b8),
+                          color: AppUi.of(context).muted,
                         ),
                       ),
                     ],
                   ),
                   SizedBox(height: 16),
-                  Text(
+                  AppText(
                     'TÊN CHỦ ĐỀ',
                     style: TextStyle(
-                      color: Color(0xffcbd5e1),
+                      color: AppUi.of(context).muted,
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                     ),
@@ -68,28 +68,28 @@ extension HomePageStatePart03 on _HomePageState {
                     autofocus: true,
                     maxLength: 80,
                     style: TextStyle(
-                      color: Color(0xfff8fafc),
+                      color: AppUi.of(context).text,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
                       hintText: 'Ví dụ: Tiếng Trung phồn thể, Lập trình...',
-                      hintStyle: TextStyle(color: Color(0xff64748b)),
-                      counterStyle: TextStyle(color: Color(0xff94a3b8)),
+                      hintStyle: TextStyle(color: AppUi.of(context).muted),
+                      counterStyle: TextStyle(color: AppUi.of(context).muted),
                       filled: true,
-                      fillColor: Color(0xff080a0f),
+                      fillColor: AppAppearance.controlFill,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 14,
                         vertical: 14,
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Color(0xff2a334a)),
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppUi.of(context).border),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                         borderSide: BorderSide(
-                          color: Color(0xff3b82f6),
+                          color: AppUi.of(context).blue,
                           width: 1.4,
                         ),
                       ),
@@ -99,18 +99,18 @@ extension HomePageStatePart03 on _HomePageState {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton(
+                      AppTextButton(
                         onPressed: () => Navigator.pop(dialogContext),
                         style: TextButton.styleFrom(
-                          foregroundColor: Color(0xff94a3b8),
+                          foregroundColor: AppUi.of(context).muted,
                         ),
-                        child: Text(
+                        child: AppText(
                           'Hủy',
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                       ),
                       SizedBox(width: 10),
-                      ElevatedButton(
+                      AppElevatedButton(
                         onPressed: () async {
                           final name = controller.text.trim();
                           final error = this.validateTopicName(name);
@@ -158,17 +158,17 @@ extension HomePageStatePart03 on _HomePageState {
                         },
                         style: ElevatedButton.styleFrom(
                           elevation: 0,
-                          backgroundColor: Color(0xff2563eb),
+                          backgroundColor: AppUi.primary,
                           foregroundColor: Colors.white,
                           padding: EdgeInsets.symmetric(
                             horizontal: 22,
                             vertical: 13,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        child: Text(
+                        child: AppText(
                           'Tạo',
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
@@ -190,21 +190,21 @@ extension HomePageStatePart03 on _HomePageState {
   Future<void> openEditTopicDialog(CourseTopicItem topic) async {
     final controller = TextEditingController(text: topic.name);
 
-    await showDialog(
+    await showAppDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.55),
       builder: (dialogContext) {
-        return Dialog(
+        return AppDialog(
           insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
           backgroundColor: Colors.transparent,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 460),
-            child: Container(
+            child: AppSurface(
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Color(0xff1e293b),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Color(0xff334155)),
+                color: AppUi.of(context).panel2,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppUi.of(context).border),
                 boxShadow: [
                   BoxShadow(
                     color: Color(0x4d000000),
@@ -220,10 +220,10 @@ extension HomePageStatePart03 on _HomePageState {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           "Sửa chủ đề",
                           style: TextStyle(
-                            color: Color(0xfff8fafc),
+                            color: AppUi.of(context).text,
                             fontSize: 14,
                             fontWeight: FontWeight.w900,
                           ),
@@ -233,24 +233,24 @@ extension HomePageStatePart03 on _HomePageState {
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext),
                         style: IconButton.styleFrom(
-                          side: BorderSide(color: Color(0xff334155)),
+                          side: BorderSide(color: AppUi.of(context).border),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                         ),
-                        icon: Icon(
+                        icon: AppIcon(
                           Icons.close_rounded,
-                          color: Color(0xfff8fafc),
+                          color: AppUi.of(context).text,
                           size: 18,
                         ),
                       ),
                     ],
                   ),
                   SizedBox(height: 12),
-                  Text(
+                  AppText(
                     'TÊN CHỦ ĐỀ',
                     style: TextStyle(
-                      color: Color(0xfff8fafc),
+                      color: AppUi.of(context).text,
                       fontSize: 12,
                       fontWeight: FontWeight.w900,
                     ),
@@ -261,27 +261,27 @@ extension HomePageStatePart03 on _HomePageState {
                     autofocus: true,
                     maxLength: 80,
                     style: TextStyle(
-                      color: Color(0xfff8fafc),
+                      color: AppUi.of(context).text,
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                     ),
                     decoration: InputDecoration(
                       hintText: 'Ví dụ: Tiếng Trung phồn thể, Lập trình...',
-                      hintStyle: TextStyle(color: Color(0xff64748b)),
-                      counterStyle: TextStyle(color: Color(0xff94a3b8)),
+                      hintStyle: TextStyle(color: AppUi.of(context).muted),
+                      counterStyle: TextStyle(color: AppUi.of(context).muted),
                       filled: true,
-                      fillColor: Color(0xff0f172a),
+                      fillColor: AppAppearance.controlFill,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 12,
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Color(0xff334155)),
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppUi.of(context).border),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Color(0xff84ceeb)),
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppUi.of(context).border),
                       ),
                     ),
                   ),
@@ -289,22 +289,22 @@ extension HomePageStatePart03 on _HomePageState {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton(
+                      AppTextButton(
                         onPressed: () => Navigator.pop(dialogContext),
                         style: TextButton.styleFrom(
-                          foregroundColor: Color(0xff94a3b8),
+                          foregroundColor: AppUi.of(context).muted,
                           padding: EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 6,
                           ),
                         ),
-                        child: Text(
+                        child: AppText(
                           'Hủy',
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                       ),
                       SizedBox(width: 10),
-                      TextButton(
+                      AppTextButton(
                         onPressed: () async {
                           final name = controller.text.trim();
                           final error = this.validateTopicName(name);
@@ -345,13 +345,13 @@ extension HomePageStatePart03 on _HomePageState {
                           this.showHomeMessage("Đã sửa chủ đề");
                         },
                         style: TextButton.styleFrom(
-                          foregroundColor: Color(0xfff8fafc),
+                          foregroundColor: AppUi.of(context).text,
                           padding: EdgeInsets.symmetric(
                             horizontal: 12,
                             vertical: 6,
                           ),
                         ),
-                        child: Text(
+                        child: AppText(
                           'Lưu',
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
@@ -371,21 +371,21 @@ extension HomePageStatePart03 on _HomePageState {
 
 
   Future<void> confirmDeleteTopic(CourseTopicItem topic) async {
-    final result = await showDialog<bool>(
+    final result = await showAppDialog<bool>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.72),
       builder: (dialogContext) {
-        return Dialog(
+        return AppDialog(
           insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
           backgroundColor: Colors.transparent,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 440),
-            child: Container(
+            child: AppSurface(
               padding: EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Color(0xff0b0d12),
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Color(0xff2a334a)),
+                color: AppUi.of(context).panel,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: AppUi.of(context).border),
                 boxShadow: [
                   BoxShadow(
                     color: Color(0x66000000),
@@ -400,24 +400,24 @@ extension HomePageStatePart03 on _HomePageState {
                 children: [
                   Row(
                     children: [
-                      Container(
+                      AppSurface(
                         width: 42,
                         height: 42,
                         decoration: BoxDecoration(
                           color: Color(0x24ef4444),
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(
+                        child: AppIcon(
                           Icons.delete_outline_rounded,
                           color: Color(0xffff6b6b),
                         ),
                       ),
                       SizedBox(width: 12),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           'Xóa chủ đề',
                           style: TextStyle(
-                            color: Color(0xfff8fafc),
+                            color: AppUi.of(context).text,
                             fontSize: 21,
                             fontWeight: FontWeight.w900,
                           ),
@@ -426,20 +426,20 @@ extension HomePageStatePart03 on _HomePageState {
                       IconButton(
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext, false),
-                        icon: Icon(
+                        icon: AppIcon(
                           Icons.close_rounded,
-                          color: Color(0xff94a3b8),
+                          color: AppUi.of(context).muted,
                         ),
                       ),
                     ],
                   ),
                   SizedBox(height: 18),
-                  Text(
+                  AppText(
                     topic.courseCount > 0
                         ? 'Xóa "${topic.name}"? Tất cả học phần, thẻ và tiến độ ôn tập bên trong cũng sẽ bị xóa. Thao tác này không thể hoàn tác.'
                         : 'Xóa "${topic.name}"? Thao tác này không thể hoàn tác.',
                     style: TextStyle(
-                      color: Color(0xffcbd5e1),
+                      color: AppUi.of(context).muted,
                       fontSize: 14,
                       height: 1.45,
                       fontWeight: FontWeight.w600,
@@ -449,21 +449,21 @@ extension HomePageStatePart03 on _HomePageState {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton(
+                      AppTextButton(
                         onPressed: () => Navigator.pop(dialogContext, false),
                         style: TextButton.styleFrom(
-                          foregroundColor: Color(0xff94a3b8),
+                          foregroundColor: AppUi.of(context).muted,
                         ),
-                        child: Text(
+                        child: AppText(
                           'Hủy',
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
                       ),
                       SizedBox(width: 10),
-                      ElevatedButton.icon(
+                      AppElevatedButton.icon(
                         onPressed: () => Navigator.pop(dialogContext, true),
-                        icon: Icon(Icons.delete_outline_rounded, size: 18),
-                        label: Text(
+                        icon: AppIcon(Icons.delete_outline_rounded, size: 18),
+                        label: AppText(
                           'Xóa',
                           style: TextStyle(fontWeight: FontWeight.w900),
                         ),
@@ -476,7 +476,7 @@ extension HomePageStatePart03 on _HomePageState {
                             vertical: 13,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(8),
                           ),
                         ),
                       ),
@@ -708,29 +708,29 @@ extension HomePageStatePart03 on _HomePageState {
     final controller = TextEditingController(text: course.title);
     String selectedLanguage = this.languageNameFromCode(course.languageCode);
 
-    await showDialog(
+    await showAppDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.55),
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, dialogSetState) {
-            return AlertDialog(
-              backgroundColor: Color(0xff1e293b),
+            return AppAlertDialog(
+              backgroundColor: AppUi.of(context).panel2,
               insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
               titlePadding: EdgeInsets.fromLTRB(16, 12, 8, 0),
               contentPadding: EdgeInsets.fromLTRB(16, 12, 16, 8),
               actionsPadding: EdgeInsets.fromLTRB(16, 0, 16, 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(18),
-                side: BorderSide(color: Color(0xff334155)),
+                borderRadius: BorderRadius.circular(8),
+                side: BorderSide(color: AppUi.of(context).border),
               ),
               title: Row(
                 children: [
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       "Sửa học phần",
                       style: TextStyle(
-                        color: Color(0xfff8fafc),
+                        color: AppUi.of(context).text,
                         fontSize: 14,
                         fontWeight: FontWeight.w900,
                       ),
@@ -740,14 +740,14 @@ extension HomePageStatePart03 on _HomePageState {
                     tooltip: 'Đóng',
                     onPressed: () => Navigator.pop(dialogContext),
                     style: IconButton.styleFrom(
-                      side: BorderSide(color: Color(0xff334155)),
+                      side: BorderSide(color: AppUi.of(context).border),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    icon: Icon(
+                    icon: AppIcon(
                       Icons.close_rounded,
-                      color: Color(0xfff8fafc),
+                      color: AppUi.of(context).text,
                       size: 18,
                     ),
                   ),
@@ -759,10 +759,10 @@ extension HomePageStatePart03 on _HomePageState {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       'TÊN HỌC PHẦN',
                       style: TextStyle(
-                        color: Color(0xfff8fafc),
+                        color: AppUi.of(context).text,
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
                       ),
@@ -773,54 +773,54 @@ extension HomePageStatePart03 on _HomePageState {
                       autofocus: true,
                       maxLength: 80,
                       style: TextStyle(
-                        color: Color(0xfff8fafc),
+                        color: AppUi.of(context).text,
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                       ),
                       decoration: InputDecoration(
-                        counterStyle: TextStyle(color: Color(0xff94a3b8)),
+                        counterStyle: TextStyle(color: AppUi.of(context).muted),
                         filled: true,
-                        fillColor: Color(0xff0f172a),
+                        fillColor: AppAppearance.controlFill,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 12,
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Color(0xff334155)),
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: AppUi.of(context).border),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Color(0xff84ceeb)),
+                          borderRadius: BorderRadius.circular(8),
+                          borderSide: BorderSide(color: AppUi.of(context).border),
                         ),
                       ),
                     ),
                     SizedBox(height: 12),
-                    Text(
+                    AppText(
                       "Ngôn ngữ học phần",
                       style: TextStyle(
-                        color: Color(0xfff8fafc),
+                        color: AppUi.of(context).text,
                         fontSize: 12,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
                     SizedBox(height: 8),
-                    Container(
+                    AppSurface(
                       height: 42,
                       padding: EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(
-                        color: Color(0xff0f172a),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Color(0xff334155)),
+                        color: AppUi.of(context).panel,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppUi.of(context).border),
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
                           value: selectedLanguage,
                           isExpanded: true,
-                          dropdownColor: Color(0xff1e293b),
-                          iconEnabledColor: Color(0xff94a3b8),
+                          dropdownColor: AppAppearance.menuFill,
+                          iconEnabledColor: AppUi.of(context).muted,
                           style: TextStyle(
-                            color: Color(0xfff8fafc),
+                            color: AppUi.of(context).text,
                             fontSize: 13,
                             fontWeight: FontWeight.w800,
                           ),
@@ -838,20 +838,20 @@ extension HomePageStatePart03 on _HomePageState {
                 ),
               ),
               actions: [
-                TextButton(
+                AppTextButton(
                   onPressed: () {
                     Navigator.pop(dialogContext);
                   },
                   style: TextButton.styleFrom(
-                    foregroundColor: Color(0xff94a3b8),
+                    foregroundColor: AppUi.of(context).muted,
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   ),
-                  child: Text(
+                  child: AppText(
                     "Hủy",
                     style: TextStyle(fontWeight: FontWeight.w900),
                   ),
                 ),
-                TextButton(
+                AppTextButton(
                   onPressed: () async {
                     final newTitle = controller.text.trim();
 
@@ -941,10 +941,10 @@ extension HomePageStatePart03 on _HomePageState {
                     );
                   },
                   style: TextButton.styleFrom(
-                    foregroundColor: Color(0xfff8fafc),
+                    foregroundColor: AppUi.of(context).text,
                     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   ),
-                  child: Text(
+                  child: AppText(
                     "Lưu",
                     style: TextStyle(fontWeight: FontWeight.w900),
                   ),
@@ -961,20 +961,20 @@ extension HomePageStatePart03 on _HomePageState {
 
 
   Future<void> confirmDeleteCourse(CourseListItem course) async {
-    final result = await showDialog<bool>(
+    final result = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: Text("Xóa học phần"),
-          content: Text("Bạn có chắc muốn xóa \"${course.title}\" không?"),
+        return AppAlertDialog(
+          title: AppText("Xóa học phần"),
+          content: AppText("Bạn có chắc muốn xóa \"${course.title}\" không?"),
           actions: [
-            TextButton(
+            AppTextButton(
               onPressed: () {
                 Navigator.pop(dialogContext, false);
               },
-              child: Text("Hủy"),
+              child: AppText("Hủy"),
             ),
-            ElevatedButton(
+            AppElevatedButton(
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
@@ -982,7 +982,7 @@ extension HomePageStatePart03 on _HomePageState {
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
               ),
-              child: Text("Xóa"),
+              child: AppText("Xóa"),
             ),
           ],
         );

@@ -6,7 +6,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
     final wrong = data.totalWrong;
     final maxValue = math.max(1, math.max(correct, wrong));
 
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -25,7 +25,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
         children: [
           Row(
             children: [
-              Container(
+              AppSurface(
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
@@ -33,14 +33,14 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: Icon(Icons.query_stats_rounded, color: AppColors.border),
+                child: AppIcon(Icons.query_stats_rounded, color: AppColors.border),
               ),
               SizedBox(width: 10),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       'Kết quả luyện tập',
                       style: TextStyle(
                         color: AppColors.text,
@@ -49,7 +49,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
                       ),
                     ),
                     SizedBox(height: 2),
-                    Text(
+                    AppText(
                       'Độ chính xác ${data.accuracyPercent}% • ${data.totalAnswered} lượt trả lời',
                       style: TextStyle(
                         color: AppColors.muted,
@@ -88,7 +88,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
       children: [
         SizedBox(
           width: 46,
-          child: Text(
+          child: AppText(
             label,
             style: TextStyle(
               color: AppColors.text,
@@ -99,7 +99,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
         Expanded(
           child: Stack(
             children: [
-              Container(
+              AppSurface(
                 height: 28,
                 decoration: BoxDecoration(
                   color: AppColors.bg,
@@ -109,7 +109,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
               ),
               FractionallySizedBox(
                 widthFactor: widthFactor,
-                child: Container(
+                child: AppSurface(
                   height: 28,
                   decoration: BoxDecoration(
                     color: color,
@@ -124,7 +124,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
         SizedBox(width: 10),
         SizedBox(
           width: 42,
-          child: Text(
+          child: AppText(
             value.toString(),
             textAlign: TextAlign.right,
             style: TextStyle(
@@ -139,7 +139,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
 
 
   Widget _buildCourseProgress(StatisticsData data) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -156,7 +156,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             'Tiến độ từng học phần',
             style: TextStyle(
               color: AppColors.text,
@@ -192,7 +192,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
           }
         });
       },
-      child: Container(
+      child: AppSurface(
         margin: EdgeInsets.only(bottom: 12),
         padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
@@ -206,7 +206,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
             Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     item.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -217,14 +217,14 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
                     ),
                   ),
                 ),
-                Container(
+                AppSurface(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                   decoration: BoxDecoration(
                     color: AppColors.yellow,
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: Text(
+                  child: AppText(
                     '${item.progressPercent}%',
                     style: TextStyle(
                       color: AppColors.border,
@@ -237,7 +237,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
                 AnimatedRotation(
                   turns: isExpanded ? 0.5 : 0,
                   duration: getDuration(milliseconds: 160),
-                  child: Icon(
+                  child: AppIcon(
                     Icons.keyboard_arrow_down_rounded,
                     color: AppColors.border,
                   ),
@@ -245,7 +245,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
               ],
             ),
             SizedBox(height: 6),
-            Text(
+            AppText(
               'Hôm nay: ${item.reviewedTodayCards} thẻ đã ôn$masteredText',
               style: TextStyle(
                 color: AppColors.muted,
@@ -254,7 +254,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
               ),
             ),
             SizedBox(height: 4),
-            Text(
+            AppText(
               'Cần ôn: ${item.needReviewCards} • Tiến độ: ${item.masteredCards}/${item.totalCards} • ${item.languageCode}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -323,7 +323,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
     required String text,
     required Color color,
   }) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: color.withOpacity(0.72),
@@ -333,9 +333,9 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.border),
+          AppIcon(icon, size: 14, color: AppColors.border),
           SizedBox(width: 5),
-          Text(
+          AppText(
             text,
             style: TextStyle(
               color: AppColors.border,
@@ -350,7 +350,7 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
 
 
   Widget _buildDueCards(StatisticsData data) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -369,10 +369,10 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
         children: [
           Row(
             children: [
-              Icon(Icons.replay_circle_filled_rounded, color: AppColors.border),
+              AppIcon(Icons.replay_circle_filled_rounded, color: AppColors.border),
               SizedBox(width: 8),
               Expanded(
-                child: Text(
+                child: AppText(
                   'Thẻ cần ôn lại',
                   style: TextStyle(
                     color: AppColors.text,

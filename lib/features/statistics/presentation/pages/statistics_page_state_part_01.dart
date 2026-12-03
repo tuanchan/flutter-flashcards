@@ -2,7 +2,7 @@ part of flutterflashcard_main;
 
 extension StatisticsPageStatePart01 on _StatisticsPageState {
   Widget _buildStatisticsPagePage(BuildContext context) {
-    return Scaffold(
+    return appScaffold(
       backgroundColor: _dashBg,
       body: SafeArea(
         child: FutureBuilder<StatisticsData>(
@@ -20,11 +20,7 @@ extension StatisticsPageStatePart01 on _StatisticsPageState {
             final data = snapshot.data;
             if (data == null) return this._buildError('Không có dữ liệu thống kê');
 
-            return RefreshIndicator(
-              onRefresh: this._refreshDashboard,
-              color: _dashBlue,
-              backgroundColor: _dashPanel,
-              child: CustomScrollView(
+            return CustomScrollView(
                 physics: AlwaysScrollableScrollPhysics(),
                 slivers: [
                   SliverToBoxAdapter(
@@ -34,7 +30,6 @@ extension StatisticsPageStatePart01 on _StatisticsPageState {
                     ),
                   ),
                 ],
-              ),
             );
           },
         ),

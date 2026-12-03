@@ -5,7 +5,7 @@ Runner registers public.plain-text for Open In. Files are copied into a bounded
 UTF-16 are supported by the native file reader.
 
 ShareImport is a native Share Extension with language, name and editable text.
-It saves a pending JSON item to the shared App Group. Open Flash Cards afterwards
+It saves a pending JSON item to the shared App Group. Open Studiphe afterwards
 to review formatting and confirm saving. It does not use unsupported APIs to
 force-launch the containing app.
 
@@ -18,7 +18,7 @@ For installation, sign Runner and ShareImport with the same team and provision
 must preserve the embedded extension and App Groups entitlements. Without that
 capability Open In still uses a private inbox. The Share Extension offers
 "Lưu TXT vào Tệp" instead of a failing App Group save. Export the edited text,
-then open that TXT in Flash Cards to select its language and confirm the import.
+then open that TXT in Studiphe to select its language and confirm the import.
 Direct shared-inbox delivery still requires correctly signed App Groups for
 both targets; an unsigned build cannot grant that capability.
 If changing bundle IDs, update both entitlements and both Swift files.

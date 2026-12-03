@@ -12,7 +12,7 @@ extension HomePageStateDrawer on _HomePageState {
         duration: Duration(milliseconds: 220),
         curve: Curves.easeOut,
         opacity: isOpen ? 1 : 0.98,
-        child: Container(
+        child: AppSurface(
           width: 260,
           color: AppColors.panel,
           child: SafeArea(
@@ -31,7 +31,7 @@ extension HomePageStateDrawer on _HomePageState {
   }
 
   Widget _buildDrawerHeader() {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(14, 16, 14, 14),
       decoration: BoxDecoration(
@@ -41,7 +41,7 @@ extension HomePageStateDrawer on _HomePageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             "List Card",
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -72,7 +72,7 @@ extension HomePageStateDrawer on _HomePageState {
                         fontWeight: FontWeight.w700,
                       ),
                       filled: true,
-                      fillColor: AppColors.panel,
+                      fillColor: AppAppearance.controlFill,
                       contentPadding: EdgeInsets.symmetric(horizontal: 12),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -100,18 +100,18 @@ extension HomePageStateDrawer on _HomePageState {
                     ? AppColors.green
                     : AppColors.blue,
                 icon: Icons.translate_rounded,
-                menu: PopupMenuButton<String>(
+                menu: AppPopupMenuButton<String>(
                   tooltip: "Lọc ngôn ngữ",
                   initialValue: courseLanguageFilter,
                   onSelected: (value) {
                     this.setCourseLanguageFilter(value);
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: "all", child: Text("Tất cả ngôn ngữ")),
+                    AppPopupMenuItem(value: "all", child: AppText("Tất cả ngôn ngữ")),
                     ...courseLanguageFilters.map(
-                      (code) => PopupMenuItem(
+                      (code) => AppPopupMenuItem(
                         value: code,
-                        child: Text("${this.languageNameFromCode(code)} • $code"),
+                        child: AppText("${this.languageNameFromCode(code)} • $code"),
                       ),
                     ),
                   ],
@@ -122,23 +122,23 @@ extension HomePageStateDrawer on _HomePageState {
                 tooltip: "Sắp xếp học phần",
                 color: AppColors.yellow,
                 icon: Icons.tune_rounded,
-                menu: PopupMenuButton<String>(
+                menu: AppPopupMenuButton<String>(
                   tooltip: "Sắp xếp học phần",
                   initialValue: courseSortType,
                   onSelected: (value) {
                     this.setCourseSortType(value);
                   },
                   itemBuilder: (_) => [
-                    PopupMenuItem(value: "updatedDesc", child: Text("Mới nhất")),
-                    PopupMenuItem(value: "az", child: Text("A-Z")),
-                    PopupMenuItem(value: "za", child: Text("Z-A")),
-                    PopupMenuItem(
+                    AppPopupMenuItem(value: "updatedDesc", child: AppText("Mới nhất")),
+                    AppPopupMenuItem(value: "az", child: AppText("A-Z")),
+                    AppPopupMenuItem(value: "za", child: AppText("Z-A")),
+                    AppPopupMenuItem(
                       value: "cardsDesc",
-                      child: Text("Nhiều thẻ nhất"),
+                      child: AppText("Nhiều thẻ nhất"),
                     ),
-                    PopupMenuItem(
+                    AppPopupMenuItem(
                       value: "cardsAsc",
-                      child: Text("Ít thẻ nhất"),
+                      child: AppText("Ít thẻ nhất"),
                     ),
                   ],
                 ),
@@ -159,12 +159,12 @@ extension HomePageStateDrawer on _HomePageState {
     return SizedBox(
       width: 72,
       height: 42,
-      child: PopupMenuButton<String>(
+      child: AppPopupMenuButton<String>(
         tooltip: tooltip,
         initialValue: menu.initialValue,
         onSelected: menu.onSelected,
         itemBuilder: menu.itemBuilder,
-        child: Container(
+        child: AppSurface(
           decoration: BoxDecoration(
             color: color,
             borderRadius: BorderRadius.circular(14),
@@ -178,7 +178,7 @@ extension HomePageStateDrawer on _HomePageState {
             ],
           ),
           child: Center(
-            child: Icon(icon, size: 22, color: AppColors.onIconButton),
+            child: AppIcon(icon, size: 22, color: AppColors.onIconButton),
           ),
         ),
       ),
@@ -229,7 +229,7 @@ extension HomePageStateDrawer on _HomePageState {
                   onEdit: () => this.openEditTopicDialog(topic),
                   onDelete: () => this.confirmDeleteTopic(topic),
                 ),
-                child: Container(
+                child: AppSurface(
                   padding: EdgeInsets.fromLTRB(12, 10, 10, 10),
                   decoration: BoxDecoration(
                     color: AppColors.panel2,
@@ -238,7 +238,7 @@ extension HomePageStateDrawer on _HomePageState {
                   ),
                   child: Row(
                     children: [
-                      Icon(
+                      AppIcon(
                         isExpanded
                             ? Icons.keyboard_arrow_down_rounded
                             : Icons.keyboard_arrow_right_rounded,
@@ -246,7 +246,7 @@ extension HomePageStateDrawer on _HomePageState {
                       ),
                       SizedBox(width: 6),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           topic.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -257,7 +257,7 @@ extension HomePageStateDrawer on _HomePageState {
                         ),
                       ),
                       SizedBox(width: 6),
-                      Text(
+                      AppText(
                         '${topic.courseCount}',
                         style: TextStyle(
                           color: AppColors.muted,
@@ -324,7 +324,7 @@ extension HomePageStateDrawer on _HomePageState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       course.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -334,7 +334,7 @@ extension HomePageStateDrawer on _HomePageState {
                       ),
                     ),
                     SizedBox(height: 4),
-                    Text(
+                    AppText(
                       "${course.cardCount} th\u1ebb \u2022 ${course.languageCode}",
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -356,7 +356,7 @@ extension HomePageStateDrawer on _HomePageState {
 
   Widget _drawerEmptyText(String text) {
     return Center(
-      child: Text(
+      child: AppText(
         text,
         textAlign: TextAlign.center,
         style: TextStyle(
@@ -376,7 +376,7 @@ extension HomePageStateDrawer on _HomePageState {
           Expanded(
             child: SizedBox(
               height: 46,
-              child: ElevatedButton(
+              child: AppElevatedButton(
                 onPressed: this.openCreateTopicDialog,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.yellow,
@@ -386,7 +386,7 @@ extension HomePageStateDrawer on _HomePageState {
                     side: BorderSide(color: AppColors.border, width: 1.3),
                   ),
                 ),
-                child: Text("Tạo chủ đề"),
+                child: AppText("Tạo chủ đề"),
               ),
             ),
           ),
@@ -394,7 +394,7 @@ extension HomePageStateDrawer on _HomePageState {
           SizedBox(
             width: 52,
             height: 46,
-            child: ElevatedButton(
+            child: AppElevatedButton(
               onPressed: this.closeMenu,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.black,
@@ -405,7 +405,7 @@ extension HomePageStateDrawer on _HomePageState {
                   side: BorderSide(color: AppColors.border, width: 1.3),
                 ),
               ),
-              child: Icon(Icons.menu),
+              child: AppIcon(Icons.menu),
             ),
           ),
         ],

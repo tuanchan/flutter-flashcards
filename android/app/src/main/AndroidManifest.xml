@@ -27,7 +27,7 @@
     </queries>
 
     <application
-        android:label="flutterflashcard"
+        android:label="Studiphe"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:usesCleartextTraffic="true">

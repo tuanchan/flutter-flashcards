@@ -1,4 +1,4 @@
-# flutterflashcard
+# Studiphe
 
 A new Flutter project.
 

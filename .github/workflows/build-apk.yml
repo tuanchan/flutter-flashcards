@@ -75,7 +75,7 @@ jobs:
             echo "::error::Missing Android signing secrets. Configure ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD."
             exit 1
           fi
-          KEYSTORE_FILE="$RUNNER_TEMP/flutterflashcard-release.jks"
+          KEYSTORE_FILE="$RUNNER_TEMP/studiphe-release.jks"
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
           if [[ ! -s "$KEYSTORE_FILE" ]]; then
             echo "::error::Decoded Android keystore is empty."
@@ -103,20 +103,20 @@ jobs:
         shell: bash
         run: |
           APK_DIR="build/app/outputs/flutter-apk"
-          cp "$APK_DIR/app-release.apk" "$APK_DIR/flutterflashcard.apk"
+          cp "$APK_DIR/app-release.apk" "$APK_DIR/studiphe.apk"
           (
             cd "$APK_DIR"
-            sha256sum flutterflashcard.apk > flutterflashcard.apk.sha256
+            sha256sum studiphe.apk > studiphe.apk.sha256
           )
 
       - name: Upload signed release APK
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: flutterflashcard-release-apk-${{ github.run_number }}
+          name: studiphe-release-apk-${{ github.run_number }}
           path: |
-            build/app/outputs/flutter-apk/flutterflashcard.apk
-            build/app/outputs/flutter-apk/flutterflashcard.apk.sha256
+            build/app/outputs/flutter-apk/studiphe.apk
+            build/app/outputs/flutter-apk/studiphe.apk.sha256
           if-no-files-found: error
           retention-days: 30
           compression-level: 0
@@ -131,10 +131,10 @@ jobs:
         run: |
           RELEASE_TAG="android-latest"
           APK_DIR="build/app/outputs/flutter-apk"
-          APK_FILE="$APK_DIR/flutterflashcard.apk"
-          CHECKSUM_FILE="$APK_DIR/flutterflashcard.apk.sha256"
+          APK_FILE="$APK_DIR/studiphe.apk"
+          CHECKSUM_FILE="$APK_DIR/studiphe.apk.sha256"
           RELEASE_TITLE="Flutter Flashcards - Android APK"
-          RELEASE_NOTES="Install directly on Android by downloading flutterflashcard.apk. Build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}."
+          RELEASE_NOTES="Install directly on Android by downloading studiphe.apk. Build ${GITHUB_RUN_NUMBER}, commit ${GITHUB_SHA}."
 
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "$APK_FILE" "$CHECKSUM_FILE" --clobber

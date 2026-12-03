@@ -14,7 +14,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             'File log.txt ghi thời điểm, bảng đồng bộ, số bản ghi gửi/nhận '
             'và lỗi server. Không ghi token, API key hoặc mật khẩu.',
             style: TextStyle(
@@ -69,9 +69,9 @@ extension SettingsPageStatePart02 on _SettingsPageState {
     final content = await ServerLogService.read();
     if (!mounted) return;
     setState(() => serverLogLoading = false);
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
-      builder: (dialogContext) => Dialog(
+      builder: (dialogContext) => AppDialog(
         backgroundColor: Color(0xff07090d),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 900, maxHeight: 650),
@@ -83,7 +83,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         'log.txt',
                         style: TextStyle(
                           color: Color(0xfff8fbff),
@@ -94,13 +94,13 @@ extension SettingsPageStatePart02 on _SettingsPageState {
                     ),
                     IconButton(
                       onPressed: () => Navigator.pop(dialogContext),
-                      icon: Icon(Icons.close_rounded, color: Color(0xff91a0bd)),
+                      icon: AppIcon(Icons.close_rounded, color: Color(0xff91a0bd)),
                     ),
                   ],
                 ),
                 SizedBox(height: 10),
                 Expanded(
-                  child: Container(
+                  child: AppSurface(
                     width: double.infinity,
                     padding: EdgeInsets.all(12),
                     decoration: BoxDecoration(
@@ -147,7 +147,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
   }
 
   Widget _pathBox(String text) {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -169,7 +169,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
 
   Widget _colorRow(String key, String label) {
     final current = AppColors.getByKey(key);
-    return Container(
+    return AppSurface(
       margin: EdgeInsets.only(bottom: 13),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -182,7 +182,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
         children: [
           Row(
             children: [
-              Container(
+              AppSurface(
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
@@ -193,7 +193,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
               ),
               SizedBox(width: 10),
               Expanded(
-                child: Text(
+                child: AppText(
                   label,
                   style: TextStyle(
                     color: AppColors.text,
@@ -201,7 +201,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
                   ),
                 ),
               ),
-              Text(
+              AppText(
                 '#${current.value.toRadixString(16).padLeft(8, '0').substring(2).toUpperCase()}',
                 style: TextStyle(
                   color: AppColors.muted,
@@ -221,7 +221,7 @@ extension SettingsPageStatePart02 on _SettingsPageState {
                   if (mounted) setState(() {});
                 },
                 borderRadius: BorderRadius.circular(999),
-                child: Container(
+                child: AppSurface(
                   width: 30,
                   height: 30,
                   decoration: BoxDecoration(

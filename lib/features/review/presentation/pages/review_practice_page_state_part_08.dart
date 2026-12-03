@@ -7,11 +7,13 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
     return Center(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16, 18, 16, 100),
-        child: Container(
+        child: AppSurface(
           constraints: BoxConstraints(maxWidth: 720),
           padding: EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.activeIsDark ? AppColors.panel : Colors.white,
+            color: AppColors.activeIsDark
+                ? AppColors.panel
+                : (AppAppearance.dark ? Colors.white : AppAppearance.lightText),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AppColors.border, width: 1.4),
             boxShadow: [
@@ -33,7 +35,7 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
                 ],
               ),
               SizedBox(height: 24),
-              Text(
+              AppText(
                 _answerByDefinition ? 'Câu ngoại ngữ' : 'Câu tiếng Việt',
                 style: TextStyle(
                   color: AppColors.muted,
@@ -84,16 +86,17 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
     );
   }
 
-
   Widget _buildGeminiTextGradingMode() {
     return Center(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16, 18, 16, 100),
-        child: Container(
+        child: AppSurface(
           constraints: BoxConstraints(maxWidth: 720),
           padding: EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.activeIsDark ? AppColors.panel : Colors.white,
+            color: AppColors.activeIsDark
+                ? AppColors.panel
+                : (AppAppearance.dark ? Colors.white : AppAppearance.lightText),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(color: AppColors.border, width: 1.4),
             boxShadow: [
@@ -115,7 +118,7 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
                 ],
               ),
               SizedBox(height: 24),
-              Text(
+              AppText(
                 '${AppAi.name} đang chấm',
                 style: TextStyle(
                   color: AppColors.muted,
@@ -140,5 +143,4 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
       ),
     );
   }
-
 }

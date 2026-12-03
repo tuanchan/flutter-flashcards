@@ -3,30 +3,34 @@ part of flutterflashcard_main;
 extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
   Widget _buildReviewPracticePagePage(BuildContext context) {
     if (_isLoading) {
-      return Scaffold(
+      return appScaffold(
         backgroundColor: Colors.black,
         body: Center(child: CircularProgressIndicator()),
       );
     }
 
     if (_cards.isEmpty) {
-      return Scaffold(
+      return appScaffold(
         backgroundColor: Colors.black,
-        appBar: AppBar(
+        appBar: AppAppBar(
           backgroundColor: Colors.black,
-          foregroundColor: Colors.white,
-          title: Text('Ôn tập'),
+          foregroundColor: (AppAppearance.dark
+              ? Colors.white
+              : AppAppearance.lightText),
+          title: AppText('Ôn tập'),
         ),
         body: Center(
           child: Padding(
             padding: EdgeInsets.all(20),
-            child: Text(
+            child: AppText(
               widget.dueOnly
                   ? 'Hôm nay chưa có thẻ đến hạn để ôn tập'
                   : 'Học phần này chưa có thẻ để ôn tập',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: (AppAppearance.dark
+                    ? Colors.white
+                    : AppAppearance.lightText),
                 fontWeight: FontWeight.w400,
                 fontSize: 18,
               ),
@@ -36,7 +40,7 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
       );
     }
 
-    return Scaffold(
+    return appScaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         bottom: false,
@@ -56,7 +60,7 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
                                   ? Center(
                                       child: Padding(
                                         padding: EdgeInsets.all(22),
-                                        child: Container(
+                                        child: AppSurface(
                                           constraints: BoxConstraints(
                                             maxWidth: 460,
                                           ),
@@ -64,7 +68,10 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
                                           decoration: BoxDecoration(
                                             color: AppColors.activeIsDark
                                                 ? AppColors.panel
-                                                : Colors.white,
+                                                : (AppAppearance.dark
+                                                      ? Colors.white
+                                                      : AppAppearance
+                                                            .lightText),
                                             borderRadius: BorderRadius.circular(
                                               24,
                                             ),
@@ -83,13 +90,13 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
                                           child: Column(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
-                                              Icon(
+                                              AppIcon(
                                                 Icons.school_outlined,
                                                 color: AppColors.border,
                                                 size: 56,
                                               ),
                                               SizedBox(height: 12),
-                                              Text(
+                                              AppText(
                                                 'Sẵn sàng ôn tập',
                                                 style: TextStyle(
                                                   color: AppColors.text,
@@ -98,7 +105,7 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
                                                 ),
                                               ),
                                               SizedBox(height: 8),
-                                              Text(
+                                              AppText(
                                                 'Có ${_cards.length} thẻ. Chọn kiểu câu hỏi rồi bắt đầu.',
                                                 textAlign: TextAlign.center,
                                                 style: TextStyle(
@@ -151,7 +158,29 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
 
       List<Map<String, Object?>> rows;
 
-      if (widget.cardIds != null && widget.cardIds!.isNotEmpty) {
+      if (widget.courseIds != null && widget.courseIds!.isNotEmpty) {
+        final ids = widget.courseIds!.toSet().toList();
+        final placeholders = List.filled(ids.length, '?').join(',');
+        rows = await db.rawQuery('''
+          SELECT ca.* FROM cards ca
+          INNER JOIN courses c ON c.id = ca.courseId
+          WHERE ca.courseId IN ($placeholders)
+            AND ca.deletedAt IS NULL AND ca.isHidden = 0
+            AND c.deletedAt IS NULL
+          ORDER BY ca.courseId, ca.position, ca.id
+        ''', ids);
+        final languageRows = await db.query(
+          'courses',
+          columns: ['id', 'languageCode'],
+          where: 'id IN ($placeholders)',
+          whereArgs: ids,
+        );
+        _courseLanguages.clear();
+        for (final row in languageRows) {
+          _courseLanguages[row['id'] as int] =
+              row['languageCode'] as String? ?? '';
+        }
+      } else if (widget.cardIds != null && widget.cardIds!.isNotEmpty) {
         final placeholders = List.filled(widget.cardIds!.length, '?').join(',');
         rows = await db.rawQuery(
           '''
@@ -272,7 +301,7 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
       _essay = savedEssay ?? _essay;
       _listening = savedListening ?? _listening;
       _matchingPairs = savedMatchingPairs ?? _matchingPairs;
-      _sentenceMode = savedSentenceMode ?? _sentenceMode;
+      _sentenceMode = !_isBatchReview && (savedSentenceMode ?? _sentenceMode);
 
       final activeModes = [
         _multipleChoice,
@@ -324,15 +353,28 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
     final now = DateTime.now();
     _sessionStartedAt = now;
 
-    _studySessionId = await db.insert('study_sessions', {
-      'courseId': widget.courseId,
-      'mode': mode,
-      'totalCards': totalCards,
-      'correctCount': 0,
-      'wrongCount': 0,
-      'startedAt': now.toIso8601String(),
-      'endedAt': null,
+    _studySessionIdsByCourse.clear();
+    final counts = <int, int>{};
+    for (final card in _quizCards) {
+      final owner = _isBatchReview ? card.courseId : widget.courseId;
+      counts.update(owner, (value) => value + 1, ifAbsent: () => 1);
+    }
+    if (counts.isEmpty) counts[widget.courseId] = totalCards;
+    await db.transaction((txn) async {
+      for (final entry in counts.entries) {
+        _studySessionIdsByCourse[entry.key] = await txn
+            .insert('study_sessions', {
+              'courseId': entry.key,
+              'mode': mode,
+              'totalCards': entry.value,
+              'correctCount': 0,
+              'wrongCount': 0,
+              'startedAt': now.toIso8601String(),
+              'endedAt': null,
+            });
+      }
     });
+    _studySessionId = _studySessionIdsByCourse.values.first;
 
     _studySessionFinished = false;
     _recordedResultCardIds.clear();

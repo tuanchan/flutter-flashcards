@@ -2,22 +2,22 @@ part of flutterflashcard_main;
 
 class AppColors {
   static Map<String, Color> _lightDefaults = {
-    'bg': Color(0xffeef1f4),
+    'bg': Color(0xfff5f7ff),
     'panel': Color(0xffffffff),
     'panel2': Color(0xfff7f9fc),
     'border': Color(0xff1f3b63),
     'text': Color(0xff183153),
-    'muted': Color(0xff6d7890),
+    'muted': Color(0xff526079),
     'yellow': Color(0xfff5c400),
     'green': Color(0xff8ee88b),
     'red': Color(0xffff9f9f),
-    'blue': Color(0xffa1a7fb),
+    'blue': Color(0xff2457d6),
   };
 
   static Map<String, Color> _darkDefaults = {
-    'bg': Color(0xff0f172a),
-    'panel': Color(0xff182235),
-    'panel2': Color(0xff23314a),
+    'bg': Color(0xff000000),
+    'panel': Color(0xff07090d),
+    'panel2': Color(0xff10141c),
     'border': Color(0xff8fb3e8),
     'text': Color(0xfff8fbff),
     'muted': Color(0xffb8c5dc),
@@ -116,6 +116,7 @@ class AppColors {
   }
 
   static Future<void> load({required BuildContext context}) async {
+    await AppAppearance.load();
     final mode =
         await AppSettingsStore.getString('appearance.themeMode') ?? 'light';
     final platformBrightness =

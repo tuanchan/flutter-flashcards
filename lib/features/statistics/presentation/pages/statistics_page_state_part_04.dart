@@ -30,7 +30,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               item.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -45,13 +45,13 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(
+                              AppIcon(
                                 Icons.star_rounded,
                                 color: Color(0xffffcf33),
                                 size: 16,
                               ),
                               SizedBox(width: 3),
-                              Text(
+                              AppText(
                                 '× $value',
                                 style: TextStyle(
                                   color: _dashText,
@@ -68,11 +68,11 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                         borderRadius: BorderRadius.circular(99),
                         child: Stack(
                           children: [
-                            Container(height: 10, color: _dashPanel2),
+                            AppSurface(height: 10, color: _dashPanel2),
                             FractionallySizedBox(
                               widthFactor: value / 8,
                               alignment: Alignment.centerLeft,
-                              child: Container(
+                              child: AppSurface(
                                 height: 10,
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
@@ -88,7 +88,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                               children: List.generate(
                                 8,
                                 (index) => Expanded(
-                                  child: Container(
+                                  child: AppSurface(
                                     height: 10,
                                     decoration: BoxDecoration(
                                       border: index == 7
@@ -152,7 +152,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                 SizedBox(height: 14),
                 Row(
                   children: [
-                    Text(
+                    AppText(
                       '0',
                       style: TextStyle(
                         color: _dashMuted,
@@ -161,7 +161,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                       ),
                     ),
                     Spacer(),
-                    Text(
+                    AppText(
                       'Tối đa $maxTracked thẻ SRS',
                       style: TextStyle(
                         color: _dashMuted,
@@ -182,7 +182,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                         Row(
                           children: [
                             Expanded(
-                              child: Text(
+                              child: AppText(
                                 item.title,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -194,7 +194,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                               ),
                             ),
                             SizedBox(width: 8),
-                            Text(
+                            AppText(
                               '$tracked/${item.totalCards} thẻ',
                               style: TextStyle(
                                 color: _dashMuted,
@@ -209,7 +209,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                           borderRadius: BorderRadius.circular(99),
                           child: Stack(
                             children: [
-                              Container(height: 12, color: _dashPanel2),
+                              AppSurface(height: 12, color: _dashPanel2),
                               if (tracked > 0)
                                 FractionallySizedBox(
                                   widthFactor: tracked / maxTracked,
@@ -224,7 +224,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                                             child: Tooltip(
                                               message:
                                                   'Cấp 1–3: ${item.srsLearningCards} thẻ',
-                                              child: Container(
+                                              child: AppSurface(
                                                 color: _dashBlue,
                                               ),
                                             ),
@@ -235,7 +235,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                                             child: Tooltip(
                                               message:
                                                   'Cấp 4–6: ${item.srsSteadyCards} thẻ',
-                                              child: Container(
+                                              child: AppSurface(
                                                 color: _dashPurple,
                                               ),
                                             ),
@@ -246,7 +246,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                                             child: Tooltip(
                                               message:
                                                   'Cấp 7–8: ${item.srsAdvancedCards} thẻ',
-                                              child: Container(
+                                              child: AppSurface(
                                                 color: _dashGreen,
                                               ),
                                             ),
@@ -271,7 +271,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
+        AppSurface(
           width: 9,
           height: 9,
           decoration: BoxDecoration(
@@ -280,7 +280,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
           ),
         ),
         SizedBox(width: 5),
-        Text(
+        AppText(
           label,
           style: TextStyle(
             color: _dashMuted,
@@ -294,7 +294,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
 
 
   Widget _dashEmpty(String text) {
-    return Text(
+    return AppText(
       text,
       textAlign: TextAlign.center,
       style: TextStyle(
@@ -320,7 +320,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
           children: [
             this._buildTopBar(),
             Spacer(),
-            Container(
+            AppSurface(
               width: double.infinity,
               padding: EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -337,13 +337,13 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
               ),
               child: Column(
                 children: [
-                  Icon(
+                  AppIcon(
                     Icons.warning_amber_rounded,
                     color: AppColors.red,
                     size: 42,
                   ),
                   SizedBox(height: 10),
-                  Text(
+                  AppText(
                     'Không tải được thống kê',
                     style: TextStyle(
                       color: AppColors.text,
@@ -352,7 +352,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                     ),
                   ),
                   SizedBox(height: 8),
-                  Text(
+                  AppText(
                     text,
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -361,10 +361,10 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                     ),
                   ),
                   SizedBox(height: 14),
-                  ElevatedButton.icon(
+                  AppElevatedButton.icon(
                     onPressed: this.reloadStatistics,
-                    icon: Icon(Icons.refresh_rounded),
-                    label: Text('Thử lại'),
+                    icon: AppIcon(Icons.refresh_rounded),
+                    label: AppText('Thử lại'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.yellow,
                       foregroundColor: AppColors.onAccentButton,
@@ -386,7 +386,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
 
 
   Widget _buildHeader(StatisticsData data) {
-    return Container(
+    return AppSurface(
       margin: EdgeInsets.fromLTRB(18, 16, 18, 0),
       padding: EdgeInsets.fromLTRB(16, 14, 16, 18),
       decoration: BoxDecoration(
@@ -415,7 +415,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                     strokeWidth: 13,
                   ),
                   child: Center(
-                    child: Text(
+                    child: AppText(
                       '${data.completionPercent}%',
                       style: TextStyle(
                         color: Colors.white,
@@ -431,7 +431,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       'Bảng thống kê',
                       style: TextStyle(
                         color: Colors.white,
@@ -440,7 +440,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                       ),
                     ),
                     SizedBox(height: 6),
-                    Text(
+                    AppText(
                       data.totalCards == 0
                           ? 'Chưa có thẻ để thống kê'
                           : '${data.masteredCards}/${data.totalCards} thẻ đã thuộc cấp ${ReviewScheduler.masteredLevel}+',
@@ -478,7 +478,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
         InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: () => Navigator.pop(context),
-          child: Container(
+          child: AppSurface(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
@@ -490,12 +490,12 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                     : AppColors.border,
               ),
             ),
-            child: Icon(Icons.arrow_back_rounded, color: color),
+            child: AppIcon(Icons.arrow_back_rounded, color: color),
           ),
         ),
         SizedBox(width: 10),
         Expanded(
-          child: Text(
+          child: AppText(
             'Thống Kê',
             style: TextStyle(
               color: color,
@@ -507,7 +507,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
         InkWell(
           borderRadius: BorderRadius.circular(16),
           onTap: this.reloadStatistics,
-          child: Container(
+          child: AppSurface(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
@@ -519,7 +519,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                     : AppColors.border,
               ),
             ),
-            child: Icon(Icons.refresh_rounded, color: color),
+            child: AppIcon(Icons.refresh_rounded, color: color),
           ),
         ),
       ],
@@ -528,7 +528,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
 
 
   Widget _buildMiniHeaderPill({required IconData icon, required String text}) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.14),
@@ -538,10 +538,10 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 16, color: AppColors.yellow),
+          AppIcon(icon, size: 16, color: AppColors.yellow),
           SizedBox(width: 6),
           Flexible(
-            child: Text(
+            child: AppText(
               text,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -603,7 +603,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
     IconData icon,
     Color color,
   ) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -621,7 +621,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Container(
+          AppSurface(
             width: 46,
             height: 6,
             decoration: BoxDecoration(
@@ -632,7 +632,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
+              AppText(
                 value,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -642,7 +642,7 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
                   fontWeight: FontWeight.w900,
                 ),
               ),
-              Text(
+              AppText(
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

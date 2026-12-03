@@ -56,7 +56,7 @@ Future<String?> _showDueReviewSetupDialog(
   var answerByDefinition = savedAnswerByDefinition;
   var questionLimit = savedLimit.clamp(1, info.count).toInt();
 
-  return showDialog<String>(
+  return showAppDialog<String>(
     context: context,
     barrierColor: const Color(0xb3000000),
     builder: (dialogContext) => StatefulBuilder(
@@ -66,7 +66,7 @@ Future<String?> _showDueReviewSetupDialog(
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => setDialogState(() => mode = value),
-            child: Container(
+            child: AppSurface(
               width: double.infinity,
               margin: const EdgeInsets.only(bottom: 8),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
@@ -79,13 +79,13 @@ Future<String?> _showDueReviewSetupDialog(
               ),
               child: Row(
                 children: [
-                  Icon(
+                  AppIcon(
                     icon,
                     color: selected ? _dueDialogBlue : _dueDialogMuted,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       title,
                       style: TextStyle(
                         color: _dueDialogText,
@@ -95,7 +95,7 @@ Future<String?> _showDueReviewSetupDialog(
                       ),
                     ),
                   ),
-                  Icon(
+                  AppIcon(
                     selected
                         ? Icons.radio_button_checked_rounded
                         : Icons.radio_button_off_rounded,
@@ -107,13 +107,13 @@ Future<String?> _showDueReviewSetupDialog(
           );
         }
 
-        return Dialog(
+        return AppDialog(
           backgroundColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(
             horizontal: 14,
             vertical: 18,
           ),
-          child: Container(
+          child: AppSurface(
             constraints: BoxConstraints(
               maxWidth: 560,
               maxHeight: MediaQuery.sizeOf(context).height * 0.9,
@@ -128,7 +128,7 @@ Future<String?> _showDueReviewSetupDialog(
                   Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           title,
                           style: const TextStyle(
                             color: _dueDialogText,
@@ -139,14 +139,14 @@ Future<String?> _showDueReviewSetupDialog(
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(dialogContext),
-                        icon: const Icon(
+                        icon: const AppIcon(
                           Icons.close_rounded,
                           color: _dueDialogMuted,
                         ),
                       ),
                     ],
                   ),
-                  Text(
+                  AppText(
                     subtitle ?? '${info.count} thẻ đến hạn hôm nay',
                     style: const TextStyle(
                       color: _dueDialogMuted,
@@ -157,7 +157,7 @@ Future<String?> _showDueReviewSetupDialog(
                   Row(
                     children: [
                       const Expanded(
-                        child: Text(
+                        child: AppText(
                           'Số câu hỏi',
                           style: TextStyle(
                             color: _dueDialogText,
@@ -169,10 +169,10 @@ Future<String?> _showDueReviewSetupDialog(
                         onPressed: questionLimit <= 1
                             ? null
                             : () => setDialogState(() => questionLimit--),
-                        icon: const Icon(Icons.remove_rounded),
+                        icon: const AppIcon(Icons.remove_rounded),
                         color: _dueDialogBlue,
                       ),
-                      Text(
+                      AppText(
                         '$questionLimit',
                         style: const TextStyle(
                           color: _dueDialogText,
@@ -183,7 +183,7 @@ Future<String?> _showDueReviewSetupDialog(
                         onPressed: questionLimit >= info.count
                             ? null
                             : () => setDialogState(() => questionLimit++),
-                        icon: const Icon(Icons.add_rounded),
+                        icon: const AppIcon(Icons.add_rounded),
                         color: _dueDialogBlue,
                       ),
                     ],
@@ -191,7 +191,7 @@ Future<String?> _showDueReviewSetupDialog(
                   const SizedBox(height: 6),
                   DropdownButtonFormField<bool>(
                     value: answerByDefinition,
-                    dropdownColor: _dueDialogSurface,
+                    dropdownColor: AppAppearance.menuFill,
                     style: const TextStyle(
                       color: _dueDialogText,
                       fontWeight: FontWeight.w700,
@@ -200,7 +200,7 @@ Future<String?> _showDueReviewSetupDialog(
                       labelText: 'Trả lời bằng',
                       labelStyle: const TextStyle(color: _dueDialogMuted),
                       filled: true,
-                      fillColor: _dueDialogSurface,
+                      fillColor: AppAppearance.controlFill,
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: const BorderSide(color: _dueDialogBorder),
@@ -211,8 +211,8 @@ Future<String?> _showDueReviewSetupDialog(
                       ),
                     ),
                     items: const [
-                      DropdownMenuItem(value: true, child: Text('Tiếng Việt')),
-                      DropdownMenuItem(value: false, child: Text('Thuật ngữ')),
+                      AppDropdownMenuItem(value: true, child: AppText('Tiếng Việt')),
+                      AppDropdownMenuItem(value: false, child: AppText('Thuật ngữ')),
                     ],
                     onChanged: (value) {
                       if (value != null) {
@@ -424,28 +424,28 @@ Future<bool?> _showDueTodayReminderDialog(
   BuildContext context,
   _DueReviewLaunchInfo info,
 ) async {
-  return showDialog<bool>(
+  return showAppDialog<bool>(
     context: context,
     barrierDismissible: false,
     barrierColor: Color(0xb3000000),
     builder: (dialogContext) {
-      return Dialog(
+      return AppDialog(
         backgroundColor: Colors.transparent,
         insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-        child: Container(
+        child: AppSurface(
           constraints: BoxConstraints(maxWidth: 430),
           padding: EdgeInsets.fromLTRB(20, 20, 20, 16),
           decoration: _dueDialogDecoration(),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              AppIcon(
                 Icons.notifications_active_rounded,
                 color: _dueDialogBlue,
                 size: 54,
               ),
               SizedBox(height: 10),
-              Text(
+              AppText(
                 'Hôm nay có ${info.count} thẻ đến hạn',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -455,7 +455,7 @@ Future<bool?> _showDueTodayReminderDialog(
                 ),
               ),
               SizedBox(height: 8),
-              Text(
+              AppText(
                 'Bạn có thể học flash card hoặc chọn kiểu kiểm tra để ôn ngay.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
@@ -497,14 +497,14 @@ Future<_DueStudyAction?> _showDueStudyTypeDialog(
   BuildContext context,
   _DueReviewLaunchInfo info,
 ) async {
-  return showDialog<_DueStudyAction>(
+  return showAppDialog<_DueStudyAction>(
     context: context,
     barrierColor: Color(0xb3000000),
     builder: (dialogContext) {
-      return Dialog(
+      return AppDialog(
         backgroundColor: Colors.transparent,
         insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-        child: Container(
+        child: AppSurface(
           constraints: BoxConstraints(maxWidth: 460),
           padding: EdgeInsets.fromLTRB(18, 18, 18, 16),
           decoration: _dueDialogDecoration(),
@@ -518,7 +518,7 @@ Future<_DueStudyAction?> _showDueStudyTypeDialog(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           '${info.count} thẻ đến hạn hôm nay',
                           style: TextStyle(
                             color: _dueDialogMuted,
@@ -527,7 +527,7 @@ Future<_DueStudyAction?> _showDueStudyTypeDialog(
                           ),
                         ),
                         SizedBox(height: 3),
-                        Text(
+                        AppText(
                           'Chọn cách ôn tập',
                           style: TextStyle(
                             color: _dueDialogText,
@@ -540,7 +540,7 @@ Future<_DueStudyAction?> _showDueStudyTypeDialog(
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(dialogContext),
-                    icon: Icon(Icons.close_rounded, color: _dueDialogMuted),
+                    icon: AppIcon(Icons.close_rounded, color: _dueDialogMuted),
                   ),
                 ],
               ),
@@ -592,18 +592,18 @@ Widget _dueActionTile({
   return GestureDetector(
     onTap: onTap,
     behavior: HitTestBehavior.opaque,
-    child: Container(
+    child: AppSurface(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 4, vertical: 15),
       child: Row(
         children: [
-          Icon(icon, color: _dueDialogBlue, size: 25),
+          AppIcon(icon, color: _dueDialogBlue, size: 25),
           SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   title,
                   style: TextStyle(
                     color: _dueDialogText,
@@ -612,7 +612,7 @@ Widget _dueActionTile({
                   ),
                 ),
                 SizedBox(height: 3),
-                Text(
+                AppText(
                   subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -627,7 +627,7 @@ Widget _dueActionTile({
             ),
           ),
           SizedBox(width: 8),
-          Icon(Icons.chevron_right_rounded, color: _dueDialogBlue),
+          AppIcon(Icons.chevron_right_rounded, color: _dueDialogBlue),
         ],
       ),
     ),

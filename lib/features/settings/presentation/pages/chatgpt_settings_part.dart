@@ -64,6 +64,7 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     final c = AiUiColors.of(context);
     Widget choice(String label, bool selected, VoidCallback onTap) => InkWell(
       onTap: _busy ? null : onTap,
@@ -73,12 +74,12 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
         child: Row(
           children: [
             Expanded(
-              child: Text(
+              child: AppText(
                 label,
                 style: TextStyle(color: c.text, fontWeight: FontWeight.w700),
               ),
             ),
-            Container(
+            AppSurface(
               width: 25,
               height: 25,
               decoration: BoxDecoration(
@@ -87,14 +88,14 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
                 border: Border.all(color: c.text, width: 1.5),
               ),
               child: selected
-                  ? Icon(Icons.check_rounded, color: Colors.white, size: 17)
+                  ? AppIcon(Icons.check_rounded, color: Colors.white, size: 17)
                   : null,
             ),
           ],
         ),
       ),
     );
-    return Container(
+    return AppSurface(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: c.panel,
@@ -116,7 +117,7 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
+              AppText(
                 'ChatGPT',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -134,17 +135,17 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
                 choice(
                   'Sử dụng ChatGPT',
                   gpt,
-                  () => _action(() => AppAi.select(!gpt)),
+                  () => _action(() => AppAi.select(true)),
                 ),
                 choice(
                   'Sử dụng Gemini',
                   !gpt,
-                  () => _action(() => AppAi.select(gpt)),
+                  () => _action(() => AppAi.select(false)),
                 ),
               ],
             ),
           ),
-          Text(
+          AppText(
             _account.isEmpty
                 ? 'Đăng nhập bằng tài khoản ChatGPT như app TOEIC.'
                 : _account,
@@ -157,9 +158,9 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
             DropdownButtonFormField<String>(
               initialValue: _model,
               isExpanded: true,
-              dropdownColor: Theme.of(context).colorScheme.surface,
+              dropdownColor: AppAppearance.menuFill,
               borderRadius: BorderRadius.circular(12),
-              icon: Icon(Icons.keyboard_arrow_down_rounded, color: c.muted),
+              icon: AppIcon(Icons.keyboard_arrow_down_rounded, color: c.muted),
               style: TextStyle(
                 color: c.text,
                 fontWeight: FontWeight.w800,
@@ -167,8 +168,8 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
               ),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: c.panel,
-                prefixIcon: Icon(
+                fillColor: AppAppearance.controlFill,
+                prefixIcon: AppIcon(
                   Icons.psychology_outlined,
                   color: c.muted,
                   size: 20,
@@ -184,9 +185,9 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
               ),
               items: [
                 for (final m in _models)
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: m['id'],
-                    child: Text(m['name']!, overflow: TextOverflow.ellipsis),
+                    child: AppText(m['name']!, overflow: TextOverflow.ellipsis),
                   ),
               ],
               onChanged: _busy
@@ -252,7 +253,7 @@ class _ChatGptSettingsCardState extends State<ChatGptSettingsCard> {
           if (_message.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text(
+              child: AppText(
                 _message,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),

@@ -383,7 +383,7 @@ class SupabaseSyncService {
     for (final table in AccountSyncPages.tables) {
       // Replay the catalog once after preserving parent topics. Older cursors
       // could checkpoint child pages while a removed parent was still missing.
-      final key = 'sync.accountCursor.v5.$ownerId.$table';
+      final key = 'sync.accountCursor.v6.$ownerId.$table';
       final saved = await db.transaction((txn) async {
         final dirty = await txn.query('app_settings', columns: const ['key'],
             where: 'key = ?', whereArgs: ['$key:dirty'], limit: 1);
@@ -1193,9 +1193,9 @@ class SupabaseSyncService {
       final ownerId = SupabaseConfig.currentUser?.id;
       if (ownerId != null && AccountSyncPages.tables.contains(entry.table)) {
         await _setLocalSetting(db,
-            'sync.accountCursor.v5.$ownerId.${entry.table}:dirty', '1');
+            'sync.accountCursor.v6.$ownerId.${entry.table}:dirty', '1');
         await db.delete('app_settings', where: 'key = ?',
-            whereArgs: ['sync.accountCursor.v5.$ownerId.${entry.table}']);
+            whereArgs: ['sync.accountCursor.v6.$ownerId.${entry.table}']);
       }
       await ServerLogService.write('sync_v2.conflict', details: {
         'table': entry.table,
@@ -2556,7 +2556,9 @@ $targetWhere
         skipped++;
         continue;
       }
-      if (await _shouldSkipRealtimeRow(db, table, remote)) {
+      if (change.eventType != PostgresChangeEvent.delete &&
+          remote['deleted_at'] == null &&
+          await _shouldSkipRealtimeRow(db, table, remote)) {
         skipped++;
         continue;
       }
@@ -2855,7 +2857,7 @@ $targetWhere
       final currentOwner = SupabaseConfig.currentUser?.id;
       if (currentOwner != null) {
         await _setLocalSetting(db,
-            'sync.accountCursor.v5.$currentOwner.$table:dirty', '1');
+            'sync.accountCursor.v6.$currentOwner.$table:dirty', '1');
       }
       return true;
     }
@@ -2871,6 +2873,36 @@ $targetWhere
     await db.transaction((txn) async {
       await AppDatabase.instance.suppressSyncOutbox(txn);
       try {
+        if (table == 'courses' || table == 'cards') {
+          final entities = await txn.query(table, columns: ['id'],
+              where: where, whereArgs: whereArgs);
+          for (final entity in entities) {
+            await txn.delete('sync_outbox',
+                where: 'tableName = ? AND entityId = ?',
+                whereArgs: [table, entity['id'].toString()]);
+            if (table == 'courses') {
+              await txn.rawDelete(
+                "DELETE FROM sync_outbox WHERE tableName = 'cards' AND entityId IN "
+                '(SELECT CAST(id AS TEXT) FROM cards WHERE courseId = ?)',
+                [entity['id']],
+              );
+            }
+          }
+        }
+        if (table == 'topics') {
+          final deletedTopics = await txn.query('topics', columns: ['id'],
+              where: where, whereArgs: whereArgs);
+          final deletedAt = DateTime.now().toIso8601String();
+          for (final topic in deletedTopics) {
+            await txn.update('courses', {'deletedAt': deletedAt},
+                where: 'topicId = ?', whereArgs: [topic['id']]);
+          }
+          // Retain the parent tombstone so delayed child events cannot revive
+          // its courses as unassigned courses after ON DELETE SET NULL.
+          await txn.update('topics', {'deletedAt': deletedAt},
+              where: where, whereArgs: whereArgs);
+          return;
+        }
         await txn.delete(table, where: where, whereArgs: whereArgs);
       } finally {
         await AppDatabase.instance.resumeSyncOutbox(txn);
@@ -3469,11 +3501,6 @@ $targetWhere
           for (final remote in remoteRows) {
           if (SupabaseConfig.currentUser?.id != ownerId) throw _SyncCancelled();
           _throwIfSyncCancelled();
-          if (_operation == _SyncOperation.merge &&
-              remoteRowsOverride == null &&
-              remote['deleted_at'] != null) {
-            continue;
-          }
           if (localTable == 'app_settings' &&
               _isLocalOnlySetting(remote['key'])) {
             continue;
@@ -3494,6 +3521,29 @@ $targetWhere
             }
             final localData = remoteToLocal(remote);
             final localId = localData[idColumn];
+            if (remote['deleted_at'] != null &&
+                (localTable == 'topics' || localTable == 'courses' || localTable == 'cards')) {
+              // Deletion is authoritative even when a device clock is ahead
+              // or an obsolete local edit is still pending in the outbox.
+              final existing = localById[localId?.toString()];
+              if (existing != null) {
+                await txn.update(localTable, {'deletedAt': remote['deleted_at']},
+                    where: '$idColumn = ?', whereArgs: [existing[idColumn]]);
+                pulled++;
+              } else if (localTable == 'topics') {
+                await txn.insert(localTable, localData,
+                    conflictAlgorithm: ConflictAlgorithm.ignore);
+                pulled++;
+              }
+              if (localTable == 'topics') {
+                await txn.update('courses', {'deletedAt': remote['deleted_at']},
+                    where: 'topicId = ?', whereArgs: [localId]);
+              }
+              await txn.delete('sync_outbox',
+                  where: 'tableName = ? AND entityId = ?',
+                  whereArgs: [localTable, localId?.toString()]);
+              continue;
+            }
             if (pendingEntityIds.contains(localId?.toString())) continue;
             if (localTable == 'review_states') {
               final cardId = _localInt(localData['cardId']);
@@ -3508,6 +3558,13 @@ $targetWhere
             // for soft-deleted/deleted cards or courses.
             if (localTable == 'courses') {
               final topicId = localData['topicId'];
+              if (topicId != null && deletedTopicIds.contains(topicId)) {
+                await txn.update('courses',
+                    {'deletedAt': DateTime.now().toIso8601String()},
+                    where: 'id = ?', whereArgs: [localId]);
+                pulled++;
+                continue;
+              }
               if (topicId != null &&
                   (!existingTopicIds.contains(topicId) ||
                       deletedTopicIds.contains(topicId))) {

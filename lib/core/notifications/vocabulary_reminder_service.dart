@@ -206,10 +206,10 @@ class VocabularyReminderService {
         iOS: darwin,
         macOS: darwin,
         linux: const LinuxInitializationSettings(
-          defaultActionName: 'Mở Flash Cat',
+          defaultActionName: 'Mở Studiphe',
         ),
         windows: WindowsInitializationSettings(
-          appName: 'Flash Cat',
+          appName: 'Studiphe',
           appUserModelId: 'FlutterFlashCard.FlashCat',
           guid: 'f3d41d46-2cb7-4d89-9e48-b0ae376f3439',
         ),
@@ -402,13 +402,6 @@ class VocabularyReminderService {
     if (!config.enabled) return 0;
 
     final db = await AppDatabase.instance.database;
-    final totalRows = await db.rawQuery(
-      'SELECT COUNT(*) AS count FROM cards '
-      'WHERE courseId = ? AND deletedAt IS NULL AND isHidden = 0',
-      <Object?>[courseId],
-    );
-    final courseVocabularyCount =
-        (totalRows.first['count'] as num?)?.toInt() ?? 0;
     final cards = await db.rawQuery(
       '''
       SELECT ca.id, ca.term, ca.definition, COALESCE(ca.pronunciation, '') AS pronunciation
@@ -432,10 +425,7 @@ class VocabularyReminderService {
 
     final queue = cards.map(Map<String, Object?>.from).toList();
     if (config.randomOrder) queue.shuffle(Random());
-    final effectiveConfig = config.copyWith(
-      notificationsPerDay: max(1, courseVocabularyCount),
-    );
-    final slots = _buildScheduleSlots(effectiveConfig, _rollingQueueSize);
+    final slots = _buildScheduleSlots(config, _rollingQueueSize);
     final usedIds = <int>{};
     final batch = db.batch();
     for (var index = 0; index < slots.length; index++) {

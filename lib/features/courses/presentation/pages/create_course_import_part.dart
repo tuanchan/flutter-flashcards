@@ -10,7 +10,7 @@ extension CreateCourseImportPart on _CreateCoursePageState {
   // ─── 1. Manual Table Entry Dialog ──────────────────────────────────────────
 
   Future<void> openManualTableDialog() async {
-    await showDialog(
+    await showAppDialog(
       context: context,
       barrierColor: Colors.black.withOpacity(0.5),
       builder: (dialogContext) {
@@ -153,7 +153,7 @@ extension CreateCourseImportPart on _CreateCoursePageState {
       if (!mounted) return;
 
       // Show Dialog to confirm import preview
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAppDialog<bool>(
         context: context,
         barrierColor: Colors.black.withOpacity(0.5),
         builder: (dialogContext) {
@@ -438,10 +438,11 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppDialog(
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-      child: Container(
+      child: AppSurface(
         constraints: BoxConstraints(
           maxWidth: 1040,
           maxHeight: MediaQuery.of(context).size.height * 0.9,
@@ -477,7 +478,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: AppText(
               "Tạo thủ công",
               style: TextStyle(
                 color: Color(0xfff8fbff),
@@ -498,7 +499,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            icon: Icon(Icons.close_rounded, size: 20),
+            icon: AppIcon(Icons.close_rounded, size: 20),
           ),
         ],
       ),
@@ -506,7 +507,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
   }
 
   Widget _buildTable() {
-    return Container(
+    return AppSurface(
       margin: EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
         color: Color(0xff080a0f),
@@ -534,7 +535,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
                 height: constraints.maxHeight,
                 child: Column(
                   children: [
-                    Container(
+                    AppSurface(
                       height: 54,
                       color: Color(0xff10141c),
                       child: Row(
@@ -547,13 +548,13 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
                         ],
                       ),
                     ),
-                    Container(height: 1, color: Color(0xff2a334a)),
+                    AppSurface(height: 1, color: Color(0xff2a334a)),
                     Expanded(
                       child: ListView.separated(
                         controller: _scrollController,
                         padding: EdgeInsets.zero,
                         itemCount: _rows.length,
-                        separatorBuilder: (_, __) => Container(
+                        separatorBuilder: (_, __) => AppSurface(
                           height: 1,
                           color: Color(0xff202632),
                         ),
@@ -573,9 +574,9 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
   }
 
   Widget _tableHeaderCell(String label, {int flex = 1, double? width}) {
-    final child = Container(
+    final child = AppSurface(
       padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-      child: Text(
+      child: AppText(
         label,
         style: TextStyle(
           color: Color(0xfff8fbff),
@@ -594,7 +595,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
   Widget _buildTableRow(int index) {
     final row = _rows[index];
 
-    return Container(
+    return AppSurface(
       color: index % 2 == 1
           ? Color(0xff0b0e14)
           : Color(0xff080a0f),
@@ -605,7 +606,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
           SizedBox(
             width: 48,
             child: Center(
-              child: Text(
+              child: AppText(
                 '${index + 1}',
                 style: TextStyle(
                   color: Color(0xffa8b6d6),
@@ -636,7 +637,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
             child: _rows.length > 1
                 ? IconButton(
                     onPressed: () => _removeRow(index),
-                    icon: Icon(
+                    icon: AppIcon(
                       Icons.remove_circle_outline,
                       color: Color(0xffff6b6b),
                       size: 18,
@@ -652,7 +653,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
   }
 
   Widget _tableCellInput(TextEditingController controller) {
-    return Container(
+    return AppSurface(
       decoration: BoxDecoration(
         border: Border(
           left: BorderSide(color: Color(0xff202632)),
@@ -661,7 +662,7 @@ class _ManualTableDialogState extends State<_ManualTableDialog> {
       child: TextField(
         controller: controller,
         style: TextStyle(
-          color: Color(0xfff8fbff),
+          color: AppColors.text,
           fontSize: 14,
           fontWeight: FontWeight.w600,
         ),
@@ -723,6 +724,7 @@ class _AddRowButtonState extends State<_AddRowButton> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
@@ -738,7 +740,7 @@ class _AddRowButtonState extends State<_AddRowButton> {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: Color(0xff4268ff)),
         ),
-        child: Icon(Icons.add_rounded, color: Color(0xfff8fbff), size: 22),
+        child: AppIcon(Icons.add_rounded, color: Color(0xfff8fbff), size: 22),
       ),
     );
   }
@@ -762,6 +764,7 @@ class _SaveButtonState extends State<_SaveButton> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return GestureDetector(
       onTapDown: widget.isSaving ? null : (_) => setState(() => _isPressed = true),
       onTapUp: widget.isSaving ? null : (_) => setState(() => _isPressed = false),
@@ -784,7 +787,7 @@ class _SaveButtonState extends State<_SaveButton> {
                   color: Colors.white,
                 ),
               )
-            : Text(
+            : AppText(
                 "Lưu",
                 style: TextStyle(
                   color: Colors.white,
@@ -822,6 +825,7 @@ class _ImportActionChipState extends State<_ImportActionChip> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
       onTapUp: (_) => setState(() => _isPressed = false),
@@ -846,9 +850,9 @@ class _ImportActionChipState extends State<_ImportActionChip> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(widget.icon, color: AppColors.onIconButton, size: 16),
+            AppIcon(widget.icon, color: AppColors.onIconButton, size: 16),
             SizedBox(width: 6),
-            Text(
+            AppText(
               widget.label,
               style: TextStyle(
                 color: AppColors.onSolidButton,
@@ -922,10 +926,11 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return Dialog(
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppDialog(
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.all(16),
-      child: Container(
+      child: AppSurface(
         constraints: BoxConstraints(
           maxWidth: 600,
           maxHeight: MediaQuery.of(context).size.height * 0.8,
@@ -967,7 +972,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
       child: Row(
         children: [
           Expanded(
-            child: Text(
+            child: AppText(
               "Xác nhận Import TXT",
               style: TextStyle(
                 color: AppColors.text,
@@ -979,7 +984,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
           ),
           GestureDetector(
             onTap: () => Navigator.pop(context),
-            child: Container(
+            child: AppSurface(
               width: 36,
               height: 36,
               decoration: BoxDecoration(
@@ -994,7 +999,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                   ),
                 ],
               ),
-              child: Icon(Icons.close, color: AppColors.onIconButton, size: 20),
+              child: AppIcon(Icons.close, color: AppColors.onIconButton, size: 20),
             ),
           ),
         ],
@@ -1003,7 +1008,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
   }
 
   Widget _buildSkippedAlert() {
-    return Container(
+    return AppSurface(
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -1014,10 +1019,10 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.warning_amber_rounded, color: AppColors.red, size: 20),
+          AppIcon(Icons.warning_amber_rounded, color: AppColors.red, size: 20),
           SizedBox(width: 8),
           Expanded(
-            child: Text(
+            child: AppText(
               "Bỏ qua ${widget.skippedNames.length} file rỗng, lỗi hoặc không có thẻ: ${widget.skippedNames.join(', ')}",
               style: TextStyle(
                 color: AppColors.text,
@@ -1038,7 +1043,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
       itemCount: widget.importSets.length,
       itemBuilder: (context, index) {
         final set = widget.importSets[index];
-        return Container(
+        return AppSurface(
           margin: EdgeInsets.only(bottom: 12),
           padding: EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -1059,7 +1064,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
+                  AppSurface(
                     width: 36,
                     height: 36,
                     decoration: BoxDecoration(
@@ -1067,7 +1072,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: AppColors.border, width: 1.2),
                     ),
-                    child: Icon(
+                    child: AppIcon(
                       Icons.text_snippet,
                       color: AppColors.text,
                       size: 20,
@@ -1078,7 +1083,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           set.courseName,
                           style: TextStyle(
                             color: AppColors.text,
@@ -1087,7 +1092,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                           ),
                         ),
                         SizedBox(height: 4),
-                        Text(
+                        AppText(
                           "${set.items.length} thẻ",
                           style: TextStyle(
                             color: AppColors.text.withOpacity(0.85),
@@ -1107,7 +1112,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           "CHỦ ĐỀ",
                           style: TextStyle(
                             color: AppColors.muted,
@@ -1116,7 +1121,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                           ),
                         ),
                         SizedBox(height: 3),
-                        Text(
+                        AppText(
                           set.topicName,
                           style: TextStyle(
                             color: AppColors.text,
@@ -1134,7 +1139,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           "NGÔN NGỮ",
                           style: TextStyle(
                             color: AppColors.muted,
@@ -1143,7 +1148,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                           ),
                         ),
                         SizedBox(height: 3),
-                        Text(
+                        AppText(
                           set.languageName,
                           style: TextStyle(
                             color: AppColors.text,
@@ -1173,7 +1178,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
         children: [
           GestureDetector(
             onTap: () => Navigator.pop(context),
-            child: Container(
+            child: AppSurface(
               padding: EdgeInsets.symmetric(horizontal: 22, vertical: 12),
               decoration: BoxDecoration(
                 color: AppColors.panel2,
@@ -1187,7 +1192,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                   ),
                 ],
               ),
-              child: Text(
+              child: AppText(
                 "Hủy",
                 style: TextStyle(
                   color: AppColors.text,

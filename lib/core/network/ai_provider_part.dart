@@ -58,37 +58,16 @@ class AiUiColors {
   final bool dark;
   const AiUiColors(this.dark);
   factory AiUiColors.of(BuildContext context) {
-    Color? surface;
-    context.visitAncestorElements((element) {
-      final widget = element.widget;
-      Color? candidate;
-      if (widget is DecoratedBox && widget.decoration is BoxDecoration) {
-        candidate = (widget.decoration as BoxDecoration).color;
-      } else if (widget is ColoredBox) {
-        candidate = widget.color;
-      } else if (widget is Material) {
-        candidate = widget.color;
-      } else if (widget is Scaffold) {
-        candidate = widget.backgroundColor;
-      }
-      if (candidate != null && candidate.a > .8) {
-        surface = candidate;
-        return false;
-      }
-      return true;
-    });
-    final background =
-        surface ??
-        Scaffold.maybeOf(context)?.widget.backgroundColor ??
-        Theme.of(context).scaffoldBackgroundColor;
-    return AiUiColors(background.computeLuminance() < .35);
+    final inherited = context.dependOnInheritedWidgetOfExactType<AppUi>();
+    if (inherited != null) return inherited.colors;
+    return AiUiColors(AppColors.activeIsDark);
   }
   Color get panel => dark ? const Color(0xff07090d) : const Color(0xffffffff);
   Color get panel2 => dark ? const Color(0xff10141c) : const Color(0xfff7f9fc);
   Color get text => dark ? const Color(0xfff8fbff) : const Color(0xff183153);
-  Color get muted => dark ? const Color(0xff91a0bd) : const Color(0xff58677e);
+  Color get muted => dark ? const Color(0xff91a0bd) : AppAppearance.lightMuted;
   Color get border => dark ? const Color(0xff202634) : const Color(0xff94a3b8);
-  Color get blue => dark ? const Color(0xff9ab9ff) : const Color(0xff295aa8);
+  Color get blue => dark ? const Color(0xff9ab9ff) : AppAppearance.lightAction;
   Color get red => dark ? const Color(0xffff9f9f) : const Color(0xffae263e);
   ColorScheme get scheme => ColorScheme.fromSeed(
     seedColor: blue,
@@ -111,32 +90,56 @@ class AppAiButton extends StatelessWidget {
     required this.colors,
   });
   @override
-  Widget build(BuildContext context) => Material(
-    color: Colors.transparent,
-    child: InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Container(
-        height: 48,
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 10),
-        decoration: BoxDecoration(
-          color: colors.panel2,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: colors.border),
-        ),
-        child: Text(
-          text,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            color: onTap == null ? colors.muted : colors.text,
-            fontSize: 13.5,
-            fontWeight: FontWeight.w800,
+  Widget build(BuildContext context) => AppAppearance.liquidGlass
+      ? ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 88, minHeight: 48),
+          child: glass.GlassButton.custom(
+            onTap: onTap ?? () {},
+            enabled: onTap != null,
+            height: 48,
+            shape: const glass.LiquidRoundedSuperellipse(borderRadius: 12),
+            quality: glass.GlassQuality.standard,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: onTap == null ? colors.muted : colors.text,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
-    ),
-  );
+        )
+      : Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              height: 48,
+              constraints: const BoxConstraints(minWidth: 88),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: colors.panel2,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: colors.border),
+              ),
+              child: Text(
+                text,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: onTap == null ? colors.muted : colors.text,
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        );
 }
 
 class _PopupTutorRepository implements TutorRepository {
@@ -152,8 +155,11 @@ class _PopupTutorRepository implements TutorRepository {
   void cancel() => _cancelled = true;
 }
 
-Future<void> showReadingPractice(BuildContext context, String text,
-    {String languageCode = 'en'}) async {
+Future<void> showReadingPractice(
+  BuildContext context,
+  String text, {
+  String languageCode = 'en',
+}) async {
   final colors = AiUiColors.of(context);
   final tutor = _PopupTutorRepository();
   final cubit = SelectionToolsCubit(
@@ -171,7 +177,7 @@ Future<void> showReadingPractice(BuildContext context, String text,
   );
   unawaited(cubit.initialize());
   try {
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       barrierColor: Colors.black54,
       builder: (dialogContext) => Dialog(
@@ -181,8 +187,9 @@ Future<void> showReadingPractice(BuildContext context, String text,
           width: 430,
           height: 520,
           child: Theme(
-            data: ThemeData.from(colorScheme: colors.scheme),
+            data: AppUi.theme(context, colors),
             child: PronunciationPopup(
+              liquidGlass: AppAppearance.liquidGlass,
               languageCode: languageCode,
               text: text,
               cubit: cubit,

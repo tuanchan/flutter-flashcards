@@ -1,6 +1,7 @@
 library flutterflashcard_main;
 
 import 'dart:async';
+import 'dart:developer' as developer;
 import 'dart:ui';
 import 'dart:ui' as ui;
 import 'dart:math' as math;
@@ -10,6 +11,10 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' as material;
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as glass;
+import 'package:flutter_inappwebview/flutter_inappwebview.dart' as webview;
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -50,6 +55,9 @@ import 'core/notifications/vocabulary_reminder_service.dart';
 part 'core/network/ai_provider_part.dart';
 part 'features/settings/presentation/pages/chatgpt_settings_part.dart';
 part 'core/theme/app_theme_and_settings_part.dart';
+part 'core/theme/app_ui_part.dart';
+part 'core/theme/app_appearance_part.dart';
+part 'features/settings/presentation/pages/appearance_settings_part.dart';
 part 'core/utils/app_helpers_part_01.dart';
 part 'core/utils/txt_import_intake_part.dart';
 part 'features/app/presentation/pages/app_shell_part.dart';
@@ -77,6 +85,7 @@ part 'features/home/presentation/pages/home_page_inbox_part.dart';
 part 'features/home/presentation/pages/vocabulary_reminder_dialog.dart';
 part 'features/home/presentation/widgets/home_page_state_drawer.dart';
 part 'features/image_learning/presentation/pages/image_learning_page.dart';
+part 'features/image_learning/presentation/pages/web_image_studio.dart';
 part 'features/pronunciation/presentation/widgets/pronunciation_overlay_state_core.dart';
 part 'features/pronunciation/presentation/widgets/pronunciation_overlay_state_part_01.dart';
 part 'features/pronunciation/presentation/widgets/pronunciation_overlay_state_part_02.dart';
@@ -117,6 +126,7 @@ part 'features/writing/presentation/pages/writing_practice_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await glass.LiquidGlassWidgets.initialize();
 
   if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
     sqfliteFfiInit();

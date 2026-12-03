@@ -42,7 +42,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        AppText(
           'Đăng nhập để đồng bộ dữ liệu giữa các thiết bị.\n'
           'Hỗ trợ email, xác thực tài khoản và Google.',
           style: TextStyle(
@@ -82,7 +82,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // User info row
-        Container(
+        AppSurface(
           padding: EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.03),
@@ -93,7 +93,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(22),
-                child: Container(
+                child: AppSurface(
                   width: 44,
                   height: 44,
                   color: Color(0xff202634),
@@ -102,7 +102,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                           info.avatarUrl!,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) {
-                            return Icon(Icons.person_rounded, color: Color(0xff9ab9ff));
+                            return AppIcon(Icons.person_rounded, color: Color(0xff9ab9ff));
                           },
                           loadingBuilder: (context, child, loadingProgress) {
                             if (loadingProgress == null) return child;
@@ -118,7 +118,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                             );
                           },
                         )
-                      : Icon(Icons.person_rounded, color: Color(0xff9ab9ff)),
+                      : AppIcon(Icons.person_rounded, color: Color(0xff9ab9ff)),
                 ),
               ),
               SizedBox(width: 12),
@@ -126,7 +126,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       info.displayName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -136,7 +136,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                       ),
                     ),
                     SizedBox(height: 3),
-                    Text(
+                    AppText(
                       info.email,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -153,48 +153,6 @@ extension SettingsPageStateAuth on _SettingsPageState {
           ),
         ),
         SizedBox(height: 14),
-        // Sync + Logout buttons
-        Row(
-          children: [
-            Expanded(
-              child: this._actionButton(
-                text: accountSyncing ? 'Đang đồng bộ...' : 'Đồng bộ dữ liệu',
-                icon: Icons.sync_rounded,
-                color: Color(0xff8ee88b),
-                onTap: accountSyncing
-                    ? () {}
-                    : () => this._syncData(context),
-              ),
-            ),
-            SizedBox(width: 10),
-            Expanded(
-              child: this._actionButton(
-                text: accountSyncing ? 'Vui lòng chờ...' : 'Merge dữ liệu',
-                icon: Icons.merge_rounded,
-                color: Color(0xff9ab9ff),
-                onTap: accountSyncing
-                    ? () {}
-                    : () => this._syncData(context, merge: true),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: 10),
-        if (accountSyncing) ...[
-          SizedBox(
-            width: double.infinity,
-            child: this._actionButton(
-              text: 'Dừng đồng bộ',
-              icon: Icons.stop_circle_outlined,
-              color: Color(0xffff9f9f),
-              onTap: () {
-                SupabaseSyncService.instance.cancelActiveSync();
-                showAppToast(context, 'Đang dừng đồng bộ...');
-              },
-            ),
-          ),
-          SizedBox(height: 10),
-        ],
         SizedBox(
           width: double.infinity,
           child: this._actionButton(
@@ -242,7 +200,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                   ),
                 )
               else
-                Icon(
+                AppIcon(
                   succeeded == true
                       ? Icons.cloud_done_rounded
                       : Icons.cloud_off_rounded,
@@ -251,7 +209,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                 ),
               SizedBox(width: 9),
               Expanded(
-                child: Text(
+                child: AppText(
                   accountSyncing
                       ? 'Đang đồng bộ dữ liệu...'
                       : accountSyncMessage,
@@ -275,7 +233,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
               ),
             ),
             SizedBox(height: 7),
-            Text(
+            AppText(
               'Đang tải dữ liệu tài khoản từ máy chủ. Không đẩy toàn bộ dữ liệu local cũ lên.',
               style: TextStyle(
                 color: Color(0xff91a0bd),
@@ -286,7 +244,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
           ],
           if (!accountSyncing && accountSyncLogs.isNotEmpty) ...[
             SizedBox(height: 10),
-            Container(
+            AppSurface(
               width: double.infinity,
               padding: EdgeInsets.all(10),
               decoration: BoxDecoration(
@@ -400,18 +358,18 @@ extension SettingsPageStateAuth on _SettingsPageState {
     final passwordController = TextEditingController();
     String? errorMessage;
 
-    await showDialog(
+    await showAppDialog(
       context: ctx,
       barrierColor: Colors.black.withOpacity(0.55),
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            return Dialog(
+            return AppDialog(
               insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
               backgroundColor: Colors.transparent,
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: 460),
-                child: Container(
+                child: AppSurface(
                   padding: EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: Color(0xff07090d),
@@ -425,7 +383,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               isSignUp ? 'Đăng ký tài khoản' : 'Đăng nhập',
                               style: TextStyle(
                                 color: Color(0xfff8fbff),
@@ -436,7 +394,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(dialogContext),
-                            icon: Icon(
+                            icon: AppIcon(
                               Icons.close_rounded,
                               color: Color(0xff91a0bd),
                             ),
@@ -448,22 +406,22 @@ extension SettingsPageStateAuth on _SettingsPageState {
                         controller: emailController,
                         keyboardType: TextInputType.emailAddress,
                         style: TextStyle(
-                          color: Color(0xfff8fbff),
+                          color: AppColors.text,
                           fontWeight: FontWeight.w800,
                         ),
                         decoration: InputDecoration(
                           labelText: 'Email',
-                          labelStyle: TextStyle(color: Color(0xff91a0bd)),
+                          labelStyle: TextStyle(color: AiUiColors(AppColors.activeIsDark).muted),
                           filled: true,
-                          fillColor: Color(0xff000000),
-                          prefixIcon: Icon(
+                          fillColor: AppAppearance.controlFill,
+                          prefixIcon: AppIcon(
                             Icons.email_outlined,
-                            color: Color(0xff91a0bd),
+                            color: AiUiColors(AppColors.activeIsDark).muted,
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(
-                              color: Color(0xff202634),
+                              color: AiUiColors(AppColors.activeIsDark).border,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
@@ -480,22 +438,22 @@ extension SettingsPageStateAuth on _SettingsPageState {
                         controller: passwordController,
                         obscureText: true,
                         style: TextStyle(
-                          color: Color(0xfff8fbff),
+                          color: AppColors.text,
                           fontWeight: FontWeight.w800,
                         ),
                         decoration: InputDecoration(
                           labelText: 'Mật khẩu',
-                          labelStyle: TextStyle(color: Color(0xff91a0bd)),
+                          labelStyle: TextStyle(color: AiUiColors(AppColors.activeIsDark).muted),
                           filled: true,
-                          fillColor: Color(0xff000000),
-                          prefixIcon: Icon(
+                          fillColor: AppAppearance.controlFill,
+                          prefixIcon: AppIcon(
                             Icons.lock_outline_rounded,
-                            color: Color(0xff91a0bd),
+                            color: AiUiColors(AppColors.activeIsDark).muted,
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
                             borderSide: BorderSide(
-                              color: Color(0xff202634),
+                              color: AiUiColors(AppColors.activeIsDark).border,
                             ),
                           ),
                           focusedBorder: OutlineInputBorder(
@@ -509,7 +467,7 @@ extension SettingsPageStateAuth on _SettingsPageState {
                       ),
                       if (errorMessage != null) ...[
                         SizedBox(height: 10),
-                        Text(
+                        AppText(
                           errorMessage!,
                           style: TextStyle(
                             color: Colors.redAccent,
@@ -617,26 +575,26 @@ extension SettingsPageStateAuth on _SettingsPageState {
   Future<void> _syncData(BuildContext ctx, {bool merge = false}) async {
     if (accountSyncing) return;
     if (!merge) {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showAppDialog<bool>(
         context: ctx,
-        builder: (dialogContext) => AlertDialog(
-          title: Text('Thay thế dữ liệu local?'),
-          content: Text(
+        builder: (dialogContext) => AppAlertDialog(
+          title: AppText('Thay thế dữ liệu local?'),
+          content: AppText(
             'Đồng bộ chỉ tải dữ liệu từ máy chủ xuống. Toàn bộ học phần, thẻ, SRS và setting đồng bộ được đang có trên máy sẽ bị xóa và thay thế.\n\n'
             'Nếu muốn giữ dữ liệu local cũ, hãy chọn Merge dữ liệu.',
           ),
           actions: [
-            TextButton(
+            AppTextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text('Hủy'),
+              child: AppText('Hủy'),
             ),
-            ElevatedButton(
+            AppElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
               ),
-              child: Text('Xóa local và tải xuống'),
+              child: AppText('Xóa local và tải xuống'),
             ),
           ],
         ),
@@ -950,7 +908,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
     setState(() => _googleLoginBusy = false);
     if (error != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(error)),
+        SnackBar(content: AppText(error)),
       );
       return;
     }
@@ -973,12 +931,12 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
         _showOtpScreen = true;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Đã gửi lại mã OTP tới $email')),
+        SnackBar(content: AppText('Đã gửi lại mã OTP tới $email')),
       );
     } on AuthException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(widget.translateAuthError(error.message))),
+        SnackBar(content: AppText(widget.translateAuthError(error.message))),
       );
     }
   }
@@ -1032,7 +990,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
     final email = _pendingVerificationEmail!;
     return Theme(
       data: darkTheme,
-      child: Scaffold(
+      child: appScaffold(
         backgroundColor: Colors.black,
         body: SafeArea(
           child: Stack(
@@ -1052,7 +1010,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                           fit: BoxFit.cover,
                         ),
                         SizedBox(height: 18),
-                        Text(
+                        AppText(
                           'XÁC THỰC EMAIL',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -1063,7 +1021,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                           ),
                         ),
                         SizedBox(height: 12),
-                        Text(
+                        AppText(
                           'Nhập mã OTP $_signupEmailOtpLength số đã gửi tới\n$email',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -1080,7 +1038,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                         ),
                         if (_otpError != null) ...[
                           SizedBox(height: 12),
-                          Text(
+                          AppText(
                             _otpError!,
                             textAlign: TextAlign.center,
                             style: TextStyle(
@@ -1094,7 +1052,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                         SizedBox(
                           width: double.infinity,
                           height: 48,
-                          child: ElevatedButton(
+                          child: AppElevatedButton(
                             onPressed:
                                 _verifyingOtp ? null : _verifySignupOtp,
                             style: ElevatedButton.styleFrom(
@@ -1113,7 +1071,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                                       color: Colors.white,
                                     ),
                                   )
-                                : Text(
+                                : AppText(
                                     'XÁC THỰC',
                                     style: TextStyle(
                                       fontWeight: FontWeight.w900,
@@ -1122,12 +1080,12 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                           ),
                         ),
                         SizedBox(height: 8),
-                        TextButton.icon(
+                        AppTextButton.icon(
                           onPressed: _verifyingOtp
                               ? null
                               : _resendVerificationEmail,
-                          icon: Icon(Icons.mark_email_unread_rounded, size: 18),
-                          label: Text('Gửi lại mã OTP'),
+                          icon: AppIcon(Icons.mark_email_unread_rounded, size: 18),
+                          label: AppText('Gửi lại mã OTP'),
                           style: TextButton.styleFrom(
                             foregroundColor: Color(0xff9ab9ff),
                           ),
@@ -1150,7 +1108,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                             _otpError = null;
                           });
                         },
-                  icon: Icon(Icons.arrow_back_rounded, color: Colors.white),
+                  icon: AppIcon(Icons.arrow_back_rounded, color: Colors.white),
                 ),
               ),
             ],
@@ -1165,7 +1123,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
       padding: EdgeInsets.only(bottom: 10),
       child: Align(
         alignment: Alignment.centerRight,
-        child: TextButton.icon(
+        child: AppTextButton.icon(
           onPressed: _resendVerificationEmail,
           style: TextButton.styleFrom(
             foregroundColor: Color(0xff9ab9ff),
@@ -1173,8 +1131,8 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
-          icon: Icon(Icons.mark_email_unread_rounded, size: 18),
-          label: Text(
+          icon: AppIcon(Icons.mark_email_unread_rounded, size: 18),
+          label: AppText(
             'Gửi lại email',
             style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800),
           ),
@@ -1204,15 +1162,8 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    final darkTheme = ThemeData.dark().copyWith(
-      scaffoldBackgroundColor: Color(0xff000000),
-      colorScheme: ColorScheme.dark(
-        primary: Color(0xff4257ff),
-        secondary: Color(0xff9ab9ff),
-        surface: Color(0xff0b0d12),
-        error: Color(0xffff7f87),
-      ),
-    );
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    final darkTheme = AppUi.theme(context, AiUiColors(AppColors.activeIsDark));
 
     if (_showOtpScreen && _pendingVerificationEmail != null) {
       return _buildOtpVerificationScreen(darkTheme);
@@ -1223,7 +1174,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
       child: Stack(
         children: [
           FlutterLogin(
-            title: 'FLASH CARDS',
+            title: 'Studiphe',
             logo: AssetImage('assets/icon/app_icon.png'),
             initialAuthMode: widget.initialAuthMode,
             userType: LoginUserType.email,
@@ -1268,22 +1219,22 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
               providersTitleSecond: 'với',
             ),
             theme: LoginTheme(
-              primaryColor: Color(0xff000000),
-              pageColorLight: Color(0xff000000),
-              pageColorDark: Color(0xff000000),
+              primaryColor: AppAppearance.dark ? Colors.black : AppAppearance.lightPalette.first,
+              pageColorLight: AppAppearance.dark ? Colors.black : AppAppearance.lightPalette.first,
+              pageColorDark: AppAppearance.dark ? Colors.black : AppAppearance.lightPalette.first,
               accentColor: Color(0xff9ab9ff),
               errorColor: Color(0xffff7f87),
               switchAuthTextColor: Color(0xff9ab9ff),
               logoWidth: 0.42,
               titleStyle: TextStyle(
-                color: Color(0xfff8fbff),
+                color: AppColors.text,
                 fontSize: 30,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.5,
               ),
-              bodyStyle: TextStyle(color: Color(0xff91a0bd)),
+              bodyStyle: TextStyle(color: AiUiColors(AppAppearance.dark).muted),
               textFieldStyle: TextStyle(
-                color: Color(0xfff8fbff),
+                color: AppColors.text,
                 fontWeight: FontWeight.w700,
               ),
               buttonStyle: TextStyle(
@@ -1291,21 +1242,21 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                 fontWeight: FontWeight.w900,
               ),
               cardTheme: CardTheme(
-                color: Color(0xff0b0d12),
+                color: AppAppearance.menuFill,
                 surfaceTintColor: Colors.transparent,
                 elevation: 18,
                 margin: EdgeInsets.only(top: 12),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
-                  side: BorderSide(color: Color(0xff242b3a)),
+                  side: BorderSide(color: AiUiColors(AppAppearance.dark).border),
                 ),
               ),
               inputTheme: InputDecorationTheme(
                 filled: true,
-                fillColor: Color(0xff11151d),
-                labelStyle: TextStyle(color: Color(0xff91a0bd)),
+                fillColor: AppAppearance.controlFill,
+                labelStyle: TextStyle(color: AiUiColors(AppAppearance.dark).muted),
                 prefixIconColor: Color(0xff9ab9ff),
-                suffixIconColor: Color(0xff91a0bd),
+                suffixIconColor: AiUiColors(AppAppearance.dark).muted,
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(color: Color(0xff2a3342)),
@@ -1353,7 +1304,7 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
                 child: Center(
                   child: Tooltip(
                     message: 'Đăng nhập với Google',
-                    child: Material(
+                    child: AppMaterial(
                       color: Colors.transparent,
                       child: InkResponse(
                         onTap: _googleLoginBusy
@@ -1391,12 +1342,12 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
             left: 8,
             top: 8,
             child: SafeArea(
-              child: Material(
+              child: AppMaterial(
                 color: Colors.transparent,
                 child: IconButton(
                   tooltip: 'Quay lại',
                   onPressed: () => Navigator.pop(context, false),
-                  icon: Icon(Icons.arrow_back_rounded, color: Colors.white),
+                  icon: AppIcon(Icons.arrow_back_rounded, color: Colors.white),
                 ),
               ),
             ),
@@ -1472,6 +1423,7 @@ class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     final code = widget.controller.text;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -1486,7 +1438,7 @@ class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
                     _focusNode.hasFocus &&
                     index == code.length.clamp(0, _signupEmailOtpLength - 1);
                 return Expanded(
-                  child: Container(
+                  child: AppSurface(
                     height: 56,
                     margin: EdgeInsets.only(
                       right: index == _signupEmailOtpLength - 1 ? 0 : 5,
@@ -1502,7 +1454,7 @@ class _EmailOtpCodeFieldState extends State<_EmailOtpCodeField> {
                         width: isActive ? 1.5 : 1,
                       ),
                     ),
-                    child: Text(
+                    child: AppText(
                       index < code.length ? code[index] : '',
                       style: TextStyle(
                         color: Color(0xfff8fbff),
@@ -1553,7 +1505,7 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
   var saving = false;
   String? errorMessage;
 
-  await showDialog<void>(
+  await showAppDialog<void>(
     context: context,
     barrierDismissible: false,
     barrierColor: Colors.black87,
@@ -1564,12 +1516,12 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
             labelText: label,
             labelStyle: TextStyle(color: Color(0xff91a0bd)),
             filled: true,
-            fillColor: Color(0xff11151d),
+            fillColor: AppAppearance.controlFill,
             suffixIcon: IconButton(
               onPressed: () => setDialogState(
                 () => obscurePassword = !obscurePassword,
               ),
-              icon: Icon(
+              icon: AppIcon(
                 obscurePassword
                     ? Icons.visibility_rounded
                     : Icons.visibility_off_rounded,
@@ -1586,7 +1538,7 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
             ),
           );
 
-          return Dialog(
+          return AppDialog(
             backgroundColor: Color(0xff0b0d12),
             insetPadding: EdgeInsets.all(18),
             shape: RoundedRectangleBorder(
@@ -1601,7 +1553,7 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       'Đặt mật khẩu mới',
                       style: TextStyle(
                         color: Color(0xfff8fbff),
@@ -1610,7 +1562,7 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
                       ),
                     ),
                     SizedBox(height: 6),
-                    Text(
+                    AppText(
                       'Mật khẩu cần ít nhất 8 ký tự, gồm chữ và số.',
                       style: TextStyle(color: Color(0xff91a0bd)),
                     ),
@@ -1618,19 +1570,19 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
                     TextField(
                       controller: passwordController,
                       obscureText: obscurePassword,
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(color: AppColors.text),
                       decoration: decoration('Mật khẩu mới'),
                     ),
                     SizedBox(height: 12),
                     TextField(
                       controller: confirmController,
                       obscureText: obscurePassword,
-                      style: TextStyle(color: Colors.white),
+                      style: TextStyle(color: AppColors.text),
                       decoration: decoration('Nhập lại mật khẩu'),
                     ),
                     if (errorMessage != null) ...[
                       SizedBox(height: 10),
-                      Text(
+                      AppText(
                         errorMessage!,
                         style: TextStyle(color: Color(0xffff7f87)),
                       ),
@@ -1639,7 +1591,7 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
                     SizedBox(
                       width: double.infinity,
                       height: 48,
-                      child: ElevatedButton(
+                      child: AppElevatedButton(
                         onPressed: saving
                             ? null
                             : () async {
@@ -1701,7 +1653,7 @@ Future<void> showPasswordResetDialog(BuildContext context) async {
                                   color: Colors.white,
                                 ),
                               )
-                            : Text(
+                            : AppText(
                                 'CẬP NHẬT MẬT KHẨU',
                                 style: TextStyle(fontWeight: FontWeight.w900),
                               ),

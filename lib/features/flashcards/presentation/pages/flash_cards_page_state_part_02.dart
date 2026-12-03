@@ -223,7 +223,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
     }
 
     final deleteRequest = Object();
-    final result = await showDialog<Object?>(
+    final result = await showAppDialog<Object?>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.48),
       builder: (dialogContext) {
@@ -238,10 +238,10 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  AppText(
                     label.toUpperCase(),
                     style: TextStyle(
-                      color: Color(0xffe6e6f0),
+                      color: AppUi.of(context).text,
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.5,
@@ -254,24 +254,24 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                     maxLines: maxLines,
                     minLines: maxLines,
                     style: TextStyle(
-                      color: Color(0xffe6e6f0),
+                      color: AppUi.of(context).text,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                     ),
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Color(0xff1a1a2e),
+                      fillColor: AppAppearance.controlFill,
                       contentPadding: EdgeInsets.symmetric(
                         horizontal: 12,
                         vertical: 11,
                       ),
                       enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Color(0xff3c3c50)),
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppUi.of(context).border),
                       ),
                       focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Color(0xff5a78ff)),
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: AppUi.of(context).blue),
                       ),
                     ),
                   ),
@@ -286,8 +286,8 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
             }) {
               return Tooltip(
                 message: tooltip,
-                child: Material(
-                  color: Color(0x14ffffff),
+                child: AppMaterial(
+                  color: AppUi.of(context).border,
                   borderRadius: BorderRadius.circular(10),
                   child: InkWell(
                     onTap: isLoading ? null : onPressed,
@@ -302,7 +302,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                 height: 16,
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Color(0xff8fa2ff),
+                                  color: AppUi.of(context).blue,
                                 ),
                               )
                             : aiProviderIcon(size: 19),
@@ -313,16 +313,16 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
               );
             }
 
-            return Dialog(
+            return AppDialog(
               insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
               backgroundColor: Colors.transparent,
-              child: Container(
+              child: AppSurface(
                 constraints: BoxConstraints(maxWidth: 560),
                 padding: EdgeInsets.fromLTRB(22, 22, 22, 18),
                 decoration: BoxDecoration(
-                  color: Color(0xff141428),
-                  borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: Color(0x405a78ff)),
+                  color: AppUi.of(context).panel,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: AppUi.of(context).border),
                   boxShadow: [
                     BoxShadow(
                       color: Color(0x8c000000),
@@ -339,10 +339,10 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               "Chỉnh sửa thẻ",
                               style: TextStyle(
-                                color: Color(0xffe6e6f0),
+                                color: AppUi.of(context).text,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -359,9 +359,9 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                               isDialogOpen = false;
                               Navigator.pop(dialogContext);
                             },
-                            icon: Icon(
+                            icon: AppIcon(
                               Icons.close_rounded,
-                              color: Color(0xffe6e6f0),
+                              color: AppUi.of(context).text,
                               size: 18,
                             ),
                           ),
@@ -388,20 +388,20 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                         SizedBox(height: 12),
                         Row(
                           children: [
-                            Text(
+                            AppText(
                               'NGHĨA GỢI Ý TỪ GEMINI',
                               style: TextStyle(
-                                color: Color(0xffe6e6f0),
+                                color: AppUi.of(context).text,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.5,
                               ),
                             ),
                             Spacer(),
-                            Text(
+                            AppText(
                               'Bấm + để thêm',
                               style: TextStyle(
-                                color: Color(0xff969bb2),
+                                color: AppUi.of(context).muted,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -412,12 +412,12 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                         ...meaningSuggestions.map((suggestion) {
                           return Padding(
                             padding: EdgeInsets.only(bottom: 7),
-                            child: Container(
+                            child: AppSurface(
                               padding: EdgeInsets.only(left: 12),
                               decoration: BoxDecoration(
-                                color: Color(0xff1a1a2e),
+                                color: AppUi.of(context).panel2,
                                 borderRadius: BorderRadius.circular(11),
-                                border: Border.all(color: Color(0xff3c3c50)),
+                                border: Border.all(color: AppUi.of(context).border),
                               ),
                               child: Row(
                                 children: [
@@ -425,7 +425,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                     child: SelectableText(
                                       suggestion,
                                       style: TextStyle(
-                                        color: Color(0xffe6e6f0),
+                                        color: AppUi.of(context).text,
                                         fontSize: 13,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -468,9 +468,9 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                                 .toList(growable: false);
                                       });
                                     },
-                                    icon: Icon(
+                                    icon: AppIcon(
                                       Icons.add_rounded,
-                                      color: Color(0xff8fa2ff),
+                                      color: AppUi.of(context).blue,
                                       size: 21,
                                     ),
                                   ),
@@ -482,23 +482,23 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                       ],
                       if (pronunciationSuggestion != null) ...[
                         SizedBox(height: 5),
-                        Divider(color: Color(0xff3c3c50), height: 20),
+                        Divider(color: AppUi.of(context).border, height: 20),
                         Row(
                           children: [
-                            Text(
+                            AppText(
                               'PHIÊN ÂM GỢI Ý TỪ GEMINI',
                               style: TextStyle(
-                                color: Color(0xffe6e6f0),
+                                color: AppUi.of(context).text,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 letterSpacing: 0.5,
                               ),
                             ),
                             Spacer(),
-                            Text(
+                            AppText(
                               'Bấm + để thêm',
                               style: TextStyle(
-                                color: Color(0xff969bb2),
+                                color: AppUi.of(context).muted,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -506,12 +506,12 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                           ],
                         ),
                         SizedBox(height: 7),
-                        Container(
+                        AppSurface(
                           padding: EdgeInsets.only(left: 12),
                           decoration: BoxDecoration(
-                            color: Color(0xff1a1a2e),
+                            color: AppUi.of(context).panel2,
                             borderRadius: BorderRadius.circular(11),
-                            border: Border.all(color: Color(0xff3c3c50)),
+                            border: Border.all(color: AppUi.of(context).border),
                           ),
                           child: Row(
                             children: [
@@ -519,7 +519,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                 child: SelectableText(
                                   pronunciationSuggestion!,
                                   style: TextStyle(
-                                    color: Color(0xffe6e6f0),
+                                    color: AppUi.of(context).text,
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -539,9 +539,9 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                     pronunciationSuggestion = null;
                                   });
                                 },
-                                icon: Icon(
+                                icon: AppIcon(
                                   Icons.add_rounded,
-                                  color: Color(0xff8fa2ff),
+                                  color: AppUi.of(context).blue,
                                   size: 21,
                                 ),
                               ),
@@ -562,10 +562,10 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                       ),
                       if (geminiErrorText != null) ...[
                         SizedBox(height: 10),
-                        Text(
+                        AppText(
                           geminiErrorText!,
                           style: TextStyle(
-                            color: Color(0xffffb4ab),
+                            color: AppUi.of(context).red,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
@@ -573,7 +573,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                       ],
                       if (errorText != null) ...[
                         SizedBox(height: 10),
-                        Text(
+                        AppText(
                           errorText!,
                           style: TextStyle(
                             color: Color(0xffb3261e),
@@ -584,24 +584,24 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                       SizedBox(height: 18),
                       Row(
                         children: [
-                          OutlinedButton.icon(
+                          AppOutlinedButton.icon(
                             onPressed: () {
                               isDialogOpen = false;
                               Navigator.pop(dialogContext, deleteRequest);
                             },
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: Color(0xffff8a80),
+                              foregroundColor: AppUi.of(context).red,
                               padding: EdgeInsets.symmetric(
                                 horizontal: 14,
                                 vertical: 10,
                               ),
                               side: BorderSide(color: Color(0x99ff5252)),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            icon: Icon(Icons.delete_outline_rounded, size: 18),
-                            label: Text(
+                            icon: AppIcon(Icons.delete_outline_rounded, size: 18),
+                            label: AppText(
                               "Xóa",
                               style: TextStyle(
                                 fontSize: 12,
@@ -610,24 +610,24 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                             ),
                           ),
                           Spacer(),
-                          OutlinedButton(
+                          AppOutlinedButton(
                             onPressed: () {
                               isDialogOpen = false;
                               Navigator.pop(dialogContext);
                             },
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: Color(0xffe6e6f0),
-                              backgroundColor: Color(0x14ffffff),
+                              foregroundColor: AppUi.of(context).text,
+                              backgroundColor: AppUi.of(context).panel2,
                               padding: EdgeInsets.symmetric(
                                 horizontal: 18,
                                 vertical: 10,
                               ),
-                              side: BorderSide(color: Color(0x1affffff)),
+                              side: BorderSide(color: AppUi.of(context).border),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: Text(
+                            child: AppText(
                               "Hủy",
                               style: TextStyle(
                                 fontSize: 12,
@@ -636,7 +636,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                             ),
                           ),
                           SizedBox(width: 10),
-                          ElevatedButton(
+                          AppElevatedButton(
                             onPressed: () {
                                 final term = termController.text.trim();
                                 final definition = definitionController.text
@@ -670,7 +670,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                                 );
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xff3e5cff),
+                              backgroundColor: AppUi.primary,
                               foregroundColor: Colors.white,
                               padding: EdgeInsets.symmetric(
                                 horizontal: 28,
@@ -678,10 +678,10 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                               ),
                               elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: Text(
+                            child: AppText(
                               "Lưu",
                               style: TextStyle(
                                 fontSize: 12,

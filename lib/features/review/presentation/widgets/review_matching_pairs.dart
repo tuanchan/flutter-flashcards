@@ -3,7 +3,11 @@ part of flutterflashcard_main;
 extension ReviewPracticeMatchingPairs on _ReviewPracticePageState {
   Future<void> _handleMatchPairTap(_MatchPairTile tile) async {
     if (_finished || _matchedPairCardIds.contains(tile.cardId)) return;
-    if (_wrongMatchPairTileIds.contains(tile.tileId)) return;
+    // Error feedback is visual; it must not discard the next attempt.
+    if (_wrongMatchPairTileIds.isNotEmpty) {
+      _matchFeedbackRevision++;
+      setState(() => _wrongMatchPairTileIds.clear());
+    }
 
     final selectedId = _selectedMatchPairTileId;
     if (selectedId == null) {
@@ -24,6 +28,7 @@ extension ReviewPracticeMatchingPairs on _ReviewPracticePageState {
     final isMatch = first.cardId == tile.cardId && first.isTerm != tile.isTerm;
 
     if (!isMatch) {
+      final revision = ++_matchFeedbackRevision;
       setState(() {
         _selectedMatchPairTileId = null;
         _wrongMatchPairTileIds
@@ -32,7 +37,7 @@ extension ReviewPracticeMatchingPairs on _ReviewPracticePageState {
           ..add(tile.tileId);
       });
       Future.delayed(Duration(milliseconds: 420), () {
-        if (!mounted) return;
+        if (!mounted || revision != _matchFeedbackRevision) return;
         setState(() {
           _wrongMatchPairTileIds.clear();
         });
@@ -55,18 +60,15 @@ extension ReviewPracticeMatchingPairs on _ReviewPracticePageState {
       }
     });
 
-    await this._recordStudyResult(
-      card: card,
-      answerText: '${first.text} = ${tile.text}',
-      isCorrect: true,
-    );
-
+    // Capture this completion before asynchronous storage or another tap.
+    final completedTiles = _matchPairTiles;
+    final completedSession = _finished;
     const pairsPerPage = 6;
     final nextPageIndex = _matchedPairCardIds.length ~/ pairsPerPage;
     final isPageComplete = _matchedPairCardIds.length % pairsPerPage == 0;
 
     Future.delayed(Duration(milliseconds: 620), () {
-      if (!mounted) return;
+      if (!mounted || !identical(completedTiles, _matchPairTiles)) return;
       setState(() {
         if (_finished) {
           // Do nothing, session completes below
@@ -76,14 +78,19 @@ extension ReviewPracticeMatchingPairs on _ReviewPracticePageState {
       });
     });
 
-    if (_finished) {
+    await this._recordStudyResult(
+      card: card,
+      answerText: '${first.text} = ${tile.text}',
+      isCorrect: true,
+    );
+    if (completedSession) {
       await this._finishStudySession();
     }
   }
 
   Widget _buildMatchingPairsMode() {
     return ColoredBox(
-      color: Colors.black,
+      color: Colors.transparent,
       child: SafeArea(
         top: false,
         child: Padding(
@@ -95,23 +102,13 @@ extension ReviewPracticeMatchingPairs on _ReviewPracticePageState {
                 builder: (context, constraints) {
                   final columns = constraints.maxWidth < 700 ? 3 : 4;
                   final gap = constraints.maxWidth < 700 ? 6.0 : 12.0;
-                  final rows = math.max(
-                    1,
-                    (_matchPairTiles.length / columns).ceil(),
-                  );
-                  final tileWidth =
-                      (constraints.maxWidth - gap * (columns - 1)) / columns;
-                  final fittingHeight =
-                      (constraints.maxHeight - gap * (rows - 1)) / rows;
-                  final tileHeight = math.max(94.0, fittingHeight);
-
                   return GridView.builder(
                     padding: EdgeInsets.zero,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: columns,
                       crossAxisSpacing: gap,
                       mainAxisSpacing: gap,
-                      childAspectRatio: tileWidth / tileHeight,
+                      childAspectRatio: 1,
                     ),
                     itemCount: _matchPairTiles.length,
                     itemBuilder: (context, index) {
@@ -146,7 +143,7 @@ class _MatchPairTileWidget extends StatefulWidget {
   final bool wrong;
   final VoidCallback? onTap;
 
-  const _MatchPairTileWidget({
+  _MatchPairTileWidget({
     Key? key,
     required this.tile,
     required this.selected,
@@ -169,20 +166,21 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
   void initState() {
     super.initState();
     _shakeController = AnimationController(
-      duration: const Duration(milliseconds: 400),
+      duration: Duration(milliseconds: 400),
       vsync: this,
     );
-    _shakeAnimation = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),
-      TweenSequenceItem(tween: Tween(begin: -8.0, end: 8.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 8.0, end: -6.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -6.0, end: 6.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 6.0, end: -4.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: -4.0, end: 4.0), weight: 2),
-      TweenSequenceItem(tween: Tween(begin: 4.0, end: 0.0), weight: 1),
-    ]).animate(
-      CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut),
-    );
+    _shakeAnimation =
+        TweenSequence<double>([
+          TweenSequenceItem(tween: Tween(begin: 0.0, end: -8.0), weight: 1),
+          TweenSequenceItem(tween: Tween(begin: -8.0, end: 8.0), weight: 2),
+          TweenSequenceItem(tween: Tween(begin: 8.0, end: -6.0), weight: 2),
+          TweenSequenceItem(tween: Tween(begin: -6.0, end: 6.0), weight: 2),
+          TweenSequenceItem(tween: Tween(begin: 6.0, end: -4.0), weight: 2),
+          TweenSequenceItem(tween: Tween(begin: -4.0, end: 4.0), weight: 2),
+          TweenSequenceItem(tween: Tween(begin: 4.0, end: 0.0), weight: 1),
+        ]).animate(
+          CurvedAnimation(parent: _shakeController, curve: Curves.easeInOut),
+        );
   }
 
   @override
@@ -190,6 +188,8 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
     super.didUpdateWidget(oldWidget);
     if (widget.wrong && !oldWidget.wrong) {
       _shakeController.forward(from: 0.0);
+    } else if (!widget.wrong && oldWidget.wrong) {
+      _shakeController.reset();
     }
   }
 
@@ -201,13 +201,12 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     final tile = widget.tile;
     final active = widget.selected || widget.wrong;
     final canWrapAtSpaces = RegExp(r'\s').hasMatch(tile.text.trim());
     final fontSize = tile.isTerm
-        ? (tile.text.length > 14
-              ? 17.0
-              : (tile.text.length > 7 ? 22.0 : 28.0))
+        ? (tile.text.length > 14 ? 17.0 : (tile.text.length > 7 ? 22.0 : 28.0))
         : (tile.text.length > 32
               ? 12.0
               : (tile.text.length > 18 ? 15.0 : 20.0));
@@ -223,6 +222,7 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
         if (_hovered) setState(() => _hovered = false);
       },
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
         child: AnimatedBuilder(
           animation: _shakeAnimation,
@@ -243,14 +243,20 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
               scale: widget.matched ? 0.88 : 1,
               duration: Duration(milliseconds: 180),
               curve: Curves.easeOut,
-              child: AnimatedContainer(
+              child: AppReviewAnimatedSurface(
                 duration: Duration(milliseconds: 120),
                 curve: Curves.easeOut,
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: BoxDecoration(
                   color: active
                       ? Color(0xff4257ff)
-                      : (_hovered ? Color(0xff3a4154) : Color(0xff2f3545)),
+                      : (_hovered
+                            ? (AppAppearance.dark
+                                  ? Color(0xff3a4154)
+                                  : AiUiColors(false).panel2)
+                            : (AppAppearance.dark
+                                  ? Color(0xff2f3545)
+                                  : AiUiColors(false).panel2)),
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: active
                       ? [
@@ -267,13 +273,15 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (tile.subText.trim().isNotEmpty) ...[
-                        Text(
+                        AppText(
                           tile.subText,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white70,
+                            color: (AppAppearance.dark
+                                ? Colors.white70
+                                : AppAppearance.lightMuted),
                             fontWeight: FontWeight.w400,
                             fontSize: 10,
                           ),
@@ -281,13 +289,15 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
                         SizedBox(height: 3),
                       ],
                       if (canWrapAtSpaces)
-                        Text(
+                        AppText(
                           tile.text,
                           maxLines: 5,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Colors.white,
+                            color: (AppAppearance.dark
+                                ? Colors.white
+                                : AppAppearance.lightText),
                             fontWeight: FontWeight.w400,
                             fontSize: fontSize,
                             height: 1.2,
@@ -303,7 +313,9 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
                                 )
                                 .trim();
                             final baseStyle = TextStyle(
-                              color: Colors.white,
+                              color: (AppAppearance.dark
+                                  ? Colors.white
+                                  : AppAppearance.lightText),
                               fontWeight: FontWeight.w400,
                               fontSize: fontSize,
                               height: 1.2,
@@ -320,15 +332,16 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
                             final availableWidth = constraints.maxWidth.isFinite
                                 ? constraints.maxWidth
                                 : 100.0;
-                            final fittedFontSize = painter.width > availableWidth
+                            final fittedFontSize =
+                                painter.width > availableWidth
                                 ? (fontSize * availableWidth / painter.width)
-                                    .clamp(9.0, fontSize)
-                                    .toDouble()
+                                      .clamp(9.0, fontSize)
+                                      .toDouble()
                                 : fontSize;
 
                             return SizedBox(
                               width: availableWidth,
-                              child: Text(
+                              child: AppText(
                                 singleLineText,
                                 maxLines: 1,
                                 softWrap: false,

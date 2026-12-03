@@ -23,9 +23,9 @@ final class ShareViewController: UIViewController, UIDocumentPickerDelegate {
     preview.heightAnchor.constraint(equalToConstant: 240).isActive = true
     status.numberOfLines = 0
     status.text = sharedRoot == nil
-      ? "Lưu TXT vào Tệp, sau đó mở tệp bằng Flash Cards để nhập. Bạn có thể sửa tên và nội dung trước khi lưu."
-      : "Chọn ngôn ngữ, sửa tên và nội dung. Mở Flash Cards để xem trước định dạng và xác nhận nhập."
-    save.setTitle(sharedRoot == nil ? "Lưu TXT vào Tệp" : "Lưu để nhập trong Flash Cards", for: .normal)
+      ? "Lưu TXT vào Tệp, sau đó mở tệp bằng Studiphe để nhập. Bạn có thể sửa tên và nội dung trước khi lưu."
+      : "Chọn ngôn ngữ, sửa tên và nội dung. Mở Studiphe để xem trước định dạng và xác nhận nhập."
+    save.setTitle(sharedRoot == nil ? "Lưu TXT vào Tệp" : "Lưu để nhập trong Studiphe", for: .normal)
     save.isEnabled = false
     save.addTarget(self, action: #selector(store), for: .touchUpInside)
     let cancel = UIButton(type: .system)
@@ -84,7 +84,7 @@ final class ShareViewController: UIViewController, UIDocumentPickerDelegate {
         }
         DispatchQueue.main.async {
           guard let text = text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            self.status.text = error?.localizedDescription ?? "Không đọc được TXT UTF-8/UTF-16 (tối đa 10 MB). Hãy lưu tệp vào Tệp rồi mở bằng Flash Cards."
+            self.status.text = error?.localizedDescription ?? "Không đọc được TXT UTF-8/UTF-16 (tối đa 10 MB). Hãy lưu tệp vào Tệp rồi mở bằng Studiphe."
             return
           }
           self.preview.text = text
@@ -112,7 +112,7 @@ final class ShareViewController: UIViewController, UIDocumentPickerDelegate {
       let names = ["Tiếng Anh (English)", "Tiếng Trung Phồn thể (Traditional Chinese)", "Tiếng Nhật (Japanese)", "Tiếng Hàn (Korean)"]
       let payload = ["name": titleField.text ?? "Import TXT", "content": text, "language": names[language.selectedSegmentIndex]]
       try JSONSerialization.data(withJSONObject: payload).write(to: directory.appendingPathComponent(UUID().uuidString + ".json"), options: .atomic)
-      status.text = "Đã lưu. Mở Flash Cards để xem trước định dạng và nhập thẻ."
+      status.text = "Đã lưu. Mở Studiphe để xem trước định dạng và nhập thẻ."
       save.isEnabled = false
     } catch { status.text = "Không lưu được TXT: \(error.localizedDescription)" }
   }
@@ -133,7 +133,7 @@ final class ShareViewController: UIViewController, UIDocumentPickerDelegate {
   }
 
   func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-    status.text = "Đã xuất TXT. Trong Tệp, mở tệp vừa lưu bằng Flash Cards để chọn ngôn ngữ và nhập thẻ."
+    status.text = "Đã xuất TXT. Trong Tệp, mở tệp vừa lưu bằng Studiphe để chọn ngôn ngữ và nhập thẻ."
     removeExport()
   }
 

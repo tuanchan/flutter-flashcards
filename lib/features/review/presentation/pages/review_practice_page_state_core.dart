@@ -2,6 +2,9 @@ part of flutterflashcard_main;
 
 class _ReviewPracticePageState extends State<ReviewPracticePage> {
   final Map<int, GlobalKey> _questionKeys = {};
+  final Map<String, GlobalKey> _listeningChipKeys = {};
+  final Set<String> _flyingListeningChips = {};
+  final Set<OverlayEntry> _listeningChipOverlays = {};
 
   List<StudyCardItem> _cards = [];
   List<StudyCardItem> _quizCards = [];
@@ -11,6 +14,7 @@ class _ReviewPracticePageState extends State<ReviewPracticePage> {
   Map<int, String> _selectedAnswerMap = {};
   Map<int, String> _geminiTextFeedbackMap = {};
   List<_MatchPairTile> _matchPairTiles = [];
+  int _matchFeedbackRevision = 0;
   int? _selectedMatchPairTileId;
   final Set<int> _matchedPairCardIds = {};
   final Set<int> _wrongMatchPairTileIds = {};
@@ -29,6 +33,12 @@ class _ReviewPracticePageState extends State<ReviewPracticePage> {
   int _questionLimit = 0;
   int _currentEssayIndex = 0;
   int? _studySessionId;
+  final Map<int, int> _studySessionIdsByCourse = {};
+  final Map<int, String> _courseLanguages = {};
+  bool get _isBatchReview => (widget.courseIds?.length ?? 0) > 1;
+  String _languageForCard(StudyCardItem card) =>
+      _courseLanguages[card.courseId] ?? widget.courseLanguageCode;
+
   String? _selectedListeningAnswer;
   bool _isPlayingListeningAudio = false;
   bool _studySessionFinished = true;
@@ -54,8 +64,7 @@ class _ReviewPracticePageState extends State<ReviewPracticePage> {
             ? _cards.length
             : _questionLimit.clamp(1, _cards.length).toInt())
       : (_total == 0 ? _cards.length : _total);
-  bool get _usesGeminiTextGrading =>
-      _essay && !_multipleChoice && !_listening;
+  bool get _usesGeminiTextGrading => _essay && !_multipleChoice && !_listening;
 
   String _geminiTextResultScript = '';
 
@@ -67,21 +76,23 @@ class _ReviewPracticePageState extends State<ReviewPracticePage> {
   @override
   void initState() {
     super.initState();
-    _learningSyncPause =
-        SupabaseSyncService.instance.pauseSyncWhileLearning();
+    _learningSyncPause = SupabaseSyncService.instance.pauseSyncWhileLearning();
     this._loadCards();
   }
 
   @override
   void dispose() {
+    for (final entry in _listeningChipOverlays) {
+      entry.remove();
+      entry.dispose();
+    }
+    _listeningChipOverlays.clear();
     final finishFuture = this._finishStudySession();
     unawaited(finishFuture.whenComplete(_learningSyncPause.release));
     _matchTimer?.cancel();
     _matchTimer = null;
     // Review screens remain portrait on mobile, including matching pairs.
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     _essayController.dispose();
     _mcScrollController.dispose();
     super.dispose();
@@ -133,6 +144,12 @@ class _ReviewPracticePageState extends State<ReviewPracticePage> {
 
   @override
   Widget build(BuildContext context) {
-    return this._buildReviewPracticePagePage(context);
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppRefreshFrame(
+      onRefresh: () => Future<void>.sync(() {
+        if (mounted) setState(() {});
+      }),
+      child: this._buildReviewPracticePagePage(context),
+    );
   }
 }

@@ -473,6 +473,7 @@ void showAppToast(
 }) {
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
+  final toastColors = AppUi.of(context);
 
   _removeActiveAppToast?.call();
   _activeAppToastEntry = null;
@@ -495,6 +496,7 @@ void showAppToast(
       text: text,
       icon: icon,
       duration: duration,
+      colors: toastColors,
       onDismissed: removeEntry,
     ),
   );
@@ -506,12 +508,14 @@ void showAppToast(
 
 
 class _SlideToast extends StatefulWidget {
+  final AiUiColors colors;
   final String text;
   final IconData? icon;
   final Duration duration;
   final VoidCallback onDismissed;
 
   _SlideToast({
+    required this.colors,
     required this.text,
     required this.icon,
     required this.duration,

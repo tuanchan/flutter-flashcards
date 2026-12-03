@@ -59,24 +59,24 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
     final card = currentCard;
     if (card == null) return;
 
-    final confirm = await showDialog<bool>(
+    final confirm = await showAppDialog<bool>(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          title: Text("Xóa thẻ"),
-          content: Text("Xóa thẻ \"${card.term}\"?"),
+        return AppAlertDialog(
+          title: AppText("Xóa thẻ"),
+          content: AppText("Xóa thẻ \"${card.term}\"?"),
           actions: [
-            TextButton(
+            AppTextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text("Hủy"),
+              child: AppText("Hủy"),
             ),
-            ElevatedButton(
+            AppElevatedButton(
               onPressed: () => Navigator.pop(dialogContext, true),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.red,
                 foregroundColor: Colors.white,
               ),
-              child: Text("Xóa"),
+              child: AppText("Xóa"),
             ),
           ],
         );
@@ -144,7 +144,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
 
 
   Widget buildTopBar() {
-    return Container(
+    return AppSurface(
       height: 44,
       padding: EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
@@ -155,31 +155,31 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
       ),
       child: Row(
         children: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(context, {'courseId': selectedCourseId}),
             style: TextButton.styleFrom(
-              foregroundColor: Color(0xfff8fafc),
+              foregroundColor: AppUi.of(context).text,
               padding: EdgeInsets.symmetric(horizontal: 6),
               minimumSize: Size(0, 32),
               textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
-            child: Text('← Trang chủ'),
+            child: AppText('← Trang chủ'),
           ),
           Spacer(),
-          TextButton(
+          AppTextButton(
             onPressed: () {
               setState(() => flashcardTableVisible = false);
             },
             style: TextButton.styleFrom(
               foregroundColor: flashcardTableVisible
                   ? Color(0xff8f96aa)
-                  : Color(0xffffffff),
+                  : AppUi.of(context).text,
               padding: EdgeInsets.symmetric(horizontal: 8),
               textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
             ),
-            child: Text('Học thẻ'),
+            child: AppText('Học thẻ'),
           ),
-          TextButton(
+          AppTextButton(
             onPressed: () {
               setState(() {
                 flashcardTableVisible = true;
@@ -188,12 +188,12 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
             },
             style: TextButton.styleFrom(
               foregroundColor: flashcardTableVisible
-                  ? Color(0xffffffff)
+                  ? AppUi.of(context).text
                   : Color(0xff8f96aa),
               padding: EdgeInsets.symmetric(horizontal: 8),
               textStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
             ),
-            child: Text('Bảng'),
+            child: AppText('Bảng'),
           ),
         ],
       ),
@@ -205,16 +205,16 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
     return Center(
       child: Padding(
         padding: EdgeInsets.all(22),
-        child: Container(
+        child: AppSurface(
           width: double.infinity,
           padding: EdgeInsets.all(22),
           decoration: BoxDecoration(
-            color: AppColors.panel,
+            color: AppUi.of(context).panel,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: AppColors.border, width: 1.5),
+            border: Border.all(color: AppUi.of(context).border, width: 1.5),
             boxShadow: [
               BoxShadow(
-                color: AppColors.border,
+                color: AppUi.of(context).border,
                 offset: Offset(0, 8),
                 blurRadius: 0,
               ),
@@ -223,23 +223,23 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.style_outlined, size: 54, color: AppColors.border),
+              AppIcon(Icons.style_outlined, size: 54, color: AppUi.of(context).border),
               SizedBox(height: 14),
-              Text(
+              AppText(
                 title,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.text,
+                  color: AppUi.of(context).text,
                   fontSize: 22,
                   fontWeight: FontWeight.w900,
                 ),
               ),
               SizedBox(height: 8),
-              Text(
+              AppText(
                 message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: AppColors.muted,
+                  color: AppUi.of(context).muted,
                   fontSize: 15,
                   height: 1.35,
                 ),
@@ -354,7 +354,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
         final progressDragKnown = cardDragDx > 0;
         final progressDragColor = progressDragKnown
             ? AppColors.green
-            : AppColors.red;
+            : AppUi.of(context).red;
         final progressDragText = progressDragKnown ? 'Đã thuộc' : 'Chưa thuộc';
 
         return GestureDetector(
@@ -430,7 +430,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
                   this.buildFlipCardFace(card),
                   if (showProgressDragState)
                     IgnorePointer(
-                      child: Container(
+                      child: AppSurface(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
@@ -454,7 +454,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
                   if (showProgressDragState)
                     IgnorePointer(
                       child: Center(
-                        child: Text(
+                        child: AppText(
                           progressDragText,
                           style: TextStyle(
                             color: progressDragKnown

@@ -170,7 +170,7 @@ class ChatGptAuth {
           request.response.write('Invalid callback.');
         } else {
           request.response.write(
-            '<meta name="viewport" content="width=device-width"><p>Đã nhận phản hồi. Bạn có thể quay lại Flash Cards.</p>',
+            '<meta name="viewport" content="width=device-width"><p>Đã nhận phản hồi. Bạn có thể quay lại Studiphe.</p>',
           );
           if (!callback.isCompleted) callback.complete(parameters);
         }
@@ -178,7 +178,7 @@ class ChatGptAuth {
       });
       final url = Uri.https('auth.openai.com', '/api/accounts/authorize', {
         'client_id': old?['clientId'] ?? 'dynamic_agent_client',
-        if (old == null) 'agent_name_hint': 'Flash Cards',
+        if (old == null) 'agent_name_hint': 'Studiphe',
         'ext_agent_host_id': host,
         'response_type': 'code',
         'redirect_uri': redirect,

@@ -99,7 +99,7 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
     final available = await settings();
     if (!available.configured) {
       throw const FormatException(
-        'Chạy setup_speech.bat của Flash Cards để cài bộ chấm Pronunciada.',
+        'Chạy setup_speech.bat của Studiphe để cài bộ chấm Pronunciada.',
       );
     }
     if (Platform.isIOS && language == 'en') await EnglishPronunciationTargets.load();
@@ -168,7 +168,7 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
       final python = _python();
       if (!await python.exists()) {
         throw const FormatException(
-          'Chạy setup_speech.bat của Flash Cards để cài bộ chấm miễn phí.',
+          'Chạy setup_speech.bat của Studiphe để cài bộ chấm miễn phí.',
         );
       }
       final directory = await getTemporaryDirectory();

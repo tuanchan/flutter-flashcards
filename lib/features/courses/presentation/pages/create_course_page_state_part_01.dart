@@ -2,32 +2,30 @@ part of flutterflashcard_main;
 
 extension CreateCoursePageStatePart01 on _CreateCoursePageState {
   Widget _buildCreateCoursePagePage(BuildContext context) {
-    const background = Color(0xff05070b);
-    const panel = Color(0xff0b0d12);
-    const border = Color(0xff242a36);
-    const text = Color(0xfff8fbff);
-    const muted = Color(0xffa8b6d6);
+    final background = AiUiColors.of(context).panel;
+    final panel = AiUiColors.of(context).panel;
+    final border = AiUiColors.of(context).border;
+    final text = AiUiColors.of(context).text;
+    final muted = AiUiColors.of(context).muted;
 
-    return Scaffold(
+    return appScaffold(
       backgroundColor: background,
       body: SafeArea(
         child: Column(
           children: [
-            Container(
+            AppSurface(
               height: 64,
               padding: EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
                 color: Color(0xff090b0f),
-                border: Border(
-                  bottom: BorderSide(color: border),
-                ),
+                border: Border(bottom: BorderSide(color: border)),
               ),
               child: Row(
                 children: [
-                  TextButton.icon(
+                  AppTextButton.icon(
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.arrow_back_rounded, size: 18),
-                    label: Text('Trang chủ'),
+                    icon: AppIcon(Icons.arrow_back_rounded, size: 18),
+                    label: AppText('Trang chủ'),
                     style: TextButton.styleFrom(
                       foregroundColor: text,
                       padding: EdgeInsets.symmetric(horizontal: 8),
@@ -35,10 +33,10 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                     ),
                   ),
                   SizedBox(width: 14),
-                  Container(width: 1, height: 24, color: border),
+                  AppSurface(width: 1, height: 24, color: border),
                   SizedBox(width: 14),
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       'Tạo học phần',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -78,13 +76,15 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Expanded(child: this._buildCourseTitleField()),
+                                  Expanded(
+                                    child: this._buildCourseTitleField(),
+                                  ),
                                   SizedBox(width: 12),
                                   this._buildCreateCourseActions(),
                                 ],
                               ),
                             SizedBox(height: 22),
-                            Text(
+                            AppText(
                               'NHẬP DỮ LIỆU (COPY PASTE TỪ WORD/EXCEL/GOOGLE DOCS...)',
                               style: TextStyle(
                                 color: text,
@@ -94,7 +94,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                               ),
                             ),
                             SizedBox(height: 9),
-                            Container(
+                            AppSurface(
                               height: compact ? 310 : 360,
                               decoration: BoxDecoration(
                                 color: panel,
@@ -131,11 +131,11 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                                 final columns = options.maxWidth >= 980
                                     ? 3
                                     : options.maxWidth >= 620
-                                        ? 2
-                                        : 1;
+                                    ? 2
+                                    : 1;
                                 final cardWidth =
                                     (options.maxWidth - ((columns - 1) * 14)) /
-                                        columns;
+                                    columns;
                                 return Wrap(
                                   spacing: 14,
                                   runSpacing: 14,
@@ -164,7 +164,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                             Row(
                               key: _createCoursePreviewKey,
                               children: [
-                                Text(
+                                AppText(
                                   'XEM TRƯỚC',
                                   style: TextStyle(
                                     color: text,
@@ -173,7 +173,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                                   ),
                                 ),
                                 SizedBox(width: 10),
-                                Text(
+                                AppText(
                                   '${previewItems.length} thẻ',
                                   style: TextStyle(
                                     color: muted,
@@ -199,7 +199,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
   }
 
   Widget _buildCourseTitleField() {
-    return Container(
+    return AppSurface(
       height: 52,
       decoration: BoxDecoration(
         color: Color(0xff0b0d12),
@@ -210,7 +210,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
         controller: titleController,
         maxLength: 80,
         style: TextStyle(
-          color: Color(0xfff8fbff),
+          color: AppColors.text,
           fontSize: 17,
           fontWeight: FontWeight.w700,
         ),
@@ -232,7 +232,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     final buttons = <Widget>[
       this._buildCreateCourseAction(
         label: 'Nhập bảng',
-        icon: Icon(Icons.grid_on_rounded, size: 19),
+        icon: AppIcon(Icons.grid_on_rounded, size: 19),
         onTap: this.openManualTableDialog,
       ),
       this._buildCreateCourseAction(
@@ -241,13 +241,16 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
           'assets/icon/txt-file-symbol-svgrepo-com.svg',
           width: 19,
           height: 19,
-          colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          colorFilter: ColorFilter.mode(
+            AiUiColors.of(context).text,
+            BlendMode.srcIn,
+          ),
         ),
         onTap: this.importTxtFiles,
       ),
       this._buildCreateCourseAction(
         label: 'Xem trước',
-        icon: Icon(Icons.visibility_outlined, size: 20),
+        icon: AppIcon(Icons.visibility_outlined, size: 20),
         onTap: () => this.updatePreview(scrollToPreview: true),
       ),
       this._buildCreateCourseAction(
@@ -256,7 +259,10 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
           'assets/icon/floppy-disk-solid-full.svg',
           width: 18,
           height: 18,
-          colorFilter: ColorFilter.mode(Colors.white, BlendMode.srcIn),
+          colorFilter: ColorFilter.mode(
+            AiUiColors.of(context).text,
+            BlendMode.srcIn,
+          ),
         ),
         primary: true,
         onTap: this.saveCourse,
@@ -287,23 +293,34 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
         label: label,
         child: SizedBox.square(
           dimension: 44,
-          child: ElevatedButton(
-            onPressed: onTap,
-            style: ElevatedButton.styleFrom(
-              elevation: 0,
-              backgroundColor:
-                  primary ? Color(0xff4268ff) : Color(0xff0b0d12),
-              foregroundColor: Color(0xfff8fbff),
-              side: primary
-                  ? BorderSide.none
-                  : BorderSide(color: Color(0xff242a36)),
-              padding: EdgeInsets.zero,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: icon,
-          ),
+          child: AppAppearance.liquidGlass
+              ? glass.GlassButton.custom(
+                  onTap: onTap,
+                  width: 44,
+                  height: 44,
+                  shape: const glass.LiquidRoundedSuperellipse(
+                    borderRadius: 11,
+                  ),
+                  quality: glass.GlassQuality.standard,
+                  color: AppAppearance.controlFill.withValues(alpha: .24),
+                  child: icon,
+                )
+              : AppElevatedButton(
+                  onPressed: onTap,
+                  style: ElevatedButton.styleFrom(
+                    elevation: 0,
+                    backgroundColor: AppAppearance.controlFill,
+                    foregroundColor: AiUiColors.of(context).text,
+                    side: primary
+                        ? BorderSide.none
+                        : BorderSide(color: Color(0xff242a36)),
+                    padding: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: icon,
+                ),
         ),
       ),
     );
@@ -313,7 +330,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     required String title,
     required Widget child,
   }) {
-    return Container(
+    return AppSurface(
       constraints: BoxConstraints(minHeight: 132),
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -324,10 +341,10 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             title,
             style: TextStyle(
-              color: Color(0xfff8fbff),
+              color: AiUiColors.of(context).text,
               fontSize: 12,
               letterSpacing: 0.35,
               fontWeight: FontWeight.w900,
@@ -423,7 +440,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
         padding: EdgeInsets.symmetric(vertical: 4),
         child: Row(
           children: [
-            Icon(
+            AppIcon(
               selected
                   ? Icons.radio_button_checked_rounded
                   : Icons.radio_button_off_rounded,
@@ -432,7 +449,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
             ),
             SizedBox(width: 8),
             Expanded(
-              child: Text(
+              child: AppText(
                 label,
                 style: TextStyle(
                   color: Color(0xffeaf1ff),
@@ -450,12 +467,12 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
                   onTap: onTap,
                   onChanged: (_) => this.saveCreateCourseSettings(),
                   style: TextStyle(
-                    color: Color(0xfff8fbff),
+                    color: AppColors.text,
                     fontWeight: FontWeight.w800,
                   ),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: Color(0xff080a0f),
+                    fillColor: AppAppearance.controlFill,
                     contentPadding: EdgeInsets.symmetric(horizontal: 9),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(8),
@@ -507,7 +524,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     return this._buildCreateOptionCard(
       title: 'CHỦ ĐỀ HỌC PHẦN',
       child: availableTopics.isEmpty
-          ? Text(
+          ? AppText(
               'Chưa có chủ đề. Khi lưu sẽ tự tạo theo tên học phần.',
               style: TextStyle(
                 color: Color(0xffa8b6d6),
@@ -519,9 +536,8 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
               value: selectedTopicId,
               hint: 'Chọn chủ đề...',
               items: availableTopics.map((topic) => topic.id).toList(),
-              labelOf: (id) => availableTopics
-                  .firstWhere((topic) => topic.id == id)
-                  .name,
+              labelOf: (id) =>
+                  availableTopics.firstWhere((topic) => topic.id == id).name,
               onChanged: (value) => setState(() => selectedTopicId = value),
             ),
     );
@@ -534,7 +550,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     required ValueChanged<T?> onChanged,
     String? hint,
   }) {
-    return Container(
+    return AppSurface(
       height: 48,
       padding: EdgeInsets.symmetric(horizontal: 13),
       decoration: BoxDecoration(
@@ -547,23 +563,23 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
           value: value,
           hint: hint == null
               ? null
-              : Text(hint, style: TextStyle(color: Color(0xff6f7d99))),
+              : AppText(hint, style: TextStyle(color: Color(0xff6f7d99))),
           isExpanded: true,
-          dropdownColor: Color(0xff121828),
-          icon: Icon(
+          dropdownColor: AppAppearance.menuFill,
+          icon: AppIcon(
             Icons.keyboard_arrow_down_rounded,
             color: Color(0xffa8b6d6),
           ),
           style: TextStyle(
-            color: Color(0xfff8fbff),
+            color: AiUiColors.of(context).text,
             fontSize: 14,
             fontWeight: FontWeight.w700,
           ),
           items: items
               .map(
-                (item) => DropdownMenuItem<T>(
+                (item) => AppDropdownMenuItem<T>(
                   value: item,
-                  child: Text(
+                  child: AppText(
                     labelOf(item),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -576,10 +592,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
       ),
     );
   }
-
-
-
-
 
   Future<void> loadCreateCourseSettings() async {
     final savedTermSep = await AppSettingsStore.getString(
@@ -623,7 +635,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     await this.loadAvailableTopics();
   }
 
-
   Future<void> loadAvailableTopics() async {
     await AppDatabase.instance.ensureTopicSchema();
     final db = await AppDatabase.instance.database;
@@ -659,7 +670,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     });
   }
 
-
   Future<void> saveCreateCourseSettings() async {
     await Future.wait([
       AppSettingsStore.setString('create.termSeparatorType', termSeparatorType),
@@ -675,7 +685,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
       AppSettingsStore.setString('create.selectedLanguage', selectedLanguage),
     ]);
   }
-
 
   String normalizeLanguageName(String value) {
     if (value.contains("Giản thể") || value.contains("Giáº£n thá»ƒ")) {
@@ -697,20 +706,17 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     return "Tiếng Trung Phồn thể (Traditional Chinese)";
   }
 
-
   String getTermSeparator() {
     if (termSeparatorType == "tab") return "\t";
     if (termSeparatorType == "underscore") return "_";
     return customTermSepController.text;
   }
 
-
   String getCardSeparator() {
     if (cardSeparatorType == "newline") return "\n";
     if (cardSeparatorType == "semicolon") return ";";
     return customCardSepController.text;
   }
-
 
   String getLanguageCode() {
     if (selectedLanguage.contains("Giản thể")) return "zh-CN";
@@ -722,7 +728,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
 
     return "zh-TW";
   }
-
 
   List<FlashCardItem> parseCards() {
     final text = dataController.text.trim();
@@ -780,7 +785,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     return result;
   }
 
-
   ParsedDefinition parseDefinitionAndPronunciation(String raw) {
     final text = raw.trim();
 
@@ -806,7 +810,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     );
   }
 
-
   void updatePreview({bool scrollToPreview = false}) {
     setState(() {
       previewItems = this.parseCards();
@@ -825,7 +828,6 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
       );
     });
   }
-
 
   Future<void> saveCourse() async {
     final title = titleController.text.trim();
@@ -1004,9 +1006,7 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
     }
   }
 
-
   void showMessage(String text) {
     showAppToast(context, text);
   }
-
 }

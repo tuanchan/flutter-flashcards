@@ -46,10 +46,8 @@ class _WritingScript {
       topic: json['topic']?.toString().trim() ?? '',
       vietnameseText: json['vietnameseText']?.toString().trim() ?? '',
       targetText: json['targetText']?.toString().trim() ?? '',
-      targetLanguageName:
-          json['targetLanguageName']?.toString().trim() ?? '',
-      targetLanguageCode:
-          json['targetLanguageCode']?.toString().trim() ?? '',
+      targetLanguageName: json['targetLanguageName']?.toString().trim() ?? '',
+      targetLanguageCode: json['targetLanguageCode']?.toString().trim() ?? '',
       difficulty: json['difficulty']?.toString().trim() ?? '',
       usedVocabulary: strings(json['usedVocabulary']),
       contextNote: json['contextNote']?.toString().trim() ?? '',
@@ -94,10 +92,7 @@ class _SavedWritingEdit {
   final String fileName;
   final String groupName;
 
-  const _SavedWritingEdit({
-    required this.fileName,
-    required this.groupName,
-  });
+  const _SavedWritingEdit({required this.fileName, required this.groupName});
 }
 
 class _SwipeableWritingJsonTile extends StatefulWidget {
@@ -121,8 +116,7 @@ class _SwipeableWritingJsonTile extends StatefulWidget {
       _SwipeableWritingJsonTileState();
 }
 
-class _SwipeableWritingJsonTileState
-    extends State<_SwipeableWritingJsonTile> {
+class _SwipeableWritingJsonTileState extends State<_SwipeableWritingJsonTile> {
   static const double _actionWidth = 116;
   double _offset = 0;
   bool _dragging = false;
@@ -142,6 +136,7 @@ class _SwipeableWritingJsonTileState
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return ClipRRect(
       borderRadius: BorderRadius.circular(9),
       child: Stack(
@@ -156,7 +151,7 @@ class _SwipeableWritingJsonTileState
                   child: Row(
                     children: [
                       Expanded(
-                        child: Material(
+                        child: AppMaterial(
                           color: const Color(0xff2448a8),
                           child: InkWell(
                             onTap: () => _runAction(widget.onEdit),
@@ -164,13 +159,13 @@ class _SwipeableWritingJsonTileState
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
+                                  AppIcon(
                                     Icons.edit_outlined,
                                     color: Colors.white,
                                     size: 19,
                                   ),
                                   SizedBox(height: 3),
-                                  Text(
+                                  AppText(
                                     'Sửa',
                                     style: TextStyle(
                                       color: Colors.white,
@@ -185,7 +180,7 @@ class _SwipeableWritingJsonTileState
                         ),
                       ),
                       Expanded(
-                        child: Material(
+                        child: AppMaterial(
                           color: const Color(0xff9f2630),
                           child: InkWell(
                             onTap: () => _runAction(widget.onDelete),
@@ -193,13 +188,13 @@ class _SwipeableWritingJsonTileState
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(
+                                  AppIcon(
                                     Icons.delete_outline_rounded,
                                     color: Colors.white,
                                     size: 20,
                                   ),
                                   SizedBox(height: 3),
-                                  Text(
+                                  AppText(
                                     'Xóa',
                                     style: TextStyle(
                                       color: Colors.white,
@@ -310,9 +305,8 @@ class _WritingGrade {
           ? rawIssues
                 .whereType<Map>()
                 .map(
-                  (item) => _WritingIssue.fromJson(
-                    Map<String, dynamic>.from(item),
-                  ),
+                  (item) =>
+                      _WritingIssue.fromJson(Map<String, dynamic>.from(item)),
                 )
                 .toList()
           : <_WritingIssue>[],
@@ -470,6 +464,11 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
     }
   }
 
+  Future<void> _refreshWritingPage() async {
+    await _loadCourses();
+    await _loadSavedWritingLibrary();
+  }
+
   Future<Directory> _writingLibraryDirectory() async {
     final documents = await getApplicationDocumentsDirectory();
     final directory = Directory(
@@ -543,10 +542,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
         if (scripts.isEmpty) continue;
         scripts.sort((a, b) => b.modifiedAt.compareTo(a.modifiedAt));
         groups.add(
-          _SavedWritingGroup(
-            name: p.basename(entity.path),
-            scripts: scripts,
-          ),
+          _SavedWritingGroup(name: p.basename(entity.path), scripts: scripts),
         );
       }
       groups.sort(
@@ -593,20 +589,20 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
     final controller = TextEditingController(
       text: script.title.trim().isEmpty ? '' : script.title.trim(),
     );
-    final result = await showDialog<String>(
+    final result = await showAppDialog<String>(
       context: context,
       barrierColor: Colors.black87,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppAlertDialog(
         backgroundColor: _surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
           side: BorderSide(color: _border),
         ),
-        title: Text('Đặt tên file JSON', style: _titleStyle(19)),
+        title: AppText('Đặt tên file JSON', style: _titleStyle(19)),
         content: TextField(
           controller: controller,
           autofocus: true,
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: AppColors.text),
           decoration: _inputDecoration('Tên đoạn viết'),
           onSubmitted: (value) {
             final name = value.trim();
@@ -614,23 +610,23 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
           },
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: Text('Hủy', style: TextStyle(color: _muted)),
+            child: AppText('Hủy', style: TextStyle(color: _muted)),
           ),
-          FilledButton(
+          AppFilledButton(
             style: FilledButton.styleFrom(backgroundColor: _blue),
             onPressed: () {
               final name = controller.text.trim();
               if (name.isEmpty) {
                 ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text('Hãy nhập tên file JSON')),
+                  SnackBar(content: AppText('Hãy nhập tên file JSON')),
                 );
                 return;
               }
               Navigator.pop(dialogContext, name);
             },
-            child: Text('Lưu'),
+            child: AppText('Lưu'),
           ),
         ],
       ),
@@ -657,10 +653,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
       if (!await groupDirectory.exists()) {
         await groupDirectory.create(recursive: true);
       }
-      final baseName = _safeLocalFileName(
-        requestedName,
-        fallback: 'Đoạn viết',
-      );
+      final baseName = _safeLocalFileName(requestedName, fallback: 'Đoạn viết');
       var file = File(p.join(groupDirectory.path, '$baseName.json'));
       var duplicateIndex = 2;
       while (await file.exists()) {
@@ -737,17 +730,17 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
           .where((title) => title.isNotEmpty),
     }.toList();
     var selectedGroup = saved.groupName;
-    final result = await showDialog<_SavedWritingEdit>(
+    final result = await showAppDialog<_SavedWritingEdit>(
       context: context,
       barrierColor: Colors.black87,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (dialogContext, setDialogState) => AlertDialog(
+        builder: (dialogContext, setDialogState) => AppAlertDialog(
           backgroundColor: _surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
             side: BorderSide(color: _border),
           ),
-          title: Text('Sửa JSON đã lưu', style: _titleStyle(19)),
+          title: AppText('Sửa JSON đã lưu', style: _titleStyle(19)),
           content: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: 420),
             child: Column(
@@ -758,7 +751,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
                 TextField(
                   controller: nameController,
                   autofocus: true,
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(color: AppColors.text),
                   decoration: _inputDecoration('Tên file JSON'),
                 ),
                 SizedBox(height: 15),
@@ -766,18 +759,18 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
                 DropdownButtonFormField<String>(
                   value: selectedGroup,
                   isExpanded: true,
-                  dropdownColor: _surface2,
+                  dropdownColor: AppAppearance.menuFill,
                   iconEnabledColor: Colors.white,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.text,
                     fontWeight: FontWeight.w400,
                   ),
                   decoration: _inputDecoration(''),
                   items: groupNames
                       .map(
-                        (groupName) => DropdownMenuItem<String>(
+                        (groupName) => AppDropdownMenuItem<String>(
                           value: groupName,
-                          child: Text(
+                          child: AppText(
                             groupName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -794,17 +787,17 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
             ),
           ),
           actions: [
-            TextButton(
+            AppTextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: Text('Hủy', style: TextStyle(color: _muted)),
+              child: AppText('Hủy', style: TextStyle(color: _muted)),
             ),
-            FilledButton(
+            AppFilledButton(
               style: FilledButton.styleFrom(backgroundColor: _blue),
               onPressed: () {
                 final fileName = nameController.text.trim();
                 if (fileName.isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Hãy nhập tên file JSON')),
+                    SnackBar(content: AppText('Hãy nhập tên file JSON')),
                   );
                   return;
                 }
@@ -816,7 +809,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
                   ),
                 );
               },
-              child: Text('Lưu thay đổi'),
+              child: AppText('Lưu thay đổi'),
             ),
           ],
         ),
@@ -882,31 +875,29 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
   }
 
   Future<void> _deleteSavedWriting(_SavedWritingScript saved) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       barrierColor: Colors.black87,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppAlertDialog(
         backgroundColor: _surface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(15),
           side: BorderSide(color: _border),
         ),
-        title: Text('Xóa file JSON?', style: _titleStyle(19)),
-        content: Text(
+        title: AppText('Xóa file JSON?', style: _titleStyle(19)),
+        content: AppText(
           'File “${saved.displayName}.json” sẽ bị xóa khỏi máy.',
           style: TextStyle(color: _muted, height: 1.4),
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Hủy', style: TextStyle(color: _muted)),
+            child: AppText('Hủy', style: TextStyle(color: _muted)),
           ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Color(0xffb52d38),
-            ),
+          AppFilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Color(0xffb52d38)),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text('Xóa'),
+            child: AppText('Xóa'),
           ),
         ],
       ),
@@ -953,8 +944,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
     return 'Tiếng Anh';
   }
 
-  ({String label, int sentences, String instruction})
-  get _difficultyInfo {
+  ({String label, int sentences, String instruction}) get _difficultyInfo {
     switch (_difficulty) {
       case 'hard':
         return (
@@ -967,8 +957,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
         return (
           label: 'Nâng cao',
           sentences: 8,
-          instruction:
-              'đoạn dài hơn, cấu trúc phong phú nhưng vẫn tự nhiên',
+          instruction: 'đoạn dài hơn, cấu trúc phong phú nhưng vẫn tự nhiên',
         );
       default:
         return (
@@ -987,7 +976,8 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
     final end = value.lastIndexOf('}');
     if (start >= 0 && end > start) value = value.substring(start, end + 1);
     final decoded = jsonDecode(value);
-    if (decoded is! Map) throw FormatException('${AppAi.name} không trả về JSON hợp lệ');
+    if (decoded is! Map)
+      throw FormatException('${AppAi.name} không trả về JSON hợp lệ');
     return Map<String, dynamic>.from(decoded);
   }
 
@@ -996,17 +986,17 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
   ) {
     if (_difficulty == 'advanced') return shuffledCards;
     final requestedCount = _difficulty == 'hard' ? 14 : 8;
-    return shuffledCards.take(math.min(shuffledCards.length, requestedCount)).toList();
+    return shuffledCards
+        .take(math.min(shuffledCards.length, requestedCount))
+        .toList();
   }
 
   List<String> _missingRequiredVocabulary(
     _WritingScript script,
     List<StudyCardItem> requiredCards,
   ) {
-    String normalize(String value) => value
-        .toLowerCase()
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
+    String normalize(String value) =>
+        value.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
     final used = script.usedVocabulary.map(normalize).toList();
     final targetText = normalize(script.targetText);
     return requiredCards
@@ -1028,8 +1018,7 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
   Future<void> _generate() async {
     if (_busy) return;
     final course = _selectedCourse;
-    if ((_sourceMode == 'course' || _sourceMode == 'tense') &&
-        course == null) {
+    if ((_sourceMode == 'course' || _sourceMode == 'tense') && course == null) {
       _showMessage('Hãy chọn học phần trước');
       return;
     }
@@ -1077,7 +1066,8 @@ class _WritingPracticePageState extends State<WritingPracticePage> {
       final tenseRule = _sourceMode == 'tense'
           ? 'Tất cả câu trong targetText phải dùng đúng thì $_tense.'
           : '';
-      final prompt = '''
+      final prompt =
+          '''
 Bạn là giáo viên ngoại ngữ tạo bài luyện viết có hướng dẫn cho người Việt.
 Chỉ trả về đúng một JSON hợp lệ, không markdown, không chú thích.
 
@@ -1110,7 +1100,8 @@ Schema:
       if (_difficulty == 'advanced') {
         var missing = _missingRequiredVocabulary(generated, cards);
         if (missing.isNotEmpty) {
-          final repairPrompt = '''
+          final repairPrompt =
+              '''
 Hãy sửa JSON bài luyện viết dưới đây. Chỉ trả về đúng một JSON hợp lệ theo nguyên schema, không markdown.
 
 JSON hiện tại:
@@ -1184,7 +1175,8 @@ ${jsonEncode(cards.map((card) => card.term.trim()).where((term) => term.isNotEmp
       _error = '';
     });
     try {
-      final prompt = '''
+      final prompt =
+          '''
 Bạn là trợ lý gợi ý luyện viết. Chỉ trả về JSON, không đưa đáp án hoàn chỉnh.
 Bài tập: ${jsonEncode({'vietnameseText': script.vietnameseText, 'topic': script.topic, 'difficulty': script.difficulty, 'targetLanguageName': script.targetLanguageName, 'targetLanguageCode': script.targetLanguageCode, 'usedVocabulary': script.usedVocabulary})}
 Mỗi gợi ý ngắn dưới 18 từ, viết bằng tiếng Việt. Không dịch toàn bộ đoạn.
@@ -1264,7 +1256,8 @@ Schema: {"keyIdeas":["ý chính"],"wordHints":["từ/cụm từ"],"structureHint
         'targetLanguageCode': script.targetLanguageCode,
         'topic': script.topic,
       };
-      final prompt = '''
+      final prompt =
+          '''
 Bạn là giáo viên chấm bài viết ngoại ngữ nghiêm túc nhưng hữu ích.
 Chỉ trả về một JSON hợp lệ. Chấm ý nghĩa, ngữ pháp, từ vựng, độ đầy đủ và tự nhiên.
 Bài nộp JSON: ${jsonEncode(payload)}
@@ -1310,8 +1303,23 @@ Schema: {"score":82,"overallFeedback":"nhận xét","suggestedRewrite":"bản vi
       unicode: true,
     ).allMatches(text).toList();
     final stopWords = {
-      'the', 'and', 'that', 'with', 'from', 'this', 'have', 'were', 'been',
-      'they', 'their', 'there', 'then', 'than', 'into', 'when', 'what',
+      'the',
+      'and',
+      'that',
+      'with',
+      'from',
+      'this',
+      'have',
+      'were',
+      'been',
+      'they',
+      'their',
+      'there',
+      'then',
+      'than',
+      'into',
+      'when',
+      'what',
     };
     final candidates = <({RegExpMatch match, int wordIndex})>[];
     for (var i = 0; i < matches.length; i++) {
@@ -1371,9 +1379,7 @@ Schema: {"score":82,"overallFeedback":"nhận xét","suggestedRewrite":"bản vi
     final estimatedSeconds =
         math.max(wordCount / 2.35, cjkCount / 4.4) + punctuationPauses;
     return Duration(
-      milliseconds: math
-          .max(2500, (estimatedSeconds * 1000).round())
-          .toInt(),
+      milliseconds: math.max(2500, (estimatedSeconds * 1000).round()).toInt(),
     );
   }
 
@@ -1392,10 +1398,7 @@ Schema: {"score":82,"overallFeedback":"nhận xét","suggestedRewrite":"bản vi
       (0.42 * _dictationSpeed).clamp(0.22, 0.72).toDouble();
 
   int get _windowsSpeechRate =>
-      (((_dictationSpeed - 1) * 8) - 1)
-          .round()
-          .clamp(-10, 10)
-          .toInt();
+      (((_dictationSpeed - 1) * 8) - 1).round().clamp(-10, 10).toInt();
 
   String _windowsVoiceHint(String languageCode) {
     final normalized = languageCode.toLowerCase();
@@ -1431,7 +1434,8 @@ Schema: {"score":82,"overallFeedback":"nhận xét","suggestedRewrite":"bản vi
     final encodedVoiceHint = base64Encode(
       utf8.encode(_windowsVoiceHint(languageCode)),
     );
-    final command = '''
+    final command =
+        '''
 [Console]::InputEncoding = [System.Text.UTF8Encoding]::new(\$false);
 \$text = [Console]::In.ReadToEnd();
 \$voiceHint = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String('$encodedVoiceHint'));
@@ -1486,8 +1490,7 @@ try {
       _startDictationProgressTimer();
       final exitCode = await process.exitCode;
       final nativeError = (await errorOutput).trim();
-      if (!mounted ||
-          generation != _dictationWindowsSpeechGeneration) {
+      if (!mounted || generation != _dictationWindowsSpeechGeneration) {
         return;
       }
       _dictationWindowsSpeechProcess = null;
@@ -1506,8 +1509,7 @@ try {
         );
       }
     } catch (error) {
-      if (!mounted ||
-          generation != _dictationWindowsSpeechGeneration) {
+      if (!mounted || generation != _dictationWindowsSpeechGeneration) {
         return;
       }
       setState(() {
@@ -1564,10 +1566,9 @@ try {
     _writingTts.setProgressHandler((text, start, end, word) {
       final fullText = _script?.targetText ?? '';
       if (!mounted || fullText.isEmpty) return;
-      final absoluteEnd = (_dictationSpeechStartOffset + end).clamp(
-        0,
-        fullText.length,
-      ).toInt();
+      final absoluteEnd = (_dictationSpeechStartOffset + end)
+          .clamp(0, fullText.length)
+          .toInt();
       setState(() {
         _dictationProgress = absoluteEnd / fullText.length;
       });
@@ -1601,10 +1602,9 @@ try {
         final increment =
             elapsedMilliseconds * _dictationSpeed / durationMilliseconds;
         setState(() {
-          _dictationProgress = math.min(
-            0.995,
-            _dictationProgress + increment,
-          ).toDouble();
+          _dictationProgress = math
+              .min(0.995, _dictationProgress + increment)
+              .toDouble();
         });
       },
     );
@@ -1613,10 +1613,7 @@ try {
   int _dictationOffsetForProgress(String text, double progress) {
     if (text.isEmpty || progress <= 0) return 0;
     if (progress >= 1) return text.length;
-    var offset = (text.length * progress)
-        .round()
-        .clamp(0, text.length)
-        .toInt();
+    var offset = (text.length * progress).round().clamp(0, text.length).toInt();
     final isCjk = RegExp(
       r'[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]',
       unicode: true,
@@ -1628,8 +1625,7 @@ try {
         offset++;
       }
     }
-    while (offset < text.length &&
-        RegExp(r'\s').hasMatch(text[offset])) {
+    while (offset < text.length && RegExp(r'\s').hasMatch(text[offset])) {
       offset++;
     }
     return offset;
@@ -1784,8 +1780,7 @@ try {
   }
 
   Future<void> _setDictationSpeed(double speed) async {
-    final restartWindowsSpeech =
-        _usesWindowsSpeechProcess && _dictationPlaying;
+    final restartWindowsSpeech = _usesWindowsSpeechProcess && _dictationPlaying;
     setState(() => _dictationSpeed = speed);
     if (_usesWindowsSpeechProcess) {
       if (restartWindowsSpeech) {
@@ -1857,12 +1852,10 @@ try {
           },
         )
         .toList();
-    final vocabularyJson = const JsonEncoder.withIndent('  ').convert(
-      vocabulary,
-    );
-    final suggestedParagraphs = cards.isEmpty
-        ? 0
-        : (cards.length / 5).ceil();
+    final vocabularyJson = const JsonEncoder.withIndent(
+      '  ',
+    ).convert(vocabulary);
+    final suggestedParagraphs = cards.isEmpty ? 0 : (cards.length / 5).ceil();
     final coverageRule = _difficulty == 'advanced'
         ? '''
 - BẮT BUỘC phủ đủ toàn bộ ${cards.length} từ/cụm trong danh sách, không được bỏ sót.
@@ -1926,15 +1919,13 @@ Cách trả lời:
       return;
     }
     final cards = await _loadVocabulary(limit: null);
-    await Clipboard.setData(
-      ClipboardData(text: _buildImportPrompt(cards)),
-    );
+    await Clipboard.setData(ClipboardData(text: _buildImportPrompt(cards)));
     _showMessage('Đã chép prompt tạo JSON');
   }
 
   Future<void> _openImportDialog() async {
     final controller = TextEditingController();
-    final imported = await showDialog<_WritingScript>(
+    final imported = await showAppDialog<_WritingScript>(
       context: context,
       barrierColor: Colors.black87,
       builder: (dialogContext) {
@@ -1955,7 +1946,7 @@ Cách trả lời:
             padding: EdgeInsets.only(bottom: keyboardHeight),
             duration: const Duration(milliseconds: 180),
             curve: Curves.easeOutCubic,
-            child: Dialog(
+            child: AppDialog(
               backgroundColor: _surface,
               insetPadding: EdgeInsets.all(18),
               shape: RoundedRectangleBorder(
@@ -1973,7 +1964,7 @@ Cách trả lời:
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Import JSON', style: _titleStyle(21)),
+                      AppText('Import JSON', style: _titleStyle(21)),
                       SizedBox(height: 12),
                       Flexible(
                         child: SingleChildScrollView(
@@ -1983,7 +1974,7 @@ Cách trả lời:
                             controller: controller,
                             minLines: 8,
                             maxLines: 14,
-                            style: TextStyle(color: Colors.white),
+                            style: TextStyle(color: AppColors.text),
                             decoration: _inputDecoration(
                               'Dán JSON bài luyện viết',
                             ),
@@ -2017,7 +2008,7 @@ Cách trả lời:
                             } catch (error) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('JSON không hợp lệ: $error'),
+                                  content: AppText('JSON không hợp lệ: $error'),
                                 ),
                               );
                             }
@@ -2053,7 +2044,9 @@ Cách trả lời:
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: AppText(message)));
   }
 
   Future<void> _scrollToWidget(BuildContext widgetContext) async {
@@ -2079,7 +2072,7 @@ Cách trả lời:
     hintText: hint,
     hintStyle: TextStyle(color: Color(0xff667085)),
     filled: true,
-    fillColor: _surface2,
+    fillColor: AppAppearance.controlFill,
     contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
     enabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(10),
@@ -2099,57 +2092,98 @@ Cách trả lời:
     bool expand = false,
     Widget? iconWidget,
   }) {
+    final colors = AiUiColors.of(context);
     final button = SizedBox(
       height: 46,
-      child: ElevatedButton.icon(
-        onPressed: onTap,
-        icon: iconWidget ?? Icon(icon, size: 18),
-        label: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: primary ? _blue : _surface2,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: Color(0xff20242d),
-          disabledForegroundColor: _muted,
-          padding: EdgeInsets.symmetric(horizontal: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: primary ? _blue : _border),
-          ),
-          textStyle: TextStyle(fontWeight: FontWeight.w500),
-        ),
-      ),
+      child: AppAppearance.liquidGlass
+          ? glass.GlassButton.custom(
+              onTap: onTap ?? () {},
+              enabled: onTap != null,
+              height: 46,
+              quality: glass.GlassQuality.standard,
+              shape: const glass.LiquidRoundedSuperellipse(borderRadius: 12),
+              color: primary
+                  ? colors.blue.withValues(alpha: .14)
+                  : AppAppearance.controlFill.withValues(alpha: .24),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    iconWidget ?? Icon(icon, size: 18, color: colors.blue),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        text,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: onTap == null ? colors.muted : colors.text,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : AppElevatedButton.icon(
+              onPressed: onTap,
+              icon: iconWidget ?? AppIcon(icon, size: 18),
+              label: AppText(
+                text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: primary ? _blue : _surface2,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Color(0xff20242d),
+                disabledForegroundColor: _muted,
+                padding: EdgeInsets.symmetric(horizontal: 15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: primary ? _blue : _border),
+                ),
+                textStyle: TextStyle(fontWeight: FontWeight.w500),
+              ),
+            ),
     );
     return expand ? Expanded(child: button) : button;
   }
 
-  Widget _tab(String value, String label, String group, VoidCallback onTap) {
-    final selected = value == group;
-    return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: AnimatedContainer(
-          duration: Duration(milliseconds: 150),
-          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 11),
-          decoration: BoxDecoration(
-            color: selected ? _blue : Colors.transparent,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: selected ? Colors.white : _muted,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ),
+  Widget _slidingTabs(
+    List<(String, String)> options,
+    String selected,
+    ValueChanged<String> onChanged,
+  ) {
+    final colors = AiUiColors.of(context);
+    return glass.GlassSegmentedControl(
+      height: 42,
+      quality: glass.GlassQuality.standard,
+      selectedIndex: options
+          .indexWhere((option) => option.$1 == selected)
+          .clamp(0, options.length - 1),
+      segments: [
+        for (final option in options) glass.GlassSegment(label: option.$2),
+      ],
+      onSegmentSelected: (index) => onChanged(options[index].$1),
+      selectedTextStyle: TextStyle(
+        color: colors.text,
+        fontSize: 13,
+        fontWeight: FontWeight.w700,
+      ),
+      unselectedTextStyle: TextStyle(
+        color: colors.muted,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
       ),
     );
   }
 
-  Widget _panel({required Widget child}) => Container(
+  Widget _panel({required Widget child}) => AppSurface(
     padding: EdgeInsets.all(16),
     decoration: BoxDecoration(
       color: _surface,
@@ -2161,9 +2195,13 @@ Cách trả lời:
 
   Widget _label(String value) => Padding(
     padding: EdgeInsets.only(bottom: 7),
-    child: Text(
+    child: AppText(
       value,
-      style: TextStyle(color: _muted, fontSize: 13, fontWeight: FontWeight.w400),
+      style: TextStyle(
+        color: _muted,
+        fontSize: 13,
+        fontWeight: FontWeight.w400,
+      ),
     ),
   );
 
@@ -2174,9 +2212,9 @@ Cách trả lời:
   }) => DropdownButtonFormField<T>(
     value: value,
     isExpanded: true,
-    dropdownColor: _surface2,
+    dropdownColor: AppAppearance.menuFill,
     iconEnabledColor: Colors.white,
-    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w400),
+    style: TextStyle(color: AppColors.text, fontWeight: FontWeight.w400),
     decoration: _inputDecoration(''),
     items: items,
     onChanged: onChanged,
@@ -2191,41 +2229,30 @@ Cách trả lời:
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Thiết lập đoạn viết', style: _titleStyle(19)),
+          AppText('Thiết lập đoạn viết', style: _titleStyle(19)),
           SizedBox(height: 14),
-          Container(
-            padding: EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: _surface2,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                _tab('course', 'Học phần', _sourceMode, () {
-                  setState(() => _sourceMode = 'course');
-                }),
-                _tab('topic', 'Chủ đề', _sourceMode, () {
-                  setState(() => _sourceMode = 'topic');
-                }),
-                _tab('tense', 'Luyện thì', _sourceMode, () {
-                  setState(() => _sourceMode = 'tense');
-                }),
-              ],
-            ),
+          _slidingTabs(
+            const [
+              ('course', 'Học phần'),
+              ('topic', 'Chủ đề'),
+              ('tense', 'Luyện thì'),
+            ],
+            _sourceMode,
+            (value) => setState(() => _sourceMode = value),
           ),
           SizedBox(height: 16),
           if (_sourceMode != 'topic') ...[
             _label('Học phần'),
             if (_courses.isEmpty)
-              Text('Chưa có học phần', style: TextStyle(color: _muted))
+              AppText('Chưa có học phần', style: TextStyle(color: _muted))
             else
               _dropdown<int>(
                 value: _selectedCourseId ?? _courses.first.id,
                 items: _courses
                     .map(
-                      (item) => DropdownMenuItem<int>(
+                      (item) => AppDropdownMenuItem<int>(
                         value: item.id,
-                        child: Text(
+                        child: AppText(
                           '${item.title} (${item.cardCount})',
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -2249,7 +2276,7 @@ Cách trả lời:
             _label('Chủ đề/ngữ cảnh'),
             TextField(
               controller: _topicController,
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.text),
               decoration: _inputDecoration(
                 'đi làm muộn, mua đồ, tin thời sự...',
               ),
@@ -2260,22 +2287,23 @@ Cách trả lời:
             _label('Thì cần luyện'),
             _dropdown<String>(
               value: _tense,
-              items: const [
-                'Present Simple',
-                'Present Continuous',
-                'Past Simple',
-                'Present Perfect',
-                'Future Simple',
-                'Past Continuous',
-                'Past Perfect',
-              ]
-                  .map(
-                    (value) => DropdownMenuItem(
-                      value: value,
-                      child: Text(value),
-                    ),
-                  )
-                  .toList(),
+              items:
+                  const [
+                        'Present Simple',
+                        'Present Continuous',
+                        'Past Simple',
+                        'Present Perfect',
+                        'Future Simple',
+                        'Past Continuous',
+                        'Past Perfect',
+                      ]
+                      .map(
+                        (value) => AppDropdownMenuItem(
+                          value: value,
+                          child: AppText(value),
+                        ),
+                      )
+                      .toList(),
               onChanged: (value) {
                 if (value != null) setState(() => _tense = value);
               },
@@ -2288,9 +2316,9 @@ Cách trả lời:
                 ? '__course__'
                 : _targetLanguageOverride,
             items: <DropdownMenuItem<String>>[
-              DropdownMenuItem(
+              AppDropdownMenuItem(
                 value: '__course__',
-                child: Text(
+                child: AppText(
                   'Theo học phần · ${_languageName(courseLanguageCode)} ($courseLanguageCode)',
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -2304,9 +2332,9 @@ Cách trả lời:
                 'de-DE': 'Tiếng Đức (de-DE)',
                 'es-ES': 'Tiếng Tây Ban Nha (es-ES)',
               }.entries.map(
-                (entry) => DropdownMenuItem(
+                (entry) => AppDropdownMenuItem(
                   value: entry.key,
-                  child: Text(entry.value, overflow: TextOverflow.ellipsis),
+                  child: AppText(entry.value, overflow: TextOverflow.ellipsis),
                 ),
               ),
             ],
@@ -2327,18 +2355,19 @@ Cách trả lời:
           _label('Độ khó'),
           _dropdown<String>(
             value: _difficulty,
-            items: const {
-              'basic': 'Cơ bản · 4 câu',
-              'hard': 'Khó · 6 câu',
-              'advanced': 'Nâng cao · 8 câu',
-            }.entries
-                .map(
-                  (entry) => DropdownMenuItem(
-                    value: entry.key,
-                    child: Text(entry.value),
-                  ),
-                )
-                .toList(),
+            items:
+                const {
+                      'basic': 'Cơ bản · 4 câu',
+                      'hard': 'Khó · 6 câu',
+                      'advanced': 'Nâng cao · 8 câu',
+                    }.entries
+                    .map(
+                      (entry) => AppDropdownMenuItem(
+                        value: entry.key,
+                        child: AppText(entry.value),
+                      ),
+                    )
+                    .toList(),
             onChanged: (value) {
               if (value != null) setState(() => _difficulty = value);
             },
@@ -2383,7 +2412,7 @@ Cách trả lời:
     final script = _script;
     if (script == null) return SizedBox.shrink();
     if (_clozeItems.isEmpty) {
-      return Text(script.targetText, style: TextStyle(color: Colors.white));
+      return AppText(script.targetText, style: TextStyle(color: Colors.white));
     }
     final children = <Widget>[];
     var cursor = 0;
@@ -2391,7 +2420,7 @@ Cách trả lời:
       final item = _clozeItems[i];
       if (item.start > cursor) {
         children.add(
-          Text(
+          AppText(
             script.targetText.substring(cursor, item.start),
             style: TextStyle(color: Colors.white, height: 1.7),
           ),
@@ -2419,7 +2448,7 @@ Cách trả lời:
                 FocusScope.of(context).nextFocus();
               },
               style: TextStyle(
-                color: Colors.white,
+                color: AppColors.text,
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
               ),
@@ -2428,16 +2457,10 @@ Cách trả lời:
                 filled: false,
                 contentPadding: EdgeInsets.fromLTRB(4, 2, 4, 5),
                 enabledBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Color(0xffb7ccff),
-                    width: 2,
-                  ),
+                  borderSide: BorderSide(color: Color(0xffb7ccff), width: 2),
                 ),
                 focusedBorder: UnderlineInputBorder(
-                  borderSide: BorderSide(
-                    color: Color(0xff4257ff),
-                    width: 2.4,
-                  ),
+                  borderSide: BorderSide(color: Color(0xff4257ff), width: 2.4),
                 ),
               ),
             ),
@@ -2448,19 +2471,24 @@ Cách trả lời:
     }
     if (cursor < script.targetText.length) {
       children.add(
-        Text(
+        AppText(
           script.targetText.substring(cursor),
           style: TextStyle(color: Colors.white, height: 1.7),
         ),
       );
     }
-    return Wrap(spacing: 5, runSpacing: 10, crossAxisAlignment: WrapCrossAlignment.center, children: children);
+    return Wrap(
+      spacing: 5,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: children,
+    );
   }
 
   Widget _buildHints() {
     final hints = _hints;
     if (hints == null) return SizedBox.shrink();
-    return Container(
+    return AppSurface(
       width: double.infinity,
       margin: EdgeInsets.only(top: 14),
       padding: EdgeInsets.all(14),
@@ -2479,12 +2507,12 @@ Cách trả lời:
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(entry.key, style: _titleStyle(15)),
+                    AppText(entry.key, style: _titleStyle(15)),
                     SizedBox(height: 6),
                     ...entry.value.map(
                       (value) => Padding(
                         padding: EdgeInsets.only(bottom: 4),
-                        child: Text(
+                        child: AppText(
                           '• $value',
                           style: TextStyle(color: _muted, height: 1.35),
                         ),
@@ -2508,9 +2536,9 @@ Cách trả lời:
     final scoreColor = grade.score >= 70
         ? Color(0xff18b875)
         : grade.score >= 50
-            ? Color(0xffd99a27)
-            : Color(0xffef5b64);
-    return Container(
+        ? Color(0xffd99a27)
+        : Color(0xffef5b64);
+    return AppSurface(
       width: double.infinity,
       margin: EdgeInsets.only(top: 14),
       padding: EdgeInsets.all(16),
@@ -2525,13 +2553,13 @@ Cách trả lời:
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
+              AppSurface(
                 padding: EdgeInsets.symmetric(horizontal: 13, vertical: 11),
                 decoration: BoxDecoration(
                   color: scoreColor.withOpacity(0.18),
                   borderRadius: BorderRadius.circular(9),
                 ),
-                child: Text(
+                child: AppText(
                   '${grade.score}/100',
                   style: TextStyle(
                     color: Colors.white,
@@ -2543,7 +2571,7 @@ Cách trả lời:
               if (grade.overallFeedback.isNotEmpty) ...[
                 SizedBox(width: 12),
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     grade.overallFeedback,
                     style: TextStyle(color: Color(0xffb8c8ff), height: 1.4),
                   ),
@@ -2553,9 +2581,9 @@ Cách trả lời:
           ),
           if (submission.isNotEmpty) ...[
             SizedBox(height: 16),
-            Text('Bài bạn đã viết', style: _titleStyle(15)),
+            AppText('Bài bạn đã viết', style: _titleStyle(15)),
             SizedBox(height: 7),
-            Container(
+            AppSurface(
               width: double.infinity,
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -2576,7 +2604,7 @@ Cách trả lời:
           if (grade.issues.isNotEmpty) ...[
             SizedBox(height: 12),
             ...grade.issues.map(
-              (issue) => Container(
+              (issue) => AppSurface(
                 width: double.infinity,
                 margin: EdgeInsets.only(bottom: 8),
                 padding: EdgeInsets.all(12),
@@ -2593,7 +2621,7 @@ Cách trả lời:
                       runSpacing: 4,
                       children: [
                         if (issue.wrongText.isNotEmpty)
-                          Text(
+                          AppText(
                             issue.wrongText,
                             style: TextStyle(
                               color: Color(0xffff7f87),
@@ -2601,7 +2629,7 @@ Cách trả lời:
                             ),
                           ),
                         if (issue.correction.isNotEmpty)
-                          Text(
+                          AppText(
                             issue.correction,
                             style: TextStyle(
                               color: Colors.white,
@@ -2613,7 +2641,7 @@ Cách trả lời:
                     if (issue.explanation.isNotEmpty)
                       Padding(
                         padding: EdgeInsets.only(top: 5),
-                        child: Text(
+                        child: AppText(
                           issue.explanation,
                           style: TextStyle(
                             color: Color(0xffb8c8ff),
@@ -2628,9 +2656,9 @@ Cách trả lời:
           ],
           if (grade.suggestedRewrite.isNotEmpty) ...[
             SizedBox(height: 8),
-            Text('Gợi ý nên viết', style: _titleStyle(16)),
+            AppText('Gợi ý nên viết', style: _titleStyle(16)),
             SizedBox(height: 7),
-            Container(
+            AppSurface(
               width: double.infinity,
               padding: EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -2716,14 +2744,14 @@ Cách trả lời:
       spans.add(
         WidgetSpan(
           alignment: PlaceholderAlignment.middle,
-          child: Container(
+          child: AppSurface(
             padding: EdgeInsets.symmetric(horizontal: 2, vertical: 1),
             decoration: BoxDecoration(
               color: Color(0xff8f272f),
               borderRadius: BorderRadius.circular(3),
               border: Border.all(color: Color(0xffc84a54), width: 0.8),
             ),
-            child: Text(
+            child: AppText(
               submission.substring(range.start, range.end),
               style: TextStyle(
                 color: Color(0xfffff1f2),
@@ -2749,7 +2777,7 @@ Cách trả lời:
     final duration = _dictationDuration;
     final position = _dictationPosition;
     final sliderValue = _dictationProgress.clamp(0.0, 1.0).toDouble();
-    return Container(
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -2765,8 +2793,9 @@ Cách trả lời:
             children: [
               IconButton.filled(
                 tooltip: _dictationPlaying ? 'Tạm dừng' : 'Phát',
-                onPressed:
-                    _dictationPreparing ? null : _toggleDictationPlayback,
+                onPressed: _dictationPreparing
+                    ? null
+                    : _toggleDictationPlayback,
                 style: IconButton.styleFrom(
                   backgroundColor: _blue,
                   disabledBackgroundColor: _blue.withOpacity(0.55),
@@ -2781,7 +2810,7 @@ Cách trả lời:
                           color: Colors.white,
                         ),
                       )
-                    : Icon(
+                    : AppIcon(
                         _dictationPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
@@ -2798,21 +2827,18 @@ Cách trả lời:
                     thumbColor: Color(0xff6e80ff),
                     overlayColor: _blue.withOpacity(0.18),
                     trackHeight: 3,
-                    thumbShape: RoundSliderThumbShape(
-                      enabledThumbRadius: 6,
-                    ),
-                    overlayShape: RoundSliderOverlayShape(
-                      overlayRadius: 13,
-                    ),
+                    thumbShape: RoundSliderThumbShape(enabledThumbRadius: 6),
+                    overlayShape: RoundSliderOverlayShape(overlayRadius: 13),
                   ),
                   child: Slider(
                     value: sliderValue,
-                    onChangeStart:
-                        _dictationPreparing ? null : _beginDictationSeek,
-                    onChanged:
-                        _dictationPreparing ? null : _previewDictationSeek,
-                    onChangeEnd:
-                        _dictationPreparing ? null : _endDictationSeek,
+                    onChangeStart: _dictationPreparing
+                        ? null
+                        : _beginDictationSeek,
+                    onChanged: _dictationPreparing
+                        ? null
+                        : _previewDictationSeek,
+                    onChangeEnd: _dictationPreparing ? null : _endDictationSeek,
                   ),
                 ),
               ),
@@ -2821,7 +2847,7 @@ Cách trả lời:
           SizedBox(height: 4),
           Row(
             children: [
-              Text(
+              AppText(
                 '${_formatDictationDuration(position)} / '
                 '${_formatDictationDuration(duration)}',
                 style: TextStyle(
@@ -2831,49 +2857,49 @@ Cách trả lời:
                 ),
               ),
               Spacer(),
-              PopupMenuButton<double>(
+              AppPopupMenuButton<double>(
                 tooltip: 'Tốc độ phát',
                 initialValue: _dictationSpeed,
                 color: _surface2,
                 onSelected: _setDictationSpeed,
                 itemBuilder: (context) => const [
-                  PopupMenuItem(
+                  AppPopupMenuItem(
                     value: 0.5,
-                    child: Text(
+                    child: AppText(
                       '0.5x',
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
-                  PopupMenuItem(
+                  AppPopupMenuItem(
                     value: 0.75,
-                    child: Text(
+                    child: AppText(
                       '0.75x',
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
-                  PopupMenuItem(
+                  AppPopupMenuItem(
                     value: 1.0,
-                    child: Text(
+                    child: AppText(
                       '1.0x',
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
-                  PopupMenuItem(
+                  AppPopupMenuItem(
                     value: 1.25,
-                    child: Text(
+                    child: AppText(
                       '1.25x',
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
-                  PopupMenuItem(
+                  AppPopupMenuItem(
                     value: 1.5,
-                    child: Text(
+                    child: AppText(
                       '1.5x',
                       style: TextStyle(color: Colors.white),
                     ),
                   ),
                 ],
-                child: Container(
+                child: AppSurface(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
                     color: Color(0xff171a21),
@@ -2883,13 +2909,13 @@ Cách trả lời:
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      AppIcon(
                         Icons.speed_rounded,
                         color: Colors.white,
                         size: 16,
                       ),
                       SizedBox(width: 5),
-                      Text(
+                      AppText(
                         '${_dictationSpeed.toStringAsFixed(_dictationSpeed % 1 == 0 ? 1 : 2)}x',
                         style: TextStyle(
                           color: Colors.white,
@@ -2915,263 +2941,265 @@ Cách trả lời:
   }
 
   Widget _buildWritingLibraryDrawer() {
+    final colors = AiUiColors.of(context);
     return Drawer(
       width: math.min(MediaQuery.sizeOf(context).width * 0.88, 390.0),
-      backgroundColor: _surface,
+      backgroundColor: AppAppearance.liquidGlass
+          ? Colors.transparent
+          : colors.panel,
+      surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.horizontal(left: Radius.circular(16)),
-        side: BorderSide(color: _border),
+        side: BorderSide(color: colors.border),
       ),
-      child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(18, 13, 8, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text('Danh sách đoạn viết', style: _titleStyle(20)),
-                  ),
-                  IconButton(
-                    tooltip: 'Đóng',
-                    onPressed: () =>
-                        _scaffoldKey.currentState?.closeEndDrawer(),
-                    icon: Icon(Icons.close, color: Colors.white),
-                  ),
-                ],
-              ),
-            ),
-            Divider(height: 1, color: _border),
-            Expanded(
-              child: _libraryLoading
-                  ? Center(
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: _blue,
-                      ),
-                    )
-                  : _savedWritingGroups.isEmpty
-                  ? Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(28),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/icon/floppy-disk-solid-full.svg',
-                              width: 32,
-                              height: 32,
-                              colorFilter: ColorFilter.mode(
-                                _muted,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            SizedBox(height: 12),
-                            Text(
-                              'Chưa có JSON cục bộ.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(color: _muted, height: 1.45),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : ListView.builder(
-                      padding: EdgeInsets.fromLTRB(12, 12, 12, 24),
-                      itemCount: _savedWritingGroups.length,
-                      itemBuilder: (context, groupIndex) {
-                        final group = _savedWritingGroups[groupIndex];
-                        final expanded = _expandedLibraryGroups.contains(
-                          group.name,
-                        );
-                        return Container(
-                          margin: EdgeInsets.only(bottom: 8),
-                          decoration: BoxDecoration(
-                            color: Color(0xff0d0f14),
-                            borderRadius: BorderRadius.circular(11),
-                            border: Border.all(color: _border),
-                          ),
-                          child: Column(
-                            children: [
-                              InkWell(
-                                borderRadius: BorderRadius.circular(11),
-                                onTap: () => setState(() {
-                                  if (expanded) {
-                                    _expandedLibraryGroups.remove(group.name);
-                                  } else {
-                                    _expandedLibraryGroups.add(group.name);
-                                  }
-                                }),
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: 13,
-                                    vertical: 13,
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          group.name,
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w600,
-                                            height: 1.3,
-                                          ),
-                                        ),
-                                      ),
-                                      SizedBox(width: 8),
-                                      Text(
-                                        '${group.scripts.length}',
-                                        style: TextStyle(
-                                          color: _muted,
-                                          fontSize: 12,
-                                        ),
-                                      ),
-                                      SizedBox(width: 9),
-                                      AnimatedRotation(
-                                        turns: expanded ? 0.25 : 0,
-                                        duration: Duration(milliseconds: 170),
-                                        child: SvgPicture.asset(
-                                          'assets/icon/chevron-right-solid-full.svg',
-                                          width: 15,
-                                          height: 15,
-                                          colorFilter: ColorFilter.mode(
-                                            Colors.white,
-                                            BlendMode.srcIn,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              if (expanded) ...[
-                                Divider(height: 1, color: _border),
-                                Padding(
-                                  padding: EdgeInsets.all(8),
-                                  child: Column(
-                                    children: group.scripts.map((saved) {
-                                      final selected =
-                                          saved.filePath ==
-                                          _selectedSavedScriptPath;
-                                      return Padding(
-                                        padding: EdgeInsets.only(bottom: 6),
-                                        child: _SwipeableWritingJsonTile(
-                                          key: ValueKey(saved.filePath),
-                                          onTap: () => setState(
-                                            () => _selectedSavedScriptPath =
-                                                saved.filePath,
-                                          ),
-                                          onDoubleTap: () =>
-                                              _applySavedWriting(saved),
-                                          onEdit: () =>
-                                              _editSavedWriting(saved),
-                                          onDelete: () =>
-                                              _deleteSavedWriting(saved),
-                                          child: AnimatedContainer(
-                                            duration: Duration(
-                                              milliseconds: 140,
-                                            ),
-                                            padding: EdgeInsets.fromLTRB(
-                                              11,
-                                              9,
-                                              9,
-                                              9,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: selected
-                                                  ? _blue.withOpacity(0.13)
-                                                  : _surface2,
-                                              borderRadius:
-                                                  BorderRadius.circular(9),
-                                              border: Border.all(
-                                                color: selected
-                                                    ? Color(0xff4b7bff)
-                                                    : _border,
-                                                width: selected ? 1.5 : 1,
-                                              ),
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Text(
-                                                        '${saved.displayName}.json',
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        style: TextStyle(
-                                                          color: Colors.white,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                        ),
-                                                      ),
-                                                      SizedBox(height: 3),
-                                                      Text(
-                                                        _savedWritingTime(
-                                                          saved.modifiedAt,
-                                                        ),
-                                                        style: TextStyle(
-                                                          color: _muted,
-                                                          fontSize: 11,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                                SizedBox(width: 9),
-                                                Tooltip(
-                                                  message:
-                                                      'Nhấp đúp để áp dụng',
-                                                  child: SvgPicture.asset(
-                                                    'assets/icon/arrow-right-to-bracket-solid-full.svg',
-                                                    width: 19,
-                                                    height: 19,
-                                                    colorFilter:
-                                                        ColorFilter.mode(
-                                                          selected
-                                                              ? Color(
-                                                                  0xff70a0ff,
-                                                                )
-                                                              : Colors.white,
-                                                          BlendMode.srcIn,
-                                                        ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    }).toList(),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        );
-                      },
-                    ),
-            ),
-            Padding(
-              padding: EdgeInsets.fromLTRB(18, 10, 18, 16),
-              child: Text(
-                '',
-                style: TextStyle(color: _muted, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: AppAppearance.liquidGlass
+          ? glass.GlassContainer(
+              quality: glass.GlassQuality.standard,
+              shape: const glass.LiquidRoundedSuperellipse(borderRadius: 16),
+              color: colors.panel.withValues(alpha: .70),
+              child: _buildWritingLibraryContent(colors),
+            )
+          : _buildWritingLibraryContent(colors),
     );
   }
+
+  Widget _buildWritingLibraryContent(AiUiColors colors) => SafeArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(18, 13, 8, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: AppText('Danh sách đoạn viết', style: _titleStyle(20)),
+              ),
+              IconButton(
+                tooltip: 'Đóng',
+                onPressed: () => _scaffoldKey.currentState?.closeEndDrawer(),
+                icon: AppIcon(Icons.close, color: colors.text),
+              ),
+            ],
+          ),
+        ),
+        Divider(height: 1, color: colors.border.withValues(alpha: .5)),
+        Expanded(
+          child: _libraryLoading
+              ? Center(
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: _blue,
+                  ),
+                )
+              : _savedWritingGroups.isEmpty
+              ? Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(28),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SvgPicture.asset(
+                          'assets/icon/floppy-disk-solid-full.svg',
+                          width: 32,
+                          height: 32,
+                          colorFilter: ColorFilter.mode(
+                            colors.muted,
+                            BlendMode.srcIn,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        AppText(
+                          'Chưa có JSON cục bộ.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: colors.muted, height: 1.45),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : ListView.builder(
+                  padding: EdgeInsets.fromLTRB(12, 12, 12, 24),
+                  itemCount: _savedWritingGroups.length,
+                  itemBuilder: (context, groupIndex) {
+                    final group = _savedWritingGroups[groupIndex];
+                    final expanded = _expandedLibraryGroups.contains(
+                      group.name,
+                    );
+                    return AppSurface(
+                      margin: EdgeInsets.only(bottom: 8),
+                      decoration: BoxDecoration(
+                        color: Color(0xff0d0f14),
+                        borderRadius: BorderRadius.circular(11),
+                        border: Border.all(color: _border),
+                      ),
+                      child: Column(
+                        children: [
+                          InkWell(
+                            borderRadius: BorderRadius.circular(11),
+                            onTap: () => setState(() {
+                              if (expanded) {
+                                _expandedLibraryGroups.remove(group.name);
+                              } else {
+                                _expandedLibraryGroups.add(group.name);
+                              }
+                            }),
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 13,
+                                vertical: 13,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: AppText(
+                                      group.name,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w600,
+                                        height: 1.3,
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 8),
+                                  AppText(
+                                    '${group.scripts.length}',
+                                    style: TextStyle(
+                                      color: _muted,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                  SizedBox(width: 9),
+                                  AnimatedRotation(
+                                    turns: expanded ? 0.25 : 0,
+                                    duration: Duration(milliseconds: 170),
+                                    child: SvgPicture.asset(
+                                      'assets/icon/chevron-right-solid-full.svg',
+                                      width: 15,
+                                      height: 15,
+                                      colorFilter: ColorFilter.mode(
+                                        Colors.white,
+                                        BlendMode.srcIn,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (expanded) ...[
+                            Divider(height: 1, color: _border),
+                            Padding(
+                              padding: EdgeInsets.all(8),
+                              child: Column(
+                                children: group.scripts.map((saved) {
+                                  final selected =
+                                      saved.filePath ==
+                                      _selectedSavedScriptPath;
+                                  return Padding(
+                                    padding: EdgeInsets.only(bottom: 6),
+                                    child: _SwipeableWritingJsonTile(
+                                      key: ValueKey(saved.filePath),
+                                      onTap: () => setState(
+                                        () => _selectedSavedScriptPath =
+                                            saved.filePath,
+                                      ),
+                                      onDoubleTap: () =>
+                                          _applySavedWriting(saved),
+                                      onEdit: () => _editSavedWriting(saved),
+                                      onDelete: () =>
+                                          _deleteSavedWriting(saved),
+                                      child: AnimatedContainer(
+                                        duration: Duration(milliseconds: 140),
+                                        padding: EdgeInsets.fromLTRB(
+                                          11,
+                                          9,
+                                          9,
+                                          9,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: selected
+                                              ? _blue.withOpacity(0.13)
+                                              : _surface2,
+                                          borderRadius: BorderRadius.circular(
+                                            9,
+                                          ),
+                                          border: Border.all(
+                                            color: selected
+                                                ? Color(0xff4b7bff)
+                                                : _border,
+                                            width: selected ? 1.5 : 1,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  AppText(
+                                                    '${saved.displayName}.json',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: TextStyle(
+                                                      color: Colors.white,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                  SizedBox(height: 3),
+                                                  AppText(
+                                                    _savedWritingTime(
+                                                      saved.modifiedAt,
+                                                    ),
+                                                    style: TextStyle(
+                                                      color: _muted,
+                                                      fontSize: 11,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                            SizedBox(width: 9),
+                                            Tooltip(
+                                              message: 'Nhấp đúp để áp dụng',
+                                              child: SvgPicture.asset(
+                                                'assets/icon/arrow-right-to-bracket-solid-full.svg',
+                                                width: 19,
+                                                height: 19,
+                                                colorFilter: ColorFilter.mode(
+                                                  selected
+                                                      ? Color(0xff70a0ff)
+                                                      : Colors.white,
+                                                  BlendMode.srcIn,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    );
+                  },
+                ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(18, 10, 18, 16),
+          child: AppText('', style: TextStyle(color: _muted, fontSize: 12)),
+        ),
+      ],
+    ),
+  );
 
   Widget _buildWorkspace() {
     final script = _script;
@@ -3179,40 +3207,29 @@ Cách trả lời:
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: _surface2,
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Row(
-              children: [
-                _tab('translate', 'Viết', _practiceMode, () {
-                  setState(() => _practiceMode = 'translate');
-                }),
-                _tab('dictation', 'Nghe viết', _practiceMode, () {
-                  setState(() => _practiceMode = 'dictation');
-                }),
-                _tab('cloze', 'Đục lỗ', _practiceMode, () {
-                  setState(() {
-                    _practiceMode = 'cloze';
-                    if (_clozeItems.isEmpty) _buildClozeItems();
-                  });
-                }),
-              ],
-            ),
+          _slidingTabs(
+            const [
+              ('translate', 'Viết'),
+              ('dictation', 'Nghe viết'),
+              ('cloze', 'Đục lỗ'),
+            ],
+            _practiceMode,
+            (value) => setState(() {
+              _practiceMode = value;
+              if (value == 'cloze' && _clozeItems.isEmpty) _buildClozeItems();
+            }),
           ),
           SizedBox(height: 18),
           if (script == null)
-            Container(
+            AppSurface(
               width: double.infinity,
               padding: EdgeInsets.symmetric(vertical: 70, horizontal: 20),
               alignment: Alignment.center,
               child: Column(
                 children: [
-                  Icon(Icons.edit_note_rounded, color: _muted, size: 42),
+                  AppIcon(Icons.edit_note_rounded, color: _muted, size: 42),
                   SizedBox(height: 10),
-                  Text(
+                  AppText(
                     'Chọn thiết lập và tạo đoạn viết để bắt đầu',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: _muted),
@@ -3222,17 +3239,20 @@ Cách trả lời:
             )
           else ...[
             if (script.title.isNotEmpty) ...[
-              Text(script.title, style: _titleStyle(21)),
+              AppText(script.title, style: _titleStyle(21)),
               if (script.contextNote.isNotEmpty)
                 Padding(
                   padding: EdgeInsets.only(top: 4),
-                  child: Text(script.contextNote, style: TextStyle(color: _muted)),
+                  child: AppText(
+                    script.contextNote,
+                    style: TextStyle(color: _muted),
+                  ),
                 ),
               SizedBox(height: 16),
             ],
             if (_practiceMode == 'translate') ...[
               _label('Đoạn tiếng Việt'),
-              Container(
+              AppSurface(
                 width: double.infinity,
                 padding: EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -3276,7 +3296,7 @@ Cách trả lời:
               SizedBox(height: 16),
             ] else ...[
               _label('Điền các từ còn thiếu'),
-              Container(
+              AppSurface(
                 width: double.infinity,
                 padding: EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -3296,7 +3316,7 @@ Cách trả lời:
                   minLines: 7,
                   maxLines: 14,
                   onTap: () => _scrollToWidget(textFieldContext),
-                  style: TextStyle(color: Colors.white, height: 1.5),
+                  style: TextStyle(color: AppColors.text, height: 1.5),
                   decoration: _inputDecoration(
                     _practiceMode == 'dictation'
                         ? 'Chép lại toàn bộ nội dung vừa nghe'
@@ -3315,11 +3335,9 @@ Cách trả lời:
                     backgroundColor: Colors.transparent,
                     disabledBackgroundColor: Colors.transparent,
                   ),
-                  icon: Icon(
+                  icon: AppIcon(
                     Icons.lightbulb_outline_rounded,
-                    color: _busy
-                        ? Color(0xff806d25)
-                        : Color(0xffffd43b),
+                    color: _busy ? Color(0xff806d25) : Color(0xffffd43b),
                     size: 23,
                   ),
                 ),
@@ -3331,11 +3349,9 @@ Cách trả lời:
                     backgroundColor: Colors.transparent,
                     disabledBackgroundColor: Colors.transparent,
                   ),
-                  icon: Icon(
+                  icon: AppIcon(
                     Icons.delete_outline_rounded,
-                    color: _busy
-                        ? Color(0xff71383d)
-                        : Color(0xffff4f5e),
+                    color: _busy ? Color(0xff71383d) : Color(0xffff4f5e),
                     size: 23,
                   ),
                 ),
@@ -3358,13 +3374,20 @@ Cách trả lời:
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
+  Widget build(BuildContext context) => AppRefreshFrame(
+    headerOnly: true,
+    onRefresh: _refreshWritingPage,
+    child: _buildPage(context),
+  );
+
+  Widget _buildPage(BuildContext context) {
+    final colors = AiUiColors.of(context);
+    return appScaffold(
       key: _scaffoldKey,
       backgroundColor: _bg,
       endDrawer: _buildWritingLibraryDrawer(),
       endDrawerEnableOpenDragGesture: false,
-      appBar: AppBar(
+      appBar: AppAppBar(
         backgroundColor: _surface,
         foregroundColor: Colors.white,
         elevation: 0,
@@ -3372,11 +3395,15 @@ Cách trả lời:
         centerTitle: true,
         leading: IconButton(
           onPressed: () => Navigator.maybePop(context),
-          icon: Icon(Icons.arrow_back),
+          icon: AppIcon(Icons.arrow_back),
         ),
-        title: Text(
+        title: AppText(
           'Luyện viết',
-          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w400),
+          style: TextStyle(
+            color: colors.text,
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         actions: [
           IconButton(
@@ -3386,22 +3413,29 @@ Cách trả lời:
               'assets/icon/list-ol-solid-full.svg',
               width: 20,
               height: 20,
-              colorFilter: ColorFilter.mode(
-                Colors.white,
-                BlendMode.srcIn,
-              ),
+              colorFilter: ColorFilter.mode(colors.text, BlendMode.srcIn),
             ),
           ),
           IconButton(
             tooltip: _showSettings ? 'Ẩn thiết lập' : 'Hiện thiết lập',
             onPressed: () => setState(() => _showSettings = !_showSettings),
-            icon: Icon(Icons.tune_rounded),
+            icon: AnimatedRotation(
+              turns: _showSettings ? .125 : 0,
+              duration: MediaQuery.disableAnimationsOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              child: Icon(Icons.tune_rounded, color: colors.text),
+            ),
           ),
           SizedBox(width: 4),
         ],
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Container(height: 1, color: _border),
+          child: AppSurface(
+            height: 1,
+            color: colors.border.withValues(alpha: .3),
+          ),
         ),
       ),
       body: SafeArea(
@@ -3416,7 +3450,7 @@ Cách trả lời:
                 child: Column(
                   children: [
                     if (_error.isNotEmpty)
-                      Container(
+                      AppSurface(
                         width: double.infinity,
                         margin: EdgeInsets.only(bottom: 12),
                         padding: EdgeInsets.all(12),
@@ -3425,7 +3459,10 @@ Cách trả lời:
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(color: _border),
                         ),
-                        child: Text(_error, style: TextStyle(color: Colors.white)),
+                        child: AppText(
+                          _error,
+                          style: TextStyle(color: Colors.white),
+                        ),
                       ),
                     LayoutBuilder(
                       builder: (context, constraints) {

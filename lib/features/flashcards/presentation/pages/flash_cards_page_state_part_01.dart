@@ -4,7 +4,7 @@ extension FlashCardsPageStatePart01 on _FlashCardsPageState {
   Widget _buildFlashCardsPagePage(BuildContext context) {
     final card = currentCard;
 
-    return Scaffold(
+    return appScaffold(
       backgroundColor: Color(0xff000000),
       body: SafeArea(
         bottom: false,
@@ -93,7 +93,7 @@ extension FlashCardsPageStatePart01 on _FlashCardsPageState {
                       courseDropdownOpen = false;
                     });
                   },
-                  child: Container(
+                  child: AppSurface(
                     color: Colors.black.withOpacity(0.12),
                   ),
                 ),
@@ -103,7 +103,7 @@ extension FlashCardsPageStatePart01 on _FlashCardsPageState {
                 top: 70, // right under the top bar
                 left: 14,
                 right: 14,
-                child: Container(
+                child: AppSurface(
                   constraints: BoxConstraints(maxHeight: 280),
                   decoration: BoxDecoration(
                     color: AppColors.panel,
@@ -134,7 +134,7 @@ extension FlashCardsPageStatePart01 on _FlashCardsPageState {
                             });
                             await this.loadCardsForCourse(course.id);
                           },
-                          child: Container(
+                          child: AppSurface(
                             padding: EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 14,
@@ -145,7 +145,7 @@ extension FlashCardsPageStatePart01 on _FlashCardsPageState {
                             child: Row(
                               children: [
                                 Expanded(
-                                  child: Text(
+                                  child: AppText(
                                     course.title,
                                     style: TextStyle(
                                       color: isSelected
@@ -159,7 +159,7 @@ extension FlashCardsPageStatePart01 on _FlashCardsPageState {
                                   ),
                                 ),
                                 if (isSelected)
-                                  Icon(
+                                  AppIcon(
                                     Icons.check_circle_rounded,
                                     color: AppColors.border,
                                     size: 18,

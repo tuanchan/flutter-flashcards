@@ -14,7 +14,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
               setState(() {});
             }
 
-            return Container(
+            return AppSurface(
               margin: EdgeInsets.all(14),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
@@ -42,10 +42,10 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.settings, color: AppColors.border, size: 26),
+                          AppIcon(Icons.settings, color: AppColors.border, size: 26),
                           SizedBox(width: 10),
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               "Tùy chỉnh học phần",
                               style: TextStyle(
                                 color: AppColors.text,
@@ -56,7 +56,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                           ),
                           IconButton(
                             onPressed: () => Navigator.pop(context),
-                            icon: Icon(Icons.close, color: AppColors.onIconButton),
+                            icon: AppIcon(Icons.close, color: AppColors.onIconButton),
                           ),
                         ],
                       ),
@@ -137,7 +137,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
   }
 
   Widget buildTopicSetting(StateSetter modalSetState) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.panel2,
@@ -150,7 +150,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
           SectionTitle("CHỦ ĐỀ HỌC PHẦN"),
           SizedBox(height: 10),
           if (availableTopics.isEmpty)
-            Text(
+            AppText(
               "Chưa có chủ đề. Khi lưu sẽ tự tạo theo tên học phần.",
               style: TextStyle(
                 color: AppColors.muted,
@@ -159,7 +159,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
               ),
             )
           else
-            Container(
+            AppSurface(
               height: 48,
               padding: EdgeInsets.symmetric(horizontal: 14),
               decoration: BoxDecoration(
@@ -170,7 +170,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<int>(
                   value: selectedTopicId,
-                  hint: Text(
+                  hint: AppText(
                     "Chọn chủ đề",
                     style: TextStyle(
                       color: AppColors.muted,
@@ -178,7 +178,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                     ),
                   ),
                   isExpanded: true,
-                  dropdownColor: AppColors.dropdownFill,
+                  dropdownColor: AppAppearance.menuFill,
                   iconEnabledColor: AppColors.onIconButton,
                   style: TextStyle(
                     color: AppColors.text,
@@ -187,9 +187,9 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                   ),
                   items: availableTopics
                       .map(
-                        (topic) => DropdownMenuItem<int>(
+                        (topic) => AppDropdownMenuItem<int>(
                           value: topic.id,
-                          child: Text(topic.name),
+                          child: AppText(topic.name),
                         ),
                       )
                       .toList(),
@@ -208,7 +208,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
   }
 
   Widget buildLanguageSetting(StateSetter modalSetState) {
-    return Container(
+    return AppSurface(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.panel2,
@@ -220,7 +220,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
         children: [
           SectionTitle("NGÔN NGỮ HỌC PHẦN"),
           SizedBox(height: 10),
-          Container(
+          AppSurface(
             height: 48,
             padding: EdgeInsets.symmetric(horizontal: 14),
             decoration: BoxDecoration(
@@ -232,7 +232,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
               child: DropdownButton<String>(
                 value: selectedLanguage,
                 isExpanded: true,
-                dropdownColor: AppColors.dropdownFill,
+                dropdownColor: AppAppearance.menuFill,
                 iconEnabledColor: AppColors.onIconButton,
                 style: TextStyle(
                   color: AppColors.text,
@@ -240,33 +240,33 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                   fontWeight: FontWeight.w800,
                 ),
                 items: [
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: "Tiếng Trung Phồn thể (Traditional Chinese)",
-                    child: Text("Tiếng Trung Phồn thể"),
+                    child: AppText("Tiếng Trung Phồn thể"),
                   ),
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: "Tiếng Trung Giản thể (Simplified Chinese)",
-                    child: Text("Tiếng Trung Giản thể"),
+                    child: AppText("Tiếng Trung Giản thể"),
                   ),
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: "Tiếng Anh (English)",
-                    child: Text("Tiếng Anh"),
+                    child: AppText("Tiếng Anh"),
                   ),
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: "Tiếng Đức (German)",
-                    child: Text("Tiếng Đức"),
+                    child: AppText("Tiếng Đức"),
                   ),
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: "Tiếng Nhật (Japanese)",
-                    child: Text("Tiếng Nhật"),
+                    child: AppText("Tiếng Nhật"),
                   ),
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: "Tiếng Hàn (Korean)",
-                    child: Text("Tiếng Hàn"),
+                    child: AppText("Tiếng Hàn"),
                   ),
-                  DropdownMenuItem(
+                  AppDropdownMenuItem(
                     value: "Tiếng Việt (Vietnamese)",
-                    child: Text("Tiếng Việt"),
+                    child: AppText("Tiếng Việt"),
                   ),
                 ],
                 onChanged: (value) {
@@ -327,7 +327,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
   }
 
   Widget buildDataInput() {
-    return Container(
+    return AppSurface(
       height: MediaQuery.of(context).size.height * 0.58,
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -373,7 +373,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
       children: [
         SectionTitle("XEM TRƯỚC"),
         SizedBox(width: 8),
-        Container(
+        AppSurface(
           width: 26,
           height: 7,
           decoration: BoxDecoration(
@@ -386,7 +386,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
   }
 
   Widget buildPreviewBox() {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       constraints: BoxConstraints(minHeight: 230),
       padding: EdgeInsets.all(12),
@@ -397,7 +397,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
       ),
       child: previewItems.isEmpty
           ? Center(
-              child: Text(
+              child: AppText(
                 "Chưa có dữ liệu xem trước",
                 style: TextStyle(
                   color: Color(0xffa8b6d6),
@@ -410,7 +410,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
               children: List.generate(previewItems.length, (index) {
                 final item = previewItems[index];
 
-                return Container(
+                return AppSurface(
                   margin: EdgeInsets.only(bottom: 10),
                   padding: EdgeInsets.all(14),
                   decoration: BoxDecoration(
@@ -421,7 +421,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
+                      AppSurface(
                         width: 32,
                         height: 32,
                         alignment: Alignment.center,
@@ -429,7 +429,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                           color: Color(0xff4268ff),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Text(
+                        child: AppText(
                           "${index + 1}",
                           style: TextStyle(
                             color: Colors.white,
@@ -442,7 +442,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            AppText(
                               item.term,
                               style: TextStyle(
                                 color: Color(0xfff8fbff),
@@ -451,7 +451,7 @@ extension CreateCoursePageStatePart02 on _CreateCoursePageState {
                               ),
                             ),
                             SizedBox(height: 6),
-                            Text(
+                            AppText(
                               item.definition,
                               style: TextStyle(
                                 color: Color(0xffa8b6d6),

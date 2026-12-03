@@ -123,7 +123,6 @@ class _StatisticsPageState extends State<StatisticsPage> {
     _statisticsSyncSubscription = SupabaseSyncService.instance.syncCompleted
         .listen((result) {
           if (mounted &&
-              result.pulled > 0 &&
               !_isDashboardRefreshing) {
             this.reloadStatistics();
           }
@@ -149,6 +148,7 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return this._buildStatisticsPagePage(context);
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppRefreshFrame(onRefresh: () => this._refreshDashboard(), child: this._buildStatisticsPagePage(context));
   }
 }

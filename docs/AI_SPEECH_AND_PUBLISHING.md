@@ -67,9 +67,9 @@ a particular frame rate on every device.
 2. Run `setup_telegram.bat`. Enter API details, phone, Telegram code and optional
    two-step password **in that terminal**. They are not requested in chat.
 3. Setup starts a hidden watcher for
-   `artifacts/ipa/flutterflashcard-unsigned.ipa`. Subsequent valid changed IPA
+   `artifacts/ipa/studiphe-unsigned.ipa`. Subsequent valid changed IPA
    files are sent automatically to conversation **777000**, as shown in the
-   user's request, with `flutterflashcard-v1.ipa`, `v2`, etc.
+   user's request, with `studiphe-v1.ipa`, `v2`, etc.
 
 `upload_ipa_telegram.bat` sends the current file immediately.
 `upload_ipa_telegram.bat watch` starts/restarts the watcher after a Windows

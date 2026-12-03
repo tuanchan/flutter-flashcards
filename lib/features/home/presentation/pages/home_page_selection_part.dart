@@ -56,8 +56,8 @@ extension HomePageSelectionPart on _HomePageState {
       height: 25,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: selected ? Color(0xff1684ff) : Colors.transparent,
-        border: Border.all(color: Colors.white, width: 1.5),
+        color: selected ? AppColors.blue : AppAppearance.controlFill,
+        border: Border.all(color: AppColors.blue, width: 1.5),
       ),
       child: selected
           ? Icon(Icons.check_rounded, color: Colors.white, size: 17)
@@ -65,72 +65,120 @@ extension HomePageSelectionPart on _HomePageState {
     );
   }
 
+  List<CourseListItem> get _selectedQuizCourses => courses
+      .where(
+        (course) =>
+            _selectedHomeCourseIds.contains(course.id) ||
+            _selectedHomeTopicIds.contains(course.topicId),
+      )
+      .toList();
+
+  void _selectAllHomeItems() {
+    final topic = _activeHomeTopic;
+    setState(() {
+      if (topic != null) {
+        _selectedHomeCourseIds.addAll(
+          this._homeCoursesForTopicWithoutSorting(topic.id).map((c) => c.id),
+        );
+      } else {
+        _selectedHomeTopicIds.addAll(visibleTopics.map((t) => t.id));
+      }
+    });
+  }
+
+  Future<void> _reviewHomeSelection() async {
+    final selected = _selectedQuizCourses;
+    if (selected.isEmpty) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ReviewPracticePage(
+          courseId: selected.first.id,
+          courseIds: selected.map((c) => c.id).toList(),
+          courseTitle: '${selected.length} học phần',
+          courseLanguageCode: selected.first.languageCode,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await this.loadCourses(showLoading: false);
+  }
+
   Widget _buildHomeSelectionBar(bool compact) {
     final count = _homeSelectedItemCount;
-    final canEdit = count == 1 && !_homeSelectionBusy;
-    return Container(
-      key: ValueKey('home-selection-bar'),
-      height: 84,
-      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 24),
+    final busy = _homeSelectionBusy;
+    return AppSurface(
+      key: const ValueKey('home-selection-bar'),
+      padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Color(0xff05070b),
-        border: Border(bottom: BorderSide(color: Color(0xff26324a))),
+        color: AppAppearance.controlFill,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(
-            width: compact ? 70 : 130,
-            child: Text(
-              '$count mục',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: compact ? 16 : 18,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                this._homeSelectionAction(
-                  asset: 'assets/icon/share-solid-full.svg',
-                  tooltip: 'Chia sẻ',
-                  onPressed: count > 0 && !_homeSelectionBusy
-                      ? this._showHomeShareOptions
-                      : null,
-                ),
-                SizedBox(width: compact ? 8 : 16),
-                this._homeSelectionAction(
-                  asset: 'assets/icon/pen-to-square-solid-full.svg',
-                  tooltip: canEdit ? 'Sửa' : 'Chỉ sửa được một mục mỗi lần',
-                  onPressed: canEdit ? this._editHomeSelection : null,
-                ),
-                SizedBox(width: compact ? 8 : 16),
-                this._homeSelectionAction(
-                  asset: 'assets/icon/trash-can-solid-full.svg',
-                  tooltip: 'Xóa',
-                  color: Color(0xffff6666),
-                  onPressed: count > 0 && !_homeSelectionBusy
-                      ? this._deleteHomeSelection
-                      : null,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            width: compact ? 70 : 130,
-            child: TextButton(
-              onPressed: _homeSelectionBusy ? null : this._finishHomeSelection,
-              child: Text(
-                'Xong',
-                style: TextStyle(
-                  color: Color(0xff4595ff),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
+          Row(
+            children: [
+              Expanded(
+                child: AppText(
+                  '$count mục',
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
+              AppTextButton(
+                onPressed: busy ? null : this._selectAllHomeItems,
+                child: const Text('Chọn tất cả'),
+              ),
+              AppTextButton(
+                onPressed: busy ? null : this._finishHomeSelection,
+                child: const Text('Xong'),
+              ),
+            ],
+          ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            alignment: WrapAlignment.center,
+            children: [
+              AppOutlinedButton.icon(
+                onPressed: !busy && _selectedQuizCourses.isNotEmpty
+                    ? this._reviewHomeSelection
+                    : null,
+                icon: const Icon(Icons.quiz_outlined, size: 19),
+                label: const Text('Kiểm tra'),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(100, 44),
+                  backgroundColor: AppColors.blue.withValues(alpha: 0.14),
+                  foregroundColor: AppColors.blue,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+              ),
+              this._homeSelectionAction(
+                asset: 'assets/icon/share-solid-full.svg',
+                tooltip: 'Chia sẻ',
+                onPressed: count > 0 && !busy
+                    ? this._showHomeShareOptions
+                    : null,
+              ),
+              this._homeSelectionAction(
+                asset: 'assets/icon/pen-to-square-solid-full.svg',
+                tooltip: 'Sửa',
+                onPressed: count == 1 && !busy ? this._editHomeSelection : null,
+              ),
+              this._homeSelectionAction(
+                asset: 'assets/icon/trash-can-solid-full.svg',
+                tooltip: 'Xóa',
+                color: const Color(0xffff6666),
+                onPressed: count > 0 && !busy
+                    ? this._deleteHomeSelection
+                    : null,
+              ),
+            ],
           ),
         ],
       ),
@@ -141,28 +189,27 @@ extension HomePageSelectionPart on _HomePageState {
     required String asset,
     required String tooltip,
     required VoidCallback? onPressed,
-    Color color = Colors.white,
+    Color? color,
   }) {
     return Tooltip(
       message: tooltip,
-      child: IconButton(
+      child: AppOutlinedButton(
         onPressed: onPressed,
-        style: IconButton.styleFrom(
-          fixedSize: Size(42, 42),
-          shape: CircleBorder(
-            side: BorderSide(
-              color: onPressed == null
-                  ? Color(0xff303846)
-                  : Colors.white.withOpacity(0.75),
-            ),
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(44, 44),
+          padding: const EdgeInsets.all(12),
+          backgroundColor: AppAppearance.controlFill,
+          side: BorderSide(color: AppColors.border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
-        icon: SvgPicture.asset(
+        child: SvgPicture.asset(
           asset,
           width: 19,
           height: 19,
           colorFilter: ColorFilter.mode(
-            onPressed == null ? Color(0xff525a68) : color,
+            onPressed == null ? AppColors.muted : (color ?? AppColors.text),
             BlendMode.srcIn,
           ),
         ),
@@ -200,7 +247,7 @@ extension HomePageSelectionPart on _HomePageState {
       barrierColor: Colors.black.withOpacity(0.64),
       builder: (sheetContext) {
         return SafeArea(
-          child: Container(
+          child: AppSurface(
             margin: EdgeInsets.all(10),
             decoration: BoxDecoration(
               color: Color(0xff17191f),
@@ -215,7 +262,7 @@ extension HomePageSelectionPart on _HomePageState {
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           'Chia sẻ $_homeSelectedItemCount mục',
                           style: TextStyle(
                             color: Colors.white,
@@ -226,24 +273,36 @@ extension HomePageSelectionPart on _HomePageState {
                       ),
                       IconButton(
                         onPressed: () => Navigator.pop(sheetContext),
-                        icon: Icon(Icons.close_rounded, color: Colors.white70),
+                        icon: AppIcon(
+                          Icons.close_rounded,
+                          color: Colors.white70,
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Divider(height: 1, color: Color(0xff343943)),
                 ListTile(
-                  contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                  leading: _homeShareOptionIcon(Icons.people_alt_rounded),
-                  title: Text(
-                    'Chia sẻ với bạn bè',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 6,
                   ),
-                  subtitle: Text(
+                  leading: _homeShareOptionIcon(Icons.people_alt_rounded),
+                  title: AppText(
+                    'Chia sẻ với bạn bè',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: AppText(
                     'Chọn người dùng trong FlashCard',
                     style: TextStyle(color: Color(0xff9ca3af)),
                   ),
-                  trailing: Icon(Icons.chevron_right_rounded, color: Colors.white54),
+                  trailing: AppIcon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white54,
+                  ),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     this._showHomeUserPicker();
@@ -251,19 +310,28 @@ extension HomePageSelectionPart on _HomePageState {
                 ),
                 Divider(height: 1, indent: 72, color: Color(0xff343943)),
                 ListTile(
-                  contentPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                  leading: _homeShareOptionIcon(Icons.ios_share_rounded),
-                  title: Text(
-                    'Chia sẻ file',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 18,
+                    vertical: 6,
                   ),
-                  subtitle: Text(
+                  leading: _homeShareOptionIcon(Icons.ios_share_rounded),
+                  title: AppText(
+                    'Chia sẻ file',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: AppText(
                     _selectedHomeTopicIds.isNotEmpty
                         ? 'Xuất chủ đề thành file ZIP'
                         : 'Xuất học phần thành file TXT',
                     style: TextStyle(color: Color(0xff9ca3af)),
                   ),
-                  trailing: Icon(Icons.chevron_right_rounded, color: Colors.white54),
+                  trailing: AppIcon(
+                    Icons.chevron_right_rounded,
+                    color: Colors.white54,
+                  ),
                   onTap: () {
                     Navigator.pop(sheetContext);
                     this._shareHomeSelectionAsFiles();
@@ -279,14 +347,14 @@ extension HomePageSelectionPart on _HomePageState {
   }
 
   Widget _homeShareOptionIcon(IconData icon) {
-    return Container(
+    return AppSurface(
       width: 42,
       height: 42,
       decoration: BoxDecoration(
         color: Color(0xff237cf4),
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(icon, color: Colors.white, size: 22),
+      child: AppIcon(icon, color: Colors.white, size: 22),
     );
   }
 
@@ -303,9 +371,8 @@ extension HomePageSelectionPart on _HomePageState {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
       ),
-      builder: (_) => _HomeUserShareSheet(
-        onSend: this._sendHomeSelectionToUsers,
-      ),
+      builder: (_) =>
+          _HomeUserShareSheet(onSend: this._sendHomeSelectionToUsers),
     );
   }
 
@@ -320,32 +387,34 @@ extension HomePageSelectionPart on _HomePageState {
     final itemType = _selectedHomeTopicIds.isNotEmpty ? 'topic' : 'course';
     final selectedNames = itemType == 'topic'
         ? topics
-            .where((item) => _selectedHomeTopicIds.contains(item.id))
-            .map((item) => item.name)
-            .toList()
+              .where((item) => _selectedHomeTopicIds.contains(item.id))
+              .map((item) => item.name)
+              .toList()
         : courses
-            .where((item) => _selectedHomeCourseIds.contains(item.id))
-            .map((item) => item.title)
-            .toList();
+              .where((item) => _selectedHomeCourseIds.contains(item.id))
+              .map((item) => item.title)
+              .toList();
     final title = selectedNames.length == 1
         ? selectedNames.first
         : '${selectedNames.length} mục FlashCard';
     final now = DateTime.now().toUtc().toIso8601String();
 
-    await SupabaseConfig.client.from('course_shares').insert(
-      recipients
-          .map(
-            (recipient) => {
-              'sender_id': senderId,
-              'recipient_id': recipient.id,
-              'item_type': itemType,
-              'title': title,
-              'payload': payload,
-              'created_at': now,
-            },
-          )
-          .toList(),
-    );
+    await SupabaseConfig.client
+        .from('course_shares')
+        .insert(
+          recipients
+              .map(
+                (recipient) => {
+                  'sender_id': senderId,
+                  'recipient_id': recipient.id,
+                  'item_type': itemType,
+                  'title': title,
+                  'payload': payload,
+                  'created_at': now,
+                },
+              )
+              .toList(),
+        );
 
     if (!mounted) return;
     this.showHomeMessage('Đã gửi cho ${recipients.length} người dùng');
@@ -435,7 +504,9 @@ extension HomePageSelectionPart on _HomePageState {
           .toList();
       packedCards.add(packed);
     }
-    final courseRow = courseRows.isEmpty ? const <String, Object?>{} : courseRows.first;
+    final courseRow = courseRows.isEmpty
+        ? const <String, Object?>{}
+        : courseRows.first;
     return {
       'title': course.title,
       'topicName': course.topicName,
@@ -489,7 +560,10 @@ extension HomePageSelectionPart on _HomePageState {
           (item) => _selectedHomeCourseIds.contains(item.id),
         )) {
           final file = File(
-            p.join(exportDir.path, '${this._safeHomeFileName(course.title)}.txt'),
+            p.join(
+              exportDir.path,
+              '${this._safeHomeFileName(course.title)}.txt',
+            ),
           );
           await file.writeAsString(
             await this._homeCourseTxtContent(db, course.id),
@@ -528,12 +602,12 @@ extension HomePageSelectionPart on _HomePageState {
       whereArgs: [courseId],
       orderBy: 'position ASC, id ASC',
     );
-    String clean(Object? value) => (value?.toString() ?? '')
-        .replaceAll(RegExp(r'[\r\n\t]+'), ' ')
-        .trim();
+    String clean(Object? value) =>
+        (value?.toString() ?? '').replaceAll(RegExp(r'[\r\n\t]+'), ' ').trim();
     return rows
         .map(
-          (row) => '${clean(row['term'])}\t${clean(row['pronunciation'])}\t${clean(row['definition'])}',
+          (row) =>
+              '${clean(row['term'])}\t${clean(row['pronunciation'])}\t${clean(row['definition'])}',
         )
         .join('\n');
   }
@@ -552,32 +626,35 @@ extension HomePageSelectionPart on _HomePageState {
     if (topicIds.isEmpty && courseIds.isEmpty) return;
     final label = topicIds.isNotEmpty ? 'chủ đề' : 'học phần';
     final count = topicIds.isNotEmpty ? topicIds.length : courseIds.length;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.72),
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => AppAlertDialog(
         backgroundColor: Color(0xff151820),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        title: Text('Xóa $count $label?', style: TextStyle(color: Colors.white)),
-        content: Text(
+        title: AppText(
+          'Xóa $count $label?',
+          style: TextStyle(color: Colors.white),
+        ),
+        content: AppText(
           topicIds.isNotEmpty
               ? 'Tất cả học phần, thẻ và tiến độ bên trong các chủ đề đã chọn cũng sẽ bị xóa. Thao tác này không thể hoàn tác.'
               : 'Các học phần và toàn bộ thẻ đã chọn sẽ bị xóa. Thao tác này không thể hoàn tác.',
           style: TextStyle(color: Color(0xffcbd5e1), height: 1.45),
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text('Hủy'),
+            child: AppText('Hủy'),
           ),
-          ElevatedButton.icon(
+          AppElevatedButton.icon(
             onPressed: () => Navigator.pop(dialogContext, true),
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(0xffef4444),
               foregroundColor: Colors.white,
             ),
-            icon: Icon(Icons.delete_outline_rounded),
-            label: Text('Xóa'),
+            icon: AppIcon(Icons.delete_outline_rounded),
+            label: AppText('Xóa'),
           ),
         ],
       ),
@@ -624,7 +701,8 @@ extension HomePageSelectionPart on _HomePageState {
           final ids = targetCourseIds.toList();
           final placeholders = List.filled(ids.length, '?').join(',');
           final courseWhere = 'courseId IN ($placeholders)';
-          final cardWhere = 'cardId IN (SELECT id FROM cards WHERE $courseWhere)';
+          final cardWhere =
+              'cardId IN (SELECT id FROM cards WHERE $courseWhere)';
           await txn.delete(
             'study_results',
             where:
@@ -638,7 +716,11 @@ extension HomePageSelectionPart on _HomePageState {
               whereArgs: ids,
             );
           }
-          await txn.delete('study_sessions', where: courseWhere, whereArgs: ids);
+          await txn.delete(
+            'study_sessions',
+            where: courseWhere,
+            whereArgs: ids,
+          );
           await txn.delete('review_states', where: cardWhere, whereArgs: ids);
           await txn.delete('card_examples', where: cardWhere, whereArgs: ids);
           await txn.delete(
@@ -703,13 +785,13 @@ extension HomePageSelectionPart on _HomePageState {
               .markRemoteCoursesDeleted(targetCourseIds, deletedAt: now)
               .then((_) => SupabaseSyncService.instance.syncPendingChanges())
               .then((result) {
-            if (result.hasError) {
-              debugPrint('BULK DELETE SYNC ERROR: ${result.error}');
-            }
-          })
+                if (result.hasError) {
+                  debugPrint('BULK DELETE SYNC ERROR: ${result.error}');
+                }
+              })
               .catchError((error, stackTrace) {
-            debugPrint('BULK DELETE SYNC ERROR: $error\n$stackTrace');
-          }),
+                debugPrint('BULK DELETE SYNC ERROR: $error\n$stackTrace');
+              }),
         );
       }
     } catch (error, stackTrace) {
@@ -739,7 +821,9 @@ class _HomeShareUser {
     final displayName = map['display_name']?.toString().trim() ?? '';
     return _HomeShareUser(
       id: map['id']?.toString() ?? '',
-      name: displayName.isEmpty ? (email.isEmpty ? 'Người dùng FlashCard' : email) : displayName,
+      name: displayName.isEmpty
+          ? (email.isEmpty ? 'Người dùng FlashCard' : email)
+          : displayName,
       email: email,
       avatarUrl: map['avatar_url']?.toString(),
     );
@@ -791,12 +875,17 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
 
   Future<void> _loadUsers() async {
     final serial = ++_requestSerial;
-    if (mounted) setState(() { _loading = true; _error = null; });
+    if (mounted)
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
     try {
       final currentUserId = SupabaseConfig.currentUser?.id;
-      final keyword = _searchController.text
-          .trim()
-          .replaceAll(RegExp(r'[,()]'), ' ');
+      final keyword = _searchController.text.trim().replaceAll(
+        RegExp(r'[,()]'),
+        ' ',
+      );
       dynamic query = SupabaseConfig.client
           .from('profiles')
           .select('id, display_name, email, avatar_url');
@@ -825,30 +914,39 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
       if (!mounted || serial != _requestSerial) return;
       setState(() {
         _loading = false;
-        _error = 'Không tải được danh sách người dùng. Hãy cập nhật Supabase schema rồi thử lại.\n$error';
+        _error =
+            'Không tải được danh sách người dùng. Hãy cập nhật Supabase schema rồi thử lại.\n$error';
       });
     }
   }
 
   Future<void> _send() async {
     if (_selected.isEmpty || _sending) return;
-    setState(() { _sending = true; _error = null; });
+    setState(() {
+      _sending = true;
+      _error = null;
+    });
     try {
       await widget.onSend(_selected.values.toList());
       if (mounted) Navigator.pop(context);
     } catch (error) {
-      if (mounted) setState(() { _sending = false; _error = 'Gửi thất bại: $error'; });
+      if (mounted)
+        setState(() {
+          _sending = false;
+          _error = 'Gửi thất bại: $error';
+        });
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return SizedBox(
       height: MediaQuery.of(context).size.height * 0.82,
       child: Column(
         children: [
           SizedBox(height: 10),
-          Container(
+          AppSurface(
             width: 40,
             height: 4,
             decoration: BoxDecoration(
@@ -861,14 +959,18 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
+                  child: AppText(
                     'Chia sẻ với bạn bè',
-                    style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900),
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
                 IconButton(
                   onPressed: _sending ? null : () => Navigator.pop(context),
-                  icon: Icon(Icons.close_rounded, color: Colors.white70),
+                  icon: AppIcon(Icons.close_rounded, color: Colors.white70),
                 ),
               ],
             ),
@@ -878,13 +980,16 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              style: TextStyle(color: Colors.white),
+              style: TextStyle(color: AppColors.text),
               decoration: InputDecoration(
                 hintText: 'Tìm theo tên hoặc email',
                 hintStyle: TextStyle(color: Color(0xff767e8d)),
-                prefixIcon: Icon(Icons.search_rounded, color: Color(0xff8d96a6)),
+                prefixIcon: AppIcon(
+                  Icons.search_rounded,
+                  color: Color(0xff8d96a6),
+                ),
                 filled: true,
-                fillColor: Color(0xff20232a),
+                fillColor: AppAppearance.controlFill,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide.none,
@@ -895,56 +1000,102 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
           if (_error != null)
             Padding(
               padding: EdgeInsets.fromLTRB(16, 10, 16, 0),
-              child: Text(_error!, style: TextStyle(color: Color(0xffff7777), fontSize: 12)),
+              child: AppText(
+                _error!,
+                style: TextStyle(color: Color(0xffff7777), fontSize: 12),
+              ),
             ),
           Expanded(
             child: _loading
-                ? Center(child: CircularProgressIndicator(color: Color(0xff3983ff)))
+                ? Center(
+                    child: CircularProgressIndicator(color: Color(0xff3983ff)),
+                  )
                 : _users.isEmpty
-                    ? Center(
-                        child: Text('Không tìm thấy người dùng', style: TextStyle(color: Color(0xff9ca3af))),
-                      )
-                    : ListView.separated(
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        itemCount: _users.length,
-                        separatorBuilder: (_, __) => Divider(height: 1, indent: 72, color: Color(0xff292d35)),
-                        itemBuilder: (context, index) {
-                          final user = _users[index];
-                          final selected = _selected.containsKey(user.id);
-                          return ListTile(
-                            onTap: () => setState(() {
-                              if (selected) {
-                                _selected.remove(user.id);
-                              } else {
-                                _selected[user.id] = user;
-                              }
-                            }),
-                            leading: CircleAvatar(
-                              backgroundColor: Color(0xff2b3444),
-                              backgroundImage: user.avatarUrl != null && user.avatarUrl!.trim().isNotEmpty
-                                  ? NetworkImage(user.avatarUrl!)
-                                  : null,
-                              child: user.avatarUrl == null || user.avatarUrl!.trim().isEmpty
-                                  ? Text(user.name.substring(0, 1).toUpperCase(), style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900))
-                                  : null,
-                            ),
-                            title: Text(user.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
-                            subtitle: user.email.isEmpty
-                                ? null
-                                : Text(user.email, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: Color(0xff9ca3af))),
-                            trailing: Container(
-                              width: 25,
-                              height: 25,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: selected ? Color(0xff1684ff) : Colors.transparent,
-                                border: Border.all(color: Colors.white, width: 1.5),
+                ? Center(
+                    child: AppText(
+                      'Không tìm thấy người dùng',
+                      style: TextStyle(color: Color(0xff9ca3af)),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    itemCount: _users.length,
+                    separatorBuilder: (_, __) => Divider(
+                      height: 1,
+                      indent: 72,
+                      color: Color(0xff292d35),
+                    ),
+                    itemBuilder: (context, index) {
+                      final user = _users[index];
+                      final selected = _selected.containsKey(user.id);
+                      return ListTile(
+                        onTap: () => setState(() {
+                          if (selected) {
+                            _selected.remove(user.id);
+                          } else {
+                            _selected[user.id] = user;
+                          }
+                        }),
+                        leading: CircleAvatar(
+                          backgroundColor: Color(0xff2b3444),
+                          backgroundImage:
+                              user.avatarUrl != null &&
+                                  user.avatarUrl!.trim().isNotEmpty
+                              ? NetworkImage(user.avatarUrl!)
+                              : null,
+                          child:
+                              user.avatarUrl == null ||
+                                  user.avatarUrl!.trim().isEmpty
+                              ? AppText(
+                                  user.name.substring(0, 1).toUpperCase(),
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                )
+                              : null,
+                        ),
+                        title: AppText(
+                          user.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        subtitle: user.email.isEmpty
+                            ? null
+                            : AppText(
+                                user.email,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: Color(0xff9ca3af)),
                               ),
-                              child: selected ? Icon(Icons.check_rounded, color: Colors.white, size: 17) : null,
+                        trailing: AppSurface(
+                          width: 25,
+                          height: 25,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: selected
+                                ? Color(0xff1684ff)
+                                : Colors.transparent,
+                            border: Border.all(
+                              color: AppColors.blue,
+                              width: 1.5,
                             ),
-                          );
-                        },
-                      ),
+                          ),
+                          child: selected
+                              ? AppIcon(
+                                  Icons.check_rounded,
+                                  color: Colors.white,
+                                  size: 17,
+                                )
+                              : null,
+                        ),
+                      );
+                    },
+                  ),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(12, 6, 12, 6),
@@ -953,15 +1104,31 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
               children: [
                 IconButton(
                   tooltip: 'Trang trước',
-                  onPressed: _page > 0 && !_loading ? () { setState(() => _page--); _loadUsers(); } : null,
-                  icon: Icon(Icons.chevron_left_rounded),
+                  onPressed: _page > 0 && !_loading
+                      ? () {
+                          setState(() => _page--);
+                          _loadUsers();
+                        }
+                      : null,
+                  icon: AppIcon(Icons.chevron_left_rounded),
                   color: Colors.white,
                 ),
-                Text('Trang ${_page + 1}', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700)),
+                AppText(
+                  'Trang ${_page + 1}',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 IconButton(
                   tooltip: 'Trang sau',
-                  onPressed: _hasNext && !_loading ? () { setState(() => _page++); _loadUsers(); } : null,
-                  icon: Icon(Icons.chevron_right_rounded),
+                  onPressed: _hasNext && !_loading
+                      ? () {
+                          setState(() => _page++);
+                          _loadUsers();
+                        }
+                      : null,
+                  icon: AppIcon(Icons.chevron_right_rounded),
                   color: Colors.white,
                 ),
               ],
@@ -974,18 +1141,29 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
               child: SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: ElevatedButton.icon(
+                child: AppElevatedButton.icon(
                   onPressed: _selected.isEmpty || _sending ? null : _send,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xff1677ed),
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                   icon: _sending
-                      ? SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                      : Icon(Icons.send_rounded, size: 19),
-                  label: Text(
-                    _selected.isEmpty ? 'Chọn người nhận' : 'Gửi (${_selected.length})',
+                      ? SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : AppIcon(Icons.send_rounded, size: 19),
+                  label: AppText(
+                    _selected.isEmpty
+                        ? 'Chọn người nhận'
+                        : 'Gửi (${_selected.length})',
                     style: TextStyle(fontWeight: FontWeight.w900),
                   ),
                 ),

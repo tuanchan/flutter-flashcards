@@ -21,10 +21,6 @@ extension HomePageStatePart02 on _HomePageState {
     });
   }
 
-
-
-
-
   Future<void> setCourseSortType(String value) async {
     if (!_courseSortTypes.contains(value)) return;
 
@@ -34,10 +30,6 @@ extension HomePageStatePart02 on _HomePageState {
 
     await AppSettingsStore.setString(_courseSortSettingKey, value);
   }
-
-
-
-
 
   Future<void> setCourseLanguageFilter(String value) async {
     setState(() {
@@ -50,10 +42,6 @@ extension HomePageStatePart02 on _HomePageState {
     );
   }
 
-
-
-
-
   Future<void> toggleMenu() async {
     if (isOpen) {
       this.closeMenu();
@@ -62,10 +50,6 @@ extension HomePageStatePart02 on _HomePageState {
 
     await this.openMenu();
   }
-
-
-
-
 
   Future<void> openMenu() async {
     if (isOpen) return;
@@ -77,23 +61,14 @@ extension HomePageStatePart02 on _HomePageState {
     await this.loadCourses();
   }
 
-
-
-
-
   void closeMenu() {
     setState(() {
       isOpen = false;
     });
   }
 
-
-
-
-
   Future<void> openCreateCourse() async {
-    final initialTopicId =
-        _activeHomeTopic?.id ?? selectedHomeCourse?.topicId;
+    final initialTopicId = _activeHomeTopic?.id ?? selectedHomeCourse?.topicId;
     final result = await Navigator.push(
       context,
       MaterialPageRoute(
@@ -105,10 +80,6 @@ extension HomePageStatePart02 on _HomePageState {
       await this.loadCourses();
     }
   }
-
-
-
-
 
   Future<void> openReviewPractice([CourseListItem? course]) async {
     CourseListItem? targetCourse = course ?? selectedHomeCourse;
@@ -142,7 +113,10 @@ extension HomePageStatePart02 on _HomePageState {
           ),
         ),
       );
-      final targetId = (result is Map && result['courseId'] != null) ? (result['courseId'] as int) : targetCourse.id; if (true) {
+      final targetId = (result is Map && result['courseId'] != null)
+          ? (result['courseId'] as int)
+          : targetCourse.id;
+      if (true) {
         await this.loadCourses();
         this._navigateHomeToCourse(targetId);
       }
@@ -152,15 +126,16 @@ extension HomePageStatePart02 on _HomePageState {
     await this._openReviewSetupSheet(targetCourse);
   }
 
-
-
-
   Future<void> _openReviewSetupSheet(CourseListItem targetCourse) async {
-    final savedMultipleChoice = await AppSettingsStore.getBool('review.multipleChoice') ?? true;
+    final savedMultipleChoice =
+        await AppSettingsStore.getBool('review.multipleChoice') ?? true;
     final savedEssay = await AppSettingsStore.getBool('review.essay') ?? false;
-    final savedListening = await AppSettingsStore.getBool('review.listening') ?? false;
-    final savedMatchingPairs = await AppSettingsStore.getBool('review.matchingPairs') ?? false;
-    final savedAnswerByDefinition = await AppSettingsStore.getBool('review.answerByDefinition') ?? true;
+    final savedListening =
+        await AppSettingsStore.getBool('review.listening') ?? false;
+    final savedMatchingPairs =
+        await AppSettingsStore.getBool('review.matchingPairs') ?? false;
+    final savedAnswerByDefinition =
+        await AppSettingsStore.getBool('review.answerByDefinition') ?? true;
     final savedQuestionLimit =
         await AppSettingsStore.getInt('review.questionLimit') ?? 10;
 
@@ -174,7 +149,7 @@ extension HomePageStatePart02 on _HomePageState {
     );
 
     try {
-      await showDialog<void>(
+      await showAppDialog<void>(
         context: context,
         barrierColor: Colors.black.withOpacity(0.55),
         builder: (sheetContext) {
@@ -188,364 +163,326 @@ extension HomePageStatePart02 on _HomePageState {
 
           return StatefulBuilder(
             builder: (context, setSheetState) {
-            void setMode({
-              bool? mc,
-              bool? essay,
-              bool? listening,
-              bool? matchingPairs,
-              bool? sentence,
-            }) {
-              setSheetState(() {
-                if (mc == true) {
+              void setMode({
+                bool? mc,
+                bool? essay,
+                bool? listening,
+                bool? matchingPairs,
+                bool? sentence,
+              }) {
+                setSheetState(() {
+                  if (mc == true) {
+                    localMc = true;
+                    localEssay = false;
+                    localListening = false;
+                    localMatchingPairs = false;
+                    localSentenceMode = false;
+                    return;
+                  }
+
+                  if (essay == true) {
+                    localEssay = true;
+                    localMc = false;
+                    localListening = false;
+                    localMatchingPairs = false;
+                    localSentenceMode = false;
+                    return;
+                  }
+
+                  if (listening == true) {
+                    localListening = true;
+                    localMc = false;
+                    localEssay = false;
+                    localMatchingPairs = false;
+                    localSentenceMode = false;
+                    return;
+                  }
+
+                  if (matchingPairs == true) {
+                    localMatchingPairs = true;
+                    localMc = false;
+                    localEssay = false;
+                    localListening = false;
+                    localSentenceMode = false;
+                    return;
+                  }
+
+                  if (sentence == true) {
+                    localSentenceMode = true;
+                    localMc = false;
+                    localEssay = false;
+                    localListening = false;
+                    localMatchingPairs = false;
+                    return;
+                  }
+
                   localMc = true;
                   localEssay = false;
                   localListening = false;
                   localMatchingPairs = false;
                   localSentenceMode = false;
-                  return;
-                }
+                });
+              }
 
-                if (essay == true) {
-                  localEssay = true;
-                  localMc = false;
-                  localListening = false;
-                  localMatchingPairs = false;
-                  localSentenceMode = false;
-                  return;
-                }
-
-                if (listening == true) {
-                  localListening = true;
-                  localMc = false;
-                  localEssay = false;
-                  localMatchingPairs = false;
-                  localSentenceMode = false;
-                  return;
-                }
-
-                if (matchingPairs == true) {
-                  localMatchingPairs = true;
-                  localMc = false;
-                  localEssay = false;
-                  localListening = false;
-                  localSentenceMode = false;
-                  return;
-                }
-
-                if (sentence == true) {
-                  localSentenceMode = true;
-                  localMc = false;
-                  localEssay = false;
-                  localListening = false;
-                  localMatchingPairs = false;
-                  return;
-                }
-
-                localMc = true;
-                localEssay = false;
-                localListening = false;
-                localMatchingPairs = false;
-                localSentenceMode = false;
-              });
-            }
-
-            final compactDialog = MediaQuery.sizeOf(context).width < 600;
-            return Material(
-              type: MaterialType.transparency,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: compactDialog ? 12 : 18,
-                  right: compactDialog ? 12 : 18,
-                  top: compactDialog ? 12 : 18,
-                  bottom:
-                      MediaQuery.of(context).viewInsets.bottom +
-                      (compactDialog ? 12 : 18),
-                ),
-                child: Center(
-                  child: Container(
-                    constraints: BoxConstraints(
-                      maxWidth: 760,
-                      maxHeight: MediaQuery.sizeOf(context).height * 0.9,
-                    ),
-                    padding: EdgeInsets.all(compactDialog ? 16 : 22),
-                    decoration: BoxDecoration(
-                      color: Colors.black,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: Color(0xff2a334a)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x59000000),
-                          offset: Offset(0, 18),
-                          blurRadius: 46,
-                        ),
-                      ],
-                    ),
-                    child: SingleChildScrollView(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Column(
+              final compactDialog = MediaQuery.sizeOf(context).width < 600;
+              return AppMaterial(
+                type: MaterialType.transparency,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: compactDialog ? 12 : 18,
+                    right: compactDialog ? 12 : 18,
+                    top: compactDialog ? 12 : 18,
+                    bottom:
+                        MediaQuery.of(context).viewInsets.bottom +
+                        (compactDialog ? 12 : 18),
+                  ),
+                  child: Center(
+                    child: AppSurface(
+                      constraints: BoxConstraints(
+                        maxWidth: 760,
+                        maxHeight: MediaQuery.sizeOf(context).height * 0.9,
+                      ),
+                      padding: EdgeInsets.all(compactDialog ? 16 : 22),
+                      decoration: BoxDecoration(
+                        color: Colors.black,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: AppUi.of(context).border),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x59000000),
+                            offset: Offset(0, 18),
+                            blurRadius: 46,
+                          ),
+                        ],
+                      ),
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Column(
+                              children: [
+                                Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(
-                                      targetCourse.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: Color(0xffa8b6d6),
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: compactDialog ? 12 : 13,
+                                    Expanded(
+                                      child: AppText(
+                                        'Trả lời bằng',
+                                        style: TextStyle(
+                                          color: AppUi.of(context).muted,
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     ),
-                                    SizedBox(height: 3),
-                                    Text(
-                                      'Thiết lập bài kiểm tra',
-                                      maxLines: compactDialog ? 2 : 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                        color: Color(0xffeaf1ff),
-                                        fontSize: compactDialog ? 21 : 28,
-                                        height: 1.15,
-                                        fontWeight: FontWeight.w400,
+                                    SizedBox(width: 14),
+                                    SizedBox(
+                                      width: 100,
+                                      child: AppText(
+                                        'Câu hỏi (1–${targetCourse.cardCount})',
+                                        style: TextStyle(
+                                          color: AppUi.of(context).muted,
+                                          fontSize: 14,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
-                              ),
-                              SizedBox(width: 8),
-                              IconButton(
-                                tooltip: 'Đóng',
-                                onPressed: () => Navigator.pop(sheetContext),
-                                style: IconButton.styleFrom(
-                                  foregroundColor: Color(0xffeaf1ff),
-                                  backgroundColor: Color(0x0fffffff),
-                                  side: BorderSide(color: Color(0xff2a334a)),
-                                  minimumSize: Size(36, 36),
-                                  padding: EdgeInsets.zero,
-                                ),
-                                icon: Icon(Icons.close_rounded, size: 20),
-                              ),
-                            ],
-                          ),
-                      SizedBox(height: 14),
-                      this._setupRow(
-                        label: 'Câu hỏi (1–${targetCourse.cardCount})',
-                        child: this._questionCountSpinner(
-                          controller: questionCountController,
-                          value: localLimit,
-                          min: 1,
-                          max: targetCourse.cardCount,
-                          onChanged: (value) =>
-                              setSheetState(() => localLimit = value),
-                        ),
-                      ),
-                      SizedBox(height: 12),
-                      this._setupRow(
-                        label: 'Trả lời bằng',
-                        child: Container(
-                          height: 46,
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          decoration: BoxDecoration(
-                            color: Color(0x0fffffff),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Color(0xff2a334a)),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<bool>(
-                              value: localAnswerByDefinition,
-                              isExpanded: true,
-                              dropdownColor: Color(0xff0b0c0f),
-                              style: TextStyle(
-                                color: Color(0xffeaf1ff),
-                                fontWeight: FontWeight.w400,
-                              ),
-                              icon: Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color: Color(0xffa8b6d6),
-                              ),
-                              items: [
-                                DropdownMenuItem(
-                                  value: true,
-                                  child: Text('Tiếng Việt'),
-                                ),
-                                DropdownMenuItem(
-                                  value: false,
-                                  child: Text('Thuật ngữ'),
+                                SizedBox(height: 8),
+                                Row(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  children: [
+                                    Expanded(
+                                      child: AppSurface(
+                                        height: 46,
+                                        padding: EdgeInsets.symmetric(
+                                          horizontal: 12,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Color(0x0fffffff),
+                                          borderRadius: BorderRadius.circular(
+                                            14,
+                                          ),
+                                          border: Border.all(
+                                            color: AppUi.of(context).border,
+                                          ),
+                                        ),
+                                        child: DropdownButtonHideUnderline(
+                                          child: DropdownButton<bool>(
+                                            value: localAnswerByDefinition,
+                                            isExpanded: true,
+                                            dropdownColor:
+                                                AppAppearance.menuFill,
+                                            style: TextStyle(
+                                              color: AppAppearance.dark
+                                                  ? Color(0xffeaf1ff)
+                                                  : AppAppearance.lightBody,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                            icon: AppIcon(
+                                              Icons.keyboard_arrow_down_rounded,
+                                              color: Color(0xffa8b6d6),
+                                            ),
+                                            items: [
+                                              AppDropdownMenuItem(
+                                                value: true,
+                                                child: AppText('Tiếng Việt'),
+                                              ),
+                                              AppDropdownMenuItem(
+                                                value: false,
+                                                child: AppText('Thuật ngữ'),
+                                              ),
+                                            ],
+                                            onChanged: (value) {
+                                              if (value == null) return;
+                                              setSheetState(
+                                                () => localAnswerByDefinition =
+                                                    value,
+                                              );
+                                            },
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 14),
+                                    SizedBox(
+                                      width: 100,
+                                      child: this._questionCountSpinner(
+                                        controller: questionCountController,
+                                        value: localLimit,
+                                        min: 1,
+                                        max: targetCourse.cardCount,
+                                        onChanged: (value) => setSheetState(
+                                          () => localLimit = value,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ],
-                              onChanged: (value) {
-                                if (value == null) return;
-                                setSheetState(
-                                  () => localAnswerByDefinition = value,
-                                );
-                              },
                             ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 14),
-                      Divider(color: Color(0xff2a334a)),
-                      SizedBox(height: 8),
-                      Text(
-                        'Phương thức có cập nhật lịch SRS',
-                        style: TextStyle(
-                          color: Color(0xffa8b6d6),
-                          fontSize: 13,
-                          fontWeight: FontWeight.w400,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      GestureDetector(
-                        onTap: () async {
-                          Navigator.pop(sheetContext);
-                          final navResult = await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => DeepLearnPage(
-                                courseId: targetCourse.id,
-                                courseTitle: targetCourse.title,
-                                courseLanguageCode: targetCourse.languageCode,
+                            SizedBox(height: 14),
+                            Divider(color: AppUi.of(context).border),
+                            SizedBox(height: 8),
+                            this._switchTile(
+                              text: 'Học Chuyên Sâu',
+                              value: localSentenceMode,
+                              onChanged: (v) => setMode(sentence: v),
+                            ),
+                            this._switchTile(
+                              text: 'Trắc nghiệm (4 đáp án)',
+                              value: localMc,
+                              onChanged: (v) => setMode(mc: v),
+                            ),
+                            this._switchTile(
+                              text: 'Tự luận',
+                              value: localEssay,
+                              onChanged: (v) => setMode(essay: v),
+                            ),
+                            this._switchTile(
+                              text: 'Nghe',
+                              value: localListening,
+                              onChanged: (v) => setMode(listening: v),
+                            ),
+                            this._switchTile(
+                              text: 'Kiểm tra cặp thẻ',
+                              value: localMatchingPairs,
+                              onChanged: (v) => setMode(matchingPairs: v),
+                            ),
+                            SizedBox(height: 18),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: AppStartQuizButton(
+                                label: AppText('Bắt đầu làm kiểm tra'),
+                                icon: AppIcon(
+                                  Icons.play_arrow_rounded,
+                                  size: 18,
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppUi.primary,
+                                  foregroundColor: Colors.white,
+                                ),
+                                onPressed: () async {
+                                  await Future.wait([
+                                    AppSettingsStore.setBool(
+                                      'review.multipleChoice',
+                                      localMc,
+                                    ),
+                                    AppSettingsStore.setBool(
+                                      'review.essay',
+                                      localEssay,
+                                    ),
+                                    AppSettingsStore.setBool(
+                                      'review.listening',
+                                      localListening,
+                                    ),
+                                    AppSettingsStore.setBool(
+                                      'review.matchingPairs',
+                                      localMatchingPairs,
+                                    ),
+                                    AppSettingsStore.setBool(
+                                      'review.sentenceMode',
+                                      localSentenceMode,
+                                    ),
+                                    AppSettingsStore.setBool(
+                                      'review.answerByDefinition',
+                                      localAnswerByDefinition,
+                                    ),
+                                    AppSettingsStore.setInt(
+                                      'review.questionLimit',
+                                      localLimit,
+                                    ),
+                                  ]);
+
+                                  String presetMode = 'multipleChoice';
+                                  if (localEssay) presetMode = 'essay';
+                                  if (localListening) presetMode = 'listening';
+                                  if (localMatchingPairs) {
+                                    presetMode = 'matchingPairs';
+                                  }
+                                  if (localSentenceMode)
+                                    presetMode = 'sentence';
+
+                                  if (!sheetContext.mounted) return;
+                                  Navigator.pop(sheetContext);
+
+                                  final navResult = await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => localSentenceMode
+                                          ? DeepLearnPage(
+                                              courseId: targetCourse.id,
+                                              courseTitle: targetCourse.title,
+                                              courseLanguageCode:
+                                                  targetCourse.languageCode,
+                                            )
+                                          : ReviewPracticePage(
+                                              courseId: targetCourse.id,
+                                              courseTitle: targetCourse.title,
+                                              courseLanguageCode:
+                                                  targetCourse.languageCode,
+                                              presetMode: presetMode,
+                                            ),
+                                    ),
+                                  );
+                                  final targetId =
+                                      (navResult is Map &&
+                                          navResult['courseId'] != null)
+                                      ? (navResult['courseId'] as int)
+                                      : targetCourse.id;
+                                  if (true) {
+                                    await this.loadCourses();
+                                    this._navigateHomeToCourse(targetId);
+                                  }
+                                },
                               ),
                             ),
-                          );
-                          final targetId = (navResult is Map && navResult['courseId'] != null) ? (navResult['courseId'] as int) : targetCourse.id; if (true) {
-                            await this.loadCourses();
-                            this._navigateHomeToCourse(targetId);
-                          }
-                        },
-                        child: AnimatedContainer(
-                          duration: Duration(milliseconds: 160),
-                          width: double.infinity,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: Color(0x0fffffff),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Color(0xff2a334a)),
-                          ),
-                          child: Row(
-                            children: [
-                              SizedBox(width: 14),
-                              SvgPicture.asset(
-                                'assets/icon/brain-solid-full.svg',
-                                width: 20,
-                                height: 20,
-                                colorFilter: ColorFilter.mode(
-                                  Color(0xffa8b6d6),
-                                  BlendMode.srcIn,
-                                ),
-                              ),
-                              SizedBox(width: 10),
-                              Expanded(
-                                child: Text(
-                                  'Học Chuyên Sâu',
-                                  style: TextStyle(
-                                    color: Color(0xffeaf1ff),
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                              ),
-                              Icon(
-                                Icons.chevron_right_rounded,
-                                color: Color(0xffa8b6d6),
-                              ),
-                              SizedBox(width: 10),
-                            ],
-                          ),
+                          ],
                         ),
-                      ),
-                      SizedBox(height: 8),
-                      this._switchTile(
-                        text: 'Trắc nghiệm (4 đáp án)',
-                        value: localMc,
-                        onChanged: (v) => setMode(mc: v),
-                      ),
-                      this._switchTile(
-                        text: 'Tự luận',
-                        value: localEssay,
-                        onChanged: (v) => setMode(essay: v),
-                      ),
-                      this._switchTile(
-                        text: 'Nghe',
-                        value: localListening,
-                        onChanged: (v) => setMode(listening: v),
-                      ),
-                      this._switchTile(
-                        text: 'Kiểm tra cặp thẻ',
-                        value: localMatchingPairs,
-                        onChanged: (v) => setMode(matchingPairs: v),
-                      ),
-                      SizedBox(height: 18),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: this._solidButton(
-                          text: 'Bắt đầu làm kiểm tra',
-                          icon: Icons.play_arrow_rounded,
-                          color: Color(0xff3e5cff),
-                          onTap: () async {
-                            await Future.wait([
-                              AppSettingsStore.setBool('review.multipleChoice', localMc),
-                              AppSettingsStore.setBool('review.essay', localEssay),
-                              AppSettingsStore.setBool('review.listening', localListening),
-                              AppSettingsStore.setBool(
-                                'review.matchingPairs',
-                                localMatchingPairs,
-                              ),
-                              AppSettingsStore.setBool('review.sentenceMode', localSentenceMode),
-                              AppSettingsStore.setBool(
-                                'review.answerByDefinition',
-                                localAnswerByDefinition,
-                              ),
-                              AppSettingsStore.setInt('review.questionLimit', localLimit),
-                            ]);
-
-                            String presetMode = 'multipleChoice';
-                            if (localEssay) presetMode = 'essay';
-                            if (localListening) presetMode = 'listening';
-                            if (localMatchingPairs) {
-                              presetMode = 'matchingPairs';
-                            }
-                            if (localSentenceMode) presetMode = 'sentence';
-
-                            if (!sheetContext.mounted) return;
-                            Navigator.pop(sheetContext);
-
-                            final navResult = await Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => localSentenceMode
-                                    ? DeepLearnPage(
-                                        courseId: targetCourse.id,
-                                        courseTitle: targetCourse.title,
-                                        courseLanguageCode: targetCourse.languageCode,
-                                      )
-                                    : ReviewPracticePage(
-                                        courseId: targetCourse.id,
-                                        courseTitle: targetCourse.title,
-                                        courseLanguageCode: targetCourse.languageCode,
-                                        presetMode: presetMode,
-                                      ),
-                              ),
-                            );
-                            final targetId = (navResult is Map && navResult['courseId'] != null) ? (navResult['courseId'] as int) : targetCourse.id; if (true) {
-                              await this.loadCourses();
-                              this._navigateHomeToCourse(targetId);
-                            }
-                          },
-                        ),
-                      ),
-                        ],
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
+              );
             },
           );
         },
@@ -555,14 +492,11 @@ extension HomePageStatePart02 on _HomePageState {
     }
   }
 
-
-
-
   Widget _setupRow({required String label, required Widget child}) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final narrow = constraints.maxWidth < 430;
-        final labelWidget = Text(
+        final labelWidget = AppText(
           label,
           style: TextStyle(
             color: Color(0xffa8b6d6),
@@ -587,5 +521,4 @@ extension HomePageStatePart02 on _HomePageState {
       },
     );
   }
-
 }

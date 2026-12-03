@@ -139,7 +139,7 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
     final card = currentCard;
     if (card == null) return;
     if (!LocalSpeechRepository.supports(_getCourseLanguageCode())) {
-      showDialog<void>(context: context,
+      showAppDialog<void>(context: context,
         barrierColor: Colors.black.withOpacity(0.55),
         builder: (_) => PronunciationOverlay(
           targetText: card.term,
@@ -164,7 +164,7 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
 
 
   void openSettingsSheet() {
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.55),
       builder: (dialogContext) {
@@ -174,40 +174,10 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
               required bool value,
               required VoidCallback onTap,
             }) {
-              return GestureDetector(
-                onTap: () {
-                  onTap();
-                  setDialogState(() {});
-                },
-                child: AnimatedContainer(
-                  duration: Duration(milliseconds: 200),
-                  width: 44,
-                  height: 24,
-                  padding: EdgeInsets.all(2),
-                  alignment:
-                      value ? Alignment.centerRight : Alignment.centerLeft,
-                  decoration: BoxDecoration(
-                    color: value ? Color(0xff3e5cff) : Color(0xff464650),
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: value
-                        ? [
-                            BoxShadow(
-                              color: Color(0x8c3e5cff),
-                              blurRadius: 14,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                ),
-              );
+              return AppSwitch(value: value, onChanged: (_) {
+                onTap();
+                setDialogState(() {});
+              });
             }
 
             Widget settingsRow({
@@ -217,7 +187,7 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
               required VoidCallback onTap,
               bool last = false,
             }) {
-              return Container(
+              return AppSurface(
                 width: double.infinity,
                 padding: EdgeInsets.only(bottom: last ? 0 : 20),
                 margin: EdgeInsets.only(bottom: last ? 0 : 20),
@@ -225,26 +195,26 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                   border: last
                       ? null
                       : Border(
-                          bottom: BorderSide(color: Color(0x14ffffff)),
+                          bottom: BorderSide(color: AppUi.of(context).border),
                         ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
+                    AppText(
                       title.toUpperCase(),
                       style: TextStyle(
-                        color: Color(0xffe6e6f0),
+                        color: AppUi.of(context).text,
                         fontSize: 11,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
                     if (description != null) ...[
                       SizedBox(height: 6),
-                      Text(
+                      AppText(
                         description,
                         style: TextStyle(
-                          color: Color(0xffa0a0b0),
+                          color: AppUi.of(context).muted,
                           fontSize: 10,
                           height: 1.4,
                         ),
@@ -258,17 +228,17 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
             }
 
             final screenHeight = MediaQuery.sizeOf(context).height;
-            return Dialog(
+            return AppDialog(
               backgroundColor: Colors.transparent,
               insetPadding: EdgeInsets.symmetric(horizontal: 18, vertical: 24),
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: 520),
-                child: Container(
+                child: AppSurface(
                   padding: EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Color(0xff141428),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: Color(0x405a78ff)),
+                    color: AppUi.of(context).panel,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppUi.of(context).border),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -276,10 +246,10 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                       Row(
                         children: [
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               'Tùy chọn',
                               style: TextStyle(
-                                color: Color(0xffe6e6f0),
+                                color: AppUi.of(context).text,
                                 fontSize: 18,
                                 fontWeight: FontWeight.w800,
                               ),
@@ -288,9 +258,9 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                           IconButton(
                             tooltip: 'Đóng',
                             onPressed: () => Navigator.pop(dialogContext),
-                            icon: Icon(
+                            icon: AppIcon(
                               Icons.close_rounded,
-                              color: Color(0xffe6e6f0),
+                              color: AppUi.of(context).text,
                               size: 20,
                             ),
                           ),
@@ -332,26 +302,26 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                         ),
                       ),
                       SizedBox(height: 18),
-                      Divider(color: Color(0x14ffffff), height: 1),
+                      Divider(color: AppUi.of(context).border, height: 1),
                       SizedBox(height: 14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          OutlinedButton(
+                          AppOutlinedButton(
                             onPressed: () => Navigator.pop(dialogContext),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: Color(0xffe6e6f0),
-                              backgroundColor: Color(0x14ffffff),
-                              side: BorderSide(color: Color(0x1affffff)),
+                              foregroundColor: AppUi.of(context).text,
+                              backgroundColor: AppUi.of(context).panel2,
+                              side: BorderSide(color: AppUi.of(context).border),
                               padding: EdgeInsets.symmetric(
                                 horizontal: 18,
                                 vertical: 10,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: Text(
+                            child: AppText(
                               'Hủy',
                               style: TextStyle(
                                 fontSize: 12,
@@ -360,10 +330,10 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                             ),
                           ),
                           SizedBox(width: 10),
-                          ElevatedButton(
+                          AppElevatedButton(
                             onPressed: () => Navigator.pop(dialogContext),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xff3e5cff),
+                              backgroundColor: AppUi.primary,
                               foregroundColor: Colors.white,
                               elevation: 0,
                               padding: EdgeInsets.symmetric(
@@ -371,10 +341,10 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                                 vertical: 10,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(8),
                               ),
                             ),
-                            child: Text(
+                            child: AppText(
                               'Lưu',
                               style: TextStyle(
                                 fontSize: 12,

@@ -70,14 +70,17 @@ def exclusive_lock():
     import msvcrt
     STATE.mkdir(parents=True, exist_ok=True)
     with (STATE / 'publisher.lock').open('a+b') as file:
-        file.seek(0)
-        if file.read(1) == b'':
+        # Windows denies reads of a byte locked by the active publisher.
+        # Inspect the size without reading that byte so contention reaches
+        # the locking handler below instead of raising PermissionError here.
+        if os.fstat(file.fileno()).st_size == 0:
             file.write(b'0'); file.flush()
         file.seek(0)
         try:
             msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
-            raise RuntimeError('Another publisher is running') from None
+            raise RuntimeError('Another IPA upload is already running (possibly the background watcher). '
+                'Wait for it to finish; see %LOCALAPPDATA%\\FlashCardsPublisher\\upload.log') from None
         try:
             yield
         finally:
@@ -133,6 +136,7 @@ def inspect_ipa(path):
     return digest.hexdigest()
 
 async def publish(path):
+    print('Checking IPA file and SHA-256...', flush=True)
     digest = inspect_ipa(path)
     config = load_config()
     with exclusive_lock():
@@ -147,7 +151,7 @@ async def publish(path):
             # Recover numbering and an interrupted local receipt from Telegram.
             async for message in client.iter_messages(entity, search=TAG, from_user='me', limit=100):
                 text = message.raw_text or ''
-                match = re.search(r'Flash Cards · v(\d+)', text)
+                match = re.search(r'(?:Studiphe|Flash Cards) · v(\d+)', text)
                 if match:
                     version = max(version, int(match[1]))
                     if digest in text:
@@ -156,18 +160,25 @@ async def publish(path):
                         print(f'Already on Telegram as v{match[1]}')
                         return
             version += 1
-            caption = f'Flash Cards · v{version}\nUnsigned IPA · requires signing\nSHA-256: {digest}\n{TAG}'
+            caption = f'Studiphe · v{version}\nUnsigned IPA · requires signing\nSHA-256: {digest}\n{TAG}'
             with tempfile.TemporaryDirectory(prefix='upload-', dir=STATE) as folder:
-                copy = Path(folder) / f'flutterflashcard-v{version}.ipa'
+                copy = Path(folder) / f'studiphe-v{version}.ipa'
                 shutil.copyfile(path, copy)
                 if inspect_ipa(copy) != digest:
                     raise RuntimeError('IPA changed during copy; not published')
-                last = -1
+                started = time.monotonic()
+                last_report = started
+                last_bytes = 0
                 def progress(done, total):
-                    nonlocal last
+                    nonlocal last_report, last_bytes
+                    now = time.monotonic()
                     percent = int(done * 100 / total) if total else 0
-                    if percent // 10 != last:
-                        print(f'Upload: {percent}%', flush=True); last = percent // 10
+                    if now - last_report >= 1 or done == total:
+                        elapsed = max(now - last_report, 0.001)
+                        speed = (done - last_bytes) / 1_000_000 / elapsed
+                        print(f'Upload: {percent}% | {done / 1_000_000:.2f}/{total / 1_000_000:.2f} MB '
+                            f'| {speed:.2f} MB/s', flush=True)
+                        last_report, last_bytes = now, done
                 message = await client.send_file(entity, copy, caption=caption,
                     force_document=True, parse_mode=None, progress_callback=progress)
             atomic_write(LEDGER, json.dumps({'version': version, 'sha256': digest,
@@ -180,7 +191,7 @@ async def publish(path):
 async def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=['setup', 'upload', 'watch', 'status'])
-    parser.add_argument('--ipa', type=Path, default=ROOT / 'artifacts/ipa/flutterflashcard-unsigned.ipa')
+    parser.add_argument('--ipa', type=Path, default=ROOT / 'artifacts/ipa/studiphe-unsigned.ipa')
     args = parser.parse_args()
     if args.command == 'setup':
         await setup()

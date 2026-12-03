@@ -172,7 +172,7 @@ Câu hỏi của người dùng: $question
       }
     }
 
-    await showDialog<void>(
+    await showAppDialog<void>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.68),
       builder: (dialogContext) {
@@ -200,7 +200,7 @@ Câu hỏi của người dùng: $question
               double minHeight = 0,
               EdgeInsets margin = EdgeInsets.zero,
             }) {
-              return Container(
+              return AppSurface(
                 width: double.infinity,
                 constraints: BoxConstraints(minHeight: minHeight),
                 margin: margin,
@@ -214,7 +214,7 @@ Câu hỏi của người dùng: $question
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(width: 3, color: aiColors.blue),
+                      AppSurface(width: 3, color: aiColors.blue),
                       Expanded(
                         child: Padding(
                           padding: EdgeInsets.symmetric(
@@ -231,7 +231,7 @@ Câu hỏi của người dùng: $question
             }
 
             final screenSize = MediaQuery.sizeOf(context);
-            return Dialog(
+            return AppDialog(
               insetPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 18),
               backgroundColor: Colors.transparent,
               child: ConstrainedBox(
@@ -239,7 +239,7 @@ Câu hỏi của người dùng: $question
                   maxWidth: 1040,
                   maxHeight: screenSize.height * 0.86,
                 ),
-                child: Container(
+                child: AppSurface(
                   padding: EdgeInsets.all(screenSize.width < 600 ? 14 : 20),
                   decoration: BoxDecoration(
                     color: aiColors.panel,
@@ -262,7 +262,7 @@ Câu hỏi của người dùng: $question
                           aiProviderIcon(size: 22, color: aiColors.text),
                           SizedBox(width: 9),
                           Expanded(
-                            child: Text(
+                            child: AppText(
                               'Ví dụ với ${AppAi.name}',
                               style: TextStyle(
                                 color: aiColors.text,
@@ -280,7 +280,7 @@ Câu hỏi của người dùng: $question
                                 borderRadius: BorderRadius.circular(10),
                               ),
                             ),
-                            icon: Icon(
+                            icon: AppIcon(
                               Icons.close_rounded,
                               color: aiColors.text,
                               size: 20,
@@ -289,7 +289,7 @@ Câu hỏi của người dùng: $question
                         ],
                       ),
                       SizedBox(height: 8),
-                      Text(
+                      AppText(
                         statusText,
                         style: TextStyle(
                           color: aiColors.muted,
@@ -319,7 +319,7 @@ Câu hỏi của người dùng: $question
                               if (isGenerating && examples.isEmpty)
                                 ...List.generate(
                                   3,
-                                  (index) => Container(
+                                  (index) => AppSurface(
                                     height: 96,
                                     margin: EdgeInsets.only(bottom: 10),
                                     decoration: BoxDecoration(
@@ -339,7 +339,7 @@ Câu hỏi của người dùng: $question
                                 )
                               else
                                 ...examples.map((example) {
-                                  return Container(
+                                  return AppSurface(
                                     width: double.infinity,
                                     margin: EdgeInsets.only(bottom: 10),
                                     padding: EdgeInsets.symmetric(
@@ -427,7 +427,7 @@ Câu hỏi của người dùng: $question
                                     color: aiColors.muted,
                                   ),
                                   filled: true,
-                                  fillColor: aiColors.panel2,
+                                  fillColor: AppAppearance.controlFill,
                                   contentPadding: EdgeInsets.all(12),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -491,7 +491,7 @@ Câu hỏi của người dùng: $question
                                               ),
                                             ),
                                             SizedBox(width: 9),
-                                            Text(
+                                            AppText(
                                               '${AppAi.name} đang trả lời...',
                                               style: TextStyle(
                                                 color: aiColors.text,
@@ -503,7 +503,7 @@ Câu hỏi của người dùng: $question
                                         )
                                       : questionErrorText != null
                                       ? SelectionArea(
-                                          child: Text(
+                                          child: AppText(
                                             questionErrorText!,
                                             style: TextStyle(
                                               color: aiColors.red,
@@ -514,7 +514,7 @@ Câu hỏi của người dùng: $question
                                           ),
                                         )
                                       : SelectionArea(
-                                          child: Text(
+                                          child: AppText(
                                             questionAnswer,
                                             style: TextStyle(
                                               color: aiColors.text,

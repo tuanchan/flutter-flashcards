@@ -95,16 +95,15 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
 
   int get _total => _cards.length * _requiredCorrect;
   int get _correct => _remainingCorrect.values.fold<int>(
-        0,
-        (sum, remaining) =>
-            sum + _requiredCorrect - remaining.clamp(0, _requiredCorrect).toInt(),
-      );
+    0,
+    (sum, remaining) =>
+        sum + _requiredCorrect - remaining.clamp(0, _requiredCorrect).toInt(),
+  );
 
   @override
   void initState() {
     super.initState();
-    _learningSyncPause =
-        SupabaseSyncService.instance.pauseSyncWhileLearning();
+    _learningSyncPause = SupabaseSyncService.instance.pauseSyncWhileLearning();
     if (kIsWeb || !Platform.isWindows) _correctPlayer = AudioPlayer();
     _load();
   }
@@ -154,7 +153,7 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
     try {
       final db = await AppDatabase.instance.database;
       List<Map<String, Object?>> rows;
-      
+
       if (widget.cardIds != null && widget.cardIds!.isNotEmpty) {
         final placeholders = List.filled(widget.cardIds!.length, '?').join(',');
         rows = await db.rawQuery(
@@ -208,8 +207,10 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
       _storageKey = _buildStorageKey(cards);
       await _loadGlobalSettings();
       if (_correctSoundEnabled) unawaited(_prepareCorrectSound());
-      
-      final isAdhocOrDue = widget.dueOnly || (widget.cardIds != null && widget.cardIds!.isNotEmpty);
+
+      final isAdhocOrDue =
+          widget.dueOnly ||
+          (widget.cardIds != null && widget.cardIds!.isNotEmpty);
       final restored = isAdhocOrDue ? false : await _restoreState();
       if (!restored) _createState(cards);
       _normalizeQueue();
@@ -224,7 +225,10 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
   String _buildStorageKey(List<StudyCardItem> cards) {
     var hash = 0;
     final signature = cards
-        .map((card) => '${card.id}:${card.term}:${card.definition}:${card.pronunciation}')
+        .map(
+          (card) =>
+              '${card.id}:${card.term}:${card.definition}:${card.pronunciation}',
+        )
         .join('|');
     for (final unit in signature.codeUnits) {
       hash = ((hash << 5) - hash + unit) & 0x7fffffff;
@@ -239,8 +243,9 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
     _flashcard = await AppSettingsStore.getBool('deepLearn.flashcard') ?? false;
     _correctSoundEnabled =
         await AppSettingsStore.getBool('deepLearn.correctSoundEnabled') ?? true;
-    final langModeRaw =
-        await AppSettingsStore.getString('deepLearn.languageMode');
+    final langModeRaw = await AppSettingsStore.getString(
+      'deepLearn.languageMode',
+    );
     _languageMode = _parseLangMode(langModeRaw);
     if (!_multipleChoice && !_written && !_flashcard) _multipleChoice = true;
   }
@@ -290,26 +295,38 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
     try {
       final saved = jsonDecode(raw) as Map<String, dynamic>;
       final validIds = _cards.map((card) => card.id).toSet();
-      final savedRemaining = Map<String, dynamic>.from(saved['cards'] as Map? ?? const {});
+      final savedRemaining = Map<String, dynamic>.from(
+        saved['cards'] as Map? ?? const {},
+      );
       _remainingCorrect.clear();
       for (final card in _cards) {
-        final value = (savedRemaining['${card.id}'] as num?)?.toInt() ?? _requiredCorrect;
+        final value =
+            (savedRemaining['${card.id}'] as num?)?.toInt() ?? _requiredCorrect;
         _remainingCorrect[card.id] = value.clamp(0, _requiredCorrect).toInt();
       }
       _queue
         ..clear()
-        ..addAll((saved['queue'] as List? ?? const [])
-            .whereType<num>()
-            .map((value) => value.toInt())
-            .where((id) => validIds.contains(id) && (_remainingCorrect[id] ?? 0) > 0));
+        ..addAll(
+          (saved['queue'] as List? ?? const [])
+              .whereType<num>()
+              .map((value) => value.toInt())
+              .where(
+                (id) =>
+                    validIds.contains(id) && (_remainingCorrect[id] ?? 0) > 0,
+              ),
+        );
       _mastered
         ..clear()
-        ..addAll((saved['mastered'] as List? ?? const [])
-            .whereType<num>()
-            .map((value) => value.toInt())
-            .where(validIds.contains));
+        ..addAll(
+          (saved['mastered'] as List? ?? const [])
+              .whereType<num>()
+              .map((value) => value.toInt())
+              .where(validIds.contains),
+        );
       _wrongMap.clear();
-      final wrong = Map<String, dynamic>.from(saved['wrongMap'] as Map? ?? const {});
+      final wrong = Map<String, dynamic>.from(
+        saved['wrongMap'] as Map? ?? const {},
+      );
       for (final entry in wrong.entries) {
         final id = int.tryParse(entry.key);
         if (id != null && validIds.contains(id)) {
@@ -318,11 +335,15 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
       }
       _starred
         ..clear()
-        ..addAll((saved['starred'] as List? ?? const [])
-            .whereType<num>()
-            .map((value) => value.toInt())
-            .where(validIds.contains));
-      final settings = Map<String, dynamic>.from(saved['settings'] as Map? ?? const {});
+        ..addAll(
+          (saved['starred'] as List? ?? const [])
+              .whereType<num>()
+              .map((value) => value.toInt())
+              .where(validIds.contains),
+        );
+      final settings = Map<String, dynamic>.from(
+        saved['settings'] as Map? ?? const {},
+      );
       _multipleChoice = settings['mc'] != false;
       _written = settings['write'] != false;
       _flashcard = settings['flash'] == true;
@@ -345,7 +366,12 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
         'mastered': _mastered.toList(),
         'wrongMap': _wrongMap.map((key, value) => MapEntry('$key', value)),
         'starred': _starred.toList(),
-        'settings': {'mc': _multipleChoice, 'write': _written, 'flash': _flashcard, 'langMode': _langModeToString(_languageMode)},
+        'settings': {
+          'mc': _multipleChoice,
+          'write': _written,
+          'flash': _flashcard,
+          'langMode': _langModeToString(_languageMode),
+        },
       }),
     );
   }
@@ -377,7 +403,9 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
       _syncSrsAfterCompletion();
       return;
     }
-    if (_queue.length > 1 && _current != null && _queue.first == _current!.card.id) {
+    if (_queue.length > 1 &&
+        _current != null &&
+        _queue.first == _current!.card.id) {
       _queue.add(_queue.removeAt(0));
     }
     final id = _queue.removeAt(0);
@@ -410,8 +438,12 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
     });
   }
 
-  List<String> _buildChoices(StudyCardItem correctCard, bool promptIsDefinition) {
-    String answerOf(StudyCardItem card) => promptIsDefinition ? card.term : card.definition;
+  List<String> _buildChoices(
+    StudyCardItem correctCard,
+    bool promptIsDefinition,
+  ) {
+    String answerOf(StudyCardItem card) =>
+        promptIsDefinition ? card.term : card.definition;
     final answer = answerOf(correctCard);
     final seen = <String>{answer.trim().toLowerCase()};
     final others = List<StudyCardItem>.from(_cards)..shuffle(_random);
@@ -430,12 +462,19 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
   bool _isAnswerCorrect(String value, String answer) {
     final raw = value.trim();
     if (raw.isEmpty) return false;
-    final accepted = answer.split(RegExp(r'[/,;]')).map((item) => item.trim()).where((item) => item.isNotEmpty);
-    return accepted.any((item) => _normalizeAnswer(raw, item) == _normalizeAnswer(item, item));
+    final accepted = answer
+        .split(RegExp(r'[/,;]'))
+        .map((item) => item.trim())
+        .where((item) => item.isNotEmpty);
+    return accepted.any(
+      (item) => _normalizeAnswer(raw, item) == _normalizeAnswer(item, item),
+    );
   }
 
   String _normalizeAnswer(String value, String expected) {
-    final hasCjk = RegExp(r'[\u3400-\u9fff\uf900-\ufaff]').hasMatch('$value$expected');
+    final hasCjk = RegExp(
+      r'[\u3400-\u9fff\uf900-\ufaff]',
+    ).hasMatch('$value$expected');
     if (hasCjk) return value.trim();
     return value.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
   }
@@ -545,7 +584,9 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
     }
   }
 
-  Future<void> _playCorrectAndContinue(_DeepLearnQuestion answeredQuestion) async {
+  Future<void> _playCorrectAndContinue(
+    _DeepLearnQuestion answeredQuestion,
+  ) async {
     if (!_correctSoundEnabled) {
       await Future<void>.delayed(
         const Duration(milliseconds: _correctSoundDurationMs),
@@ -568,7 +609,8 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
         await _playCorrectSoundOnWindows();
       } else {
         final player = _correctPlayer;
-        if (player == null) throw StateError('Correct audio player is unavailable');
+        if (player == null)
+          throw StateError('Correct audio player is unavailable');
         await player.pause();
         await player.seek(Duration.zero);
         player.play().catchError((error) {
@@ -638,18 +680,15 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
         "if (\$command -eq 'STOP') { \$player.Stop() } }; "
         "\$player.Close()";
 
-    final process = await Process.start(
-      'powershell',
-      [
-        '-NoProfile',
-        '-NonInteractive',
-        '-Sta',
-        '-WindowStyle',
-        'Hidden',
-        '-Command',
-        script,
-      ],
-    );
+    final process = await Process.start('powershell', [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Sta',
+      '-WindowStyle',
+      'Hidden',
+      '-Command',
+      script,
+    ]);
     final output = StreamIterator<String>(
       process.stdout.transform(utf8.decoder).transform(const LineSplitter()),
     );
@@ -688,7 +727,8 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
         answer: question.answer,
         pickedValue: pickedValue,
         skipped: skipped,
-        message: question.type == _DeepLearnQuestionType.multipleChoice && !skipped
+        message:
+            question.type == _DeepLearnQuestionType.multipleChoice && !skipped
             ? 'Chưa đúng, hãy cố gắng nhé!'
             : 'Đáp án đúng',
       );
@@ -802,8 +842,8 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
         cjk
             ? 'zh-TW'
             : (widget.courseLanguageCode.isEmpty
-                ? 'en-US'
-                : widget.courseLanguageCode),
+                  ? 'en-US'
+                  : widget.courseLanguageCode),
       );
       await _tts.speak(text);
     } catch (error) {
@@ -814,10 +854,7 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
   Future<void> _toggleCorrectSound() async {
     final enabled = !_correctSoundEnabled;
     setState(() => _correctSoundEnabled = enabled);
-    await AppSettingsStore.setBool(
-      'deepLearn.correctSoundEnabled',
-      enabled,
-    );
+    await AppSettingsStore.setBool('deepLearn.correctSoundEnabled', enabled);
     if (enabled) {
       unawaited(_prepareCorrectSound());
       return;
@@ -840,14 +877,20 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
   }
 
   void _toggleType(_DeepLearnQuestionType type) {
-    final enabled = [_multipleChoice, _written, _flashcard].where((value) => value).length;
+    final enabled = [
+      _multipleChoice,
+      _written,
+      _flashcard,
+    ].where((value) => value).length;
     final currentlyEnabled = switch (type) {
       _DeepLearnQuestionType.multipleChoice => _multipleChoice,
       _DeepLearnQuestionType.written => _written,
       _DeepLearnQuestionType.flashcard => _flashcard,
     };
     if (currentlyEnabled && enabled <= 1) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Không thể tắt tất cả loại câu hỏi.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: AppText('Không thể tắt tất cả loại câu hỏi.')),
+      );
       return;
     }
     setState(() {
@@ -872,12 +915,16 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
   void _setLanguageMode(_DeepLearnLanguageMode mode) {
     if (_languageMode == mode) return;
     setState(() => _languageMode = mode);
-    AppSettingsStore.setString('deepLearn.languageMode', _langModeToString(mode));
+    AppSettingsStore.setString(
+      'deepLearn.languageMode',
+      _langModeToString(mode),
+    );
     _saveState();
   }
 
   Future<void> _reset({List<StudyCardItem>? onlyCards}) async {
-    if (_storageKey.isNotEmpty) await AppSettingsStore.setString(_storageKey, '');
+    if (_storageKey.isNotEmpty)
+      await AppSettingsStore.setString(_storageKey, '');
     final cards = onlyCards ?? _cards;
     setState(() {
       _cards = cards;
@@ -890,5 +937,8 @@ class _DeepLearnPageState extends State<DeepLearnPage> {
   }
 
   @override
-  Widget build(BuildContext context) => _buildDeepLearnPage(context);
+  Widget build(BuildContext context) => AppRefreshFrame(
+    onRefresh: _loadGlobalSettings,
+    child: _buildDeepLearnPage(context),
+  );
 }

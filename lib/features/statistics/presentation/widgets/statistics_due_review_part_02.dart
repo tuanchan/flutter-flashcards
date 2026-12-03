@@ -8,7 +8,7 @@ Widget _dueSolidButton({
 }) {
   return GestureDetector(
     onTap: onTap,
-    child: Container(
+    child: AppSurface(
       height: 50,
       padding: EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
@@ -19,10 +19,10 @@ Widget _dueSolidButton({
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: AppColors.readableOn(color), size: 20),
+          AppIcon(icon, color: AppColors.readableOn(color), size: 20),
           SizedBox(width: 7),
           Flexible(
-            child: Text(
+            child: AppText(
               text,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -48,7 +48,7 @@ Widget _dueOutlineButton({
 }) {
   return GestureDetector(
     onTap: onTap,
-    child: Container(
+    child: AppSurface(
       height: 50,
       padding: EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
@@ -59,10 +59,10 @@ Widget _dueOutlineButton({
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: _dueDialogText, size: 20),
+          AppIcon(icon, color: _dueDialogText, size: 20),
           SizedBox(width: 7),
           Flexible(
-            child: Text(
+            child: AppText(
               text,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(

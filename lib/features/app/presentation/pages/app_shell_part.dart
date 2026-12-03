@@ -16,7 +16,7 @@ class _SlideToastState extends State<_SlideToast>
     );
     _curve = CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutBack,
+      curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
     _controller.forward();
@@ -38,10 +38,11 @@ class _SlideToastState extends State<_SlideToast>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     final media = MediaQuery.of(context);
     final toastWidth = math.min(media.size.width - 24, 380.0);
-    final bg = AppColors.border;
-    final fg = AppColors.readableOn(bg);
+    final bg = widget.colors.panel;
+    final fg = widget.colors.text;
 
     return Positioned(
       top: media.padding.top + 14,
@@ -58,36 +59,34 @@ class _SlideToastState extends State<_SlideToast>
             ),
           );
         },
-        child: Material(
+        child: AppMaterial(
           color: Colors.transparent,
           child: GestureDetector(
             onTap: _dismiss,
-            child: Container(
+            child: AppSurface(
               width: toastWidth,
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 color: bg,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: fg.withOpacity(0.18), width: 1),
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(color: widget.colors.border, width: 1),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.18),
                     offset: Offset(0, 8),
                     blurRadius: 22,
                   ),
-                  BoxShadow(
-                    color: AppColors.green.withOpacity(0.18),
-                    offset: Offset(-4, 0),
-                    blurRadius: 0,
-                    spreadRadius: -1,
-                  ),
                 ],
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  if (widget.icon != null) ...[
+                    AppIcon(widget.icon, color: widget.colors.blue, size: 18),
+                    SizedBox(width: 10),
+                  ],
                   Expanded(
-                    child: Text(
+                    child: AppText(
                       widget.text,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
@@ -121,10 +120,12 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return ValueListenableBuilder<int>(
       valueListenable: AppThemeController.instance,
       builder: (context, _, __) {
         return MaterialApp(
+          title: 'Studiphe',
           navigatorKey: _importNavigatorKey,
           debugShowCheckedModeBanner: false,
           themeMode: AppColors.activeIsDark ? ThemeMode.dark : ThemeMode.light,
@@ -135,6 +136,7 @@ class _MyAppState extends State<MyApp> {
               brightness: Brightness.light,
               surface: AppColors.panel, onSurface: AppColors.text),
             fontFamily: 'Arial',
+            pageTransitionsTheme: appPageTransitions,
             snackBarTheme: SnackBarThemeData(
               backgroundColor: AppColors.border,
               contentTextStyle: TextStyle(
@@ -154,6 +156,7 @@ class _MyAppState extends State<MyApp> {
               brightness: Brightness.dark,
               surface: AppColors.panel, onSurface: AppColors.text),
             fontFamily: 'Arial',
+            pageTransitionsTheme: appPageTransitions,
             snackBarTheme: SnackBarThemeData(
               backgroundColor: AppColors.border,
               contentTextStyle: TextStyle(
@@ -166,9 +169,12 @@ class _MyAppState extends State<MyApp> {
               ),
             ),
           ),
-          builder: !kIsWeb && Platform.isWindows
-              ? (context, child) => WindowsPhonePreview(child: child!)
-              : null,
+          builder: (context, child) {
+            final themedChild = AppAppearanceBackdrop(child: child!);
+            return !kIsWeb && Platform.isWindows
+                ? WindowsPhonePreview(child: themedChild)
+                : themedChild;
+          },
           home: AppThemeLoader(child: HomePage()),
           routes: {
             '/login-callback/': (context) => AppThemeLoader(child: HomePage()),
@@ -454,7 +460,7 @@ class BackupManager {
     }
 
     await File('${backupDir.path}/README.txt').writeAsString(
-      'Flashcard backup\n'
+      'Studiphe backup\n'
       'Tao luc: ${DateTime.now().toIso8601String()}\n\n'
       'Muon giu du lieu khi app mat chung chi: copy ca thu muc Documents cua app, hoac giu thu muc flashcard_backups nay.\n'
       'Backup gom list_card.db va tts_cache audio.\n',
@@ -513,8 +519,8 @@ class BackupManager {
     if (Platform.isIOS || Platform.isAndroid) {
       await Share.shareXFiles(
         [XFile(zipFile.path)],
-        subject: 'FlashCard Backup',
-        text: 'Backup FlashCard gồm toàn bộ học phần, database và audio.',
+        subject: 'Studiphe Backup',
+        text: 'Backup Studiphe gồm toàn bộ học phần, database và audio.',
       );
       return;
     }

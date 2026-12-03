@@ -1,6 +1,18 @@
 part of flutterflashcard_main;
 
 extension FlashCardsPageStatePart01Split02 on _FlashCardsPageState {
+  Future<void> refreshPageData() async {
+    final courseId = selectedCourseId;
+    if (courseId == null) return;
+    final db = await AppDatabase.instance.database;
+    final rows = await db.query('cards', columns: ['id'], where: 'courseId = ?', whereArgs: [courseId]);
+    if (!mounted) return;
+    await refreshRealtimeRows(RealtimeDataChange(
+      tables: {'cards', 'courses'}, courseIds: {courseId},
+      cardIds: {...allCards.map((card) => card.id), ...rows.map((row) => row['id'] as int)},
+    ));
+  }
+
   Future<void> refreshRealtimeRows(RealtimeDataChange change) async {
     final selectedId = selectedCourseId;
     if (selectedId == null || !mounted) return;

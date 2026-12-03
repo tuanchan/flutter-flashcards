@@ -3,189 +3,199 @@ part of flutterflashcard_main;
 extension SettingsPageStatePart01 on _SettingsPageState {
   Widget _buildSettingsPagePage(BuildContext context) {
     return Theme(
-      data: Theme.of(context).copyWith(brightness: Brightness.dark,
-        colorScheme: const ColorScheme.dark(primary: Color(0xff9ab9ff),
-          surface: Color(0xff07090d), onSurface: Color(0xfff8fbff),
-          onSurfaceVariant: Color(0xff91a0bd), outline: Color(0xff202634))),
-      child: Scaffold(
-      backgroundColor: Color(0xff000000),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(16, 14, 16, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  this._roundIconButton(
-                    icon: Icons.arrow_back_rounded,
-                    onTap: () => Navigator.pop(context, true),
-                  ),
-                  SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      'Cài Đặt',
-                      style: TextStyle(
-                        color: Color(0xfff8fbff),
-                        fontSize: 24,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              SizedBox(height: 18),
-              const ChatGptSettingsCard(),
-              const SizedBox(height: 16),
-              this._sectionCard(
-                title: 'Gemini API Key',
-                icon: Icons.key_rounded,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      data: AppUi.theme(context, AiUiColors(AppColors.activeIsDark)),
+      child: appScaffold(
+        backgroundColor: Color(0xff000000),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(16, 14, 16, 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    TextField(
-                      controller: geminiApiKeyController,
-                      obscureText: !showGeminiApiKey,
-                      style: TextStyle(
-                        color: Color(0xfff8fbff),
-                        fontWeight: FontWeight.w800,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Nhập API key Gemini',
-                        hintStyle: TextStyle(color: Color(0xff91a0bd)),
-                        filled: true,
-                        fillColor: Color(0xff07090d),
-                        prefixIcon: Padding(
-                          padding: EdgeInsets.all(12),
-                          child: geminiColorIcon(size: 20),
-                        ),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(
-                            () => showGeminiApiKey = !showGeminiApiKey,
-                          ),
-                          icon: Icon(
-                            showGeminiApiKey
-                                ? Icons.visibility_off_rounded
-                                : Icons.visibility_rounded,
-                            color: Color(0xff91a0bd),
-                          ),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: Color(0xff202634),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: Color(0xff9ab9ff),
-                            width: 1.2,
-                          ),
-                        ),
-                      ),
+                    this._roundIconButton(
+                      icon: Icons.arrow_back_rounded,
+                      onTap: () => Navigator.pop(context, true),
                     ),
-                    SizedBox(height: 12),
-                    DropdownButtonFormField<String>(
-                      value: selectedGeminiModel,
-                      dropdownColor: Color(0xff07090d),
-                      borderRadius: BorderRadius.circular(12),
-                      icon: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: Color(0xff91a0bd),
-                      ),
-                      style: TextStyle(
-                        color: Color(0xfff8fbff),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 14,
-                      ),
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Color(0xff07090d),
-                        prefixIcon: Icon(
-                          Icons.psychology_outlined,
-                          color: Color(0xff91a0bd),
-                          size: 20,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: Color(0xff202634),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: BorderSide(
-                            color: Color(0xff9ab9ff),
-                            width: 1.2,
-                          ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: AppText(
+                        'Cài Đặt',
+                        style: TextStyle(
+                          color: Color(0xfff8fbff),
+                          fontSize: 24,
+                          fontWeight: FontWeight.w900,
                         ),
                       ),
-                      items: geminiModels.map((String model) {
-                        return DropdownMenuItem<String>(
-                          value: model,
-                          child: Text(model),
-                        );
-                      }).toList(),
-                      onChanged: (String? newValue) async {
-                        if (newValue == null) return;
-                        setState(() {
-                          selectedGeminiModel = newValue;
-                        });
-                        await AppSettingsStore.setString(
-                          GeminiFlashLiteClient.modelSettingKey,
-                          newValue,
-                        );
-                      },
-                    ),
-                    SizedBox(height: 10),
-                    Text(
-                      geminiKeyMessage,
-                      style: TextStyle(
-                        color: Color(0xff91a0bd),
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: this._actionButton(
-                            text: 'Lưu key',
-                            icon: Icons.save_rounded,
-                            color: Color(0xff8ee88b),
-                            onTap: this.saveGeminiApiKey,
-                          ),
-                        ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: this._actionButton(
-                            text: 'Lấy key',
-                            icon: Icons.open_in_new_rounded,
-                            color: Color(0xfff5c400),
-                            onTap: this.openGeminiApiKeyPage,
-                          ),
-                        ),
-                      ],
                     ),
                   ],
                 ),
-              ),
-              SizedBox(height: 14),
-              this._buildAccountSection(),
-              if (ServerLogService.showInSettings) ...[
-                SizedBox(height: 14),
-                this._buildServerLogSection(),
+                SizedBox(height: 18),
+                glass.GlassSegmentedControl(
+                  selectedIndex: appearanceTab,
+                  onSegmentSelected: (index) =>
+                      setState(() => appearanceTab = index),
+                  segments: const [
+                    glass.GlassSegment(label: 'Cài đặt chung'),
+                    glass.GlassSegment(label: 'Liquid Glass'),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                if (appearanceTab == 1) const AppearanceSettings(),
+                if (appearanceTab == 0) ...[
+                  const ChatGptSettingsCard(),
+                  const SizedBox(height: 16),
+                  this._sectionCard(
+                    title: 'Gemini API Key',
+                    icon: Icons.key_rounded,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        TextField(
+                          controller: geminiApiKeyController,
+                          obscureText: !showGeminiApiKey,
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Nhập API key Gemini',
+                            hintStyle: TextStyle(
+                              color: AiUiColors(AppColors.activeIsDark).muted,
+                            ),
+                            filled: true,
+                            fillColor: AppAppearance.controlFill,
+                            prefixIcon: Padding(
+                              padding: EdgeInsets.all(12),
+                              child: geminiColorIcon(size: 20),
+                            ),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(
+                                () => showGeminiApiKey = !showGeminiApiKey,
+                              ),
+                              icon: AppIcon(
+                                showGeminiApiKey
+                                    ? Icons.visibility_off_rounded
+                                    : Icons.visibility_rounded,
+                                color: AiUiColors(AppColors.activeIsDark).muted,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: AiUiColors(
+                                  AppColors.activeIsDark,
+                                ).border,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Color(0xff9ab9ff),
+                                width: 1.2,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        DropdownButtonFormField<String>(
+                          value: selectedGeminiModel,
+                          dropdownColor: AppAppearance.menuFill,
+                          borderRadius: BorderRadius.circular(12),
+                          icon: AppIcon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: AiUiColors(AppColors.activeIsDark).muted,
+                          ),
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                          ),
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: AppAppearance.controlFill,
+                            prefixIcon: AppIcon(
+                              Icons.psychology_outlined,
+                              color: AiUiColors(AppColors.activeIsDark).muted,
+                              size: 20,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: AiUiColors(
+                                  AppColors.activeIsDark,
+                                ).border,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Color(0xff9ab9ff),
+                                width: 1.2,
+                              ),
+                            ),
+                          ),
+                          items: geminiModels.map((String model) {
+                            return AppDropdownMenuItem<String>(
+                              value: model,
+                              child: AppText(model),
+                            );
+                          }).toList(),
+                          onChanged: (String? newValue) async {
+                            if (newValue == null) return;
+                            setState(() {
+                              selectedGeminiModel = newValue;
+                            });
+                            await AppSettingsStore.setString(
+                              GeminiFlashLiteClient.modelSettingKey,
+                              newValue,
+                            );
+                          },
+                        ),
+                        SizedBox(height: 10),
+                        AppText(
+                          geminiKeyMessage,
+                          style: TextStyle(
+                            color: Color(0xff91a0bd),
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: this._actionButton(
+                                text: 'Lưu key',
+                                icon: Icons.save_rounded,
+                                color: Color(0xff8ee88b),
+                                onTap: this.saveGeminiApiKey,
+                              ),
+                            ),
+                            SizedBox(width: 10),
+                            Expanded(
+                              child: this._actionButton(
+                                text: 'Lấy key',
+                                icon: Icons.open_in_new_rounded,
+                                color: Color(0xfff5c400),
+                                onTap: this.openGeminiApiKeyPage,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 14),
+                  this._buildAccountSection(),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
-
-
-
 
   Future<void> loadSettings() async {
     final mode =
@@ -208,7 +218,6 @@ extension SettingsPageStatePart01 on _SettingsPageState {
     });
   }
 
-
   Future<void> changeThemeMode(String value) async {
     await AppSettingsStore.setString('appearance.themeMode', value);
     await AppColors.load(context: context);
@@ -217,7 +226,6 @@ extension SettingsPageStatePart01 on _SettingsPageState {
     setState(() => themeMode = value);
   }
 
-
   Future<void> openGeminiApiKeyPage() async {
     try {
       final opened = await launchUrl(
@@ -225,16 +233,13 @@ extension SettingsPageStatePart01 on _SettingsPageState {
         mode: LaunchMode.externalApplication,
       );
       if (!opened && mounted) {
-        setState(
-          () => geminiKeyMessage = 'Không mở được trang lấy key Gemini',
-        );
+        setState(() => geminiKeyMessage = 'Không mở được trang lấy key Gemini');
       }
     } catch (e) {
       if (!mounted) return;
       setState(() => geminiKeyMessage = 'Không mở được trang lấy key Gemini');
     }
   }
-
 
   Future<void> saveGeminiApiKey() async {
     final key = geminiApiKeyController.text.trim();
@@ -250,7 +255,6 @@ extension SettingsPageStatePart01 on _SettingsPageState {
     });
   }
 
-
   Widget _roundIconButton({
     required IconData icon,
     required VoidCallback onTap,
@@ -261,18 +265,17 @@ extension SettingsPageStatePart01 on _SettingsPageState {
       child: SizedBox(
         width: 40,
         height: 40,
-        child: Icon(icon, color: Color(0xfff8fbff), size: 24),
+        child: AppIcon(icon, color: Color(0xfff8fbff), size: 24),
       ),
     );
   }
-
 
   Widget _sectionCard({
     required String title,
     required IconData icon,
     required Widget child,
   }) {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -283,7 +286,7 @@ extension SettingsPageStatePart01 on _SettingsPageState {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          AppText(
             title,
             style: TextStyle(
               color: Color(0xfff8fbff),
@@ -298,15 +301,16 @@ extension SettingsPageStatePart01 on _SettingsPageState {
     );
   }
 
-
   Widget _actionButton({
     required String text,
     required IconData icon,
     required Color color,
     required VoidCallback onTap,
   }) {
-    return AppAiButton(text: text, onTap: onTap, colors: AiUiColors.of(context));
-
+    return AppAiButton(
+      text: text,
+      onTap: onTap,
+      colors: AiUiColors.of(context),
+    );
   }
-
 }

@@ -212,14 +212,10 @@ $cardsJson
         });
       });
       // Keep matching pairs vertical like the other study modes.
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-      ]);
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     } else {
       // Ensure portrait for other modes
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-      ]);
+      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     }
 
     await this._startStudySession(
@@ -228,14 +224,15 @@ $cardsJson
           : (_matchingPairs
                 ? 'review_matching_pairs'
                 : (_sentenceMode
-                ? 'review_mixed'
-                : (_multipleChoice
-                      ? 'review_multiple_choice'
-                          : 'review_essay'))),
+                      ? 'review_mixed'
+                      : (_multipleChoice
+                            ? 'review_multiple_choice'
+                            : 'review_essay'))),
       totalCards: selected.length,
     );
 
-    final isFirstListening = _listening || (_sentenceMode && _currentEssayIndex % 3 == 2);
+    final isFirstListening =
+        _listening || (_sentenceMode && _currentEssayIndex % 3 == 2);
     if (isFirstListening) {
       Future.delayed(Duration(milliseconds: 260), () {
         if (mounted) this._playListeningAudio();
@@ -257,9 +254,7 @@ $cardsJson
 
     setState(() {
       _quizCards = selected;
-      _choiceMap = {
-        for (final card in selected) card.id: <String>[],
-      };
+      _choiceMap = {for (final card in selected) card.id: <String>[]};
       _questionKeys
         ..clear()
         ..addEntries(selected.map((card) => MapEntry(card.id, GlobalKey())));
@@ -301,9 +296,7 @@ $cardsJson
       ..reset();
     _matchElapsedMs = 0;
     // Reset orientation back to portrait
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     setState(() {
       _showSetup = true;
       _isGeneratingSentenceQuiz = false;

@@ -71,20 +71,19 @@ class ImageVocabularyDetection {
     labelX = labelX.clamp(0.01, 0.99).toDouble();
     labelY = labelY.clamp(0.01, 0.99).toDouble();
     return ImageVocabularyDetection(
-      term: (json['term'] ?? json['word'] ?? json['text'])
-              ?.toString()
-              .trim() ??
+      term:
+          (json['term'] ?? json['word'] ?? json['text'])?.toString().trim() ??
           '',
       pronunciation:
           (json['pronunciation'] ?? json['pinyin'] ?? json['romanization'])
-                  ?.toString()
-                  .trim() ??
-              '',
+              ?.toString()
+              .trim() ??
+          '',
       meaningVi:
           (json['meaningVi'] ?? json['meaning_vi'] ?? json['meaning'])
-                  ?.toString()
-                  .trim() ??
-              '',
+              ?.toString()
+              .trim() ??
+          '',
       xMin: xMin,
       yMin: yMin,
       xMax: xMax,
@@ -94,9 +93,7 @@ class ImageVocabularyDetection {
     );
   }
 
-  factory ImageVocabularyDetection.fromStoredJson(
-    Map<String, dynamic> json,
-  ) {
+  factory ImageVocabularyDetection.fromStoredJson(Map<String, dynamic> json) {
     double value(String key) =>
         (json[key] as num?)?.toDouble() ??
         double.tryParse(json[key]?.toString() ?? '') ??
@@ -115,16 +112,16 @@ class ImageVocabularyDetection {
   }
 
   Map<String, Object?> toJson() => {
-        'term': term,
-        'pronunciation': pronunciation,
-        'meaningVi': meaningVi,
-        'xMin': xMin,
-        'yMin': yMin,
-        'xMax': xMax,
-        'yMax': yMax,
-        'labelX': labelX,
-        'labelY': labelY,
-      };
+    'term': term,
+    'pronunciation': pronunciation,
+    'meaningVi': meaningVi,
+    'xMin': xMin,
+    'yMin': yMin,
+    'xMax': xMax,
+    'yMax': yMax,
+    'labelX': labelX,
+    'labelY': labelY,
+  };
 }
 
 class _ImageAnnotationPlacement {
@@ -176,27 +173,27 @@ class ImageLearningEntry {
           DateTime.now(),
       vocabulary: rawItems is List
           ? rawItems
-              .whereType<Map>()
-              .map(
-                (item) => ImageVocabularyDetection.fromStoredJson(
-                  Map<String, dynamic>.from(item),
-                ),
-              )
-              .toList()
+                .whereType<Map>()
+                .map(
+                  (item) => ImageVocabularyDetection.fromStoredJson(
+                    Map<String, dynamic>.from(item),
+                  ),
+                )
+                .toList()
           : const [],
     );
   }
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'displayName': displayName,
-        'originalPath': originalPath,
-        'annotatedPath': annotatedPath,
-        'languageCode': languageCode,
-        'languageName': languageName,
-        'createdAt': createdAt.toIso8601String(),
-        'vocabulary': vocabulary.map((item) => item.toJson()).toList(),
-      };
+    'id': id,
+    'displayName': displayName,
+    'originalPath': originalPath,
+    'annotatedPath': annotatedPath,
+    'languageCode': languageCode,
+    'languageName': languageName,
+    'createdAt': createdAt.toIso8601String(),
+    'vocabulary': vocabulary.map((item) => item.toJson()).toList(),
+  };
 
   ImageLearningEntry copyWith({String? displayName}) {
     return ImageLearningEntry(
@@ -257,10 +254,12 @@ class _ImageVisionModelOption {
 class _ImageLearningSettingsChoice {
   final String languageCode;
   final String visionModel;
+  final bool beautifulImage;
 
   const _ImageLearningSettingsChoice({
     required this.languageCode,
     required this.visionModel,
+    required this.beautifulImage,
   });
 }
 
@@ -290,9 +289,8 @@ class ImageLearningRepository {
       final entries = decoded
           .whereType<Map>()
           .map(
-            (row) => ImageLearningEntry.fromJson(
-              Map<String, dynamic>.from(row),
-            ),
+            (row) =>
+                ImageLearningEntry.fromJson(Map<String, dynamic>.from(row)),
           )
           .where((entry) => File(entry.annotatedPath).existsSync())
           .toList();
@@ -307,9 +305,9 @@ class ImageLearningRepository {
   static Future<void> _writeManifest(List<ImageLearningEntry> entries) async {
     final manifest = await _manifest();
     await manifest.writeAsString(
-      const JsonEncoder.withIndent('  ').convert(
-        entries.map((entry) => entry.toJson()).toList(),
-      ),
+      const JsonEncoder.withIndent(
+        '  ',
+      ).convert(entries.map((entry) => entry.toJson()).toList()),
       flush: true,
     );
   }
@@ -389,6 +387,8 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   static const String _defaultVisionModel = 'gemini-3.1-flash-lite';
   static const String _languageSettingKey = 'imageLearning.languageCode';
   static const String _visionModelSettingKey = 'imageLearning.visionModel';
+  static const String _generationModeSettingKey =
+      'imageLearning.generationMode';
   static const List<String> _annotationFontFallback = [
     'Segoe UI',
     'Microsoft YaHei',
@@ -419,11 +419,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
       'Tiếng Nhật',
       'Dùng chữ Nhật và kana/romaji.',
     ),
-    _ImageLanguageOption(
-      'ko-KR',
-      'Tiếng Hàn',
-      'Dùng Hangul và romanization.',
-    ),
+    _ImageLanguageOption('ko-KR', 'Tiếng Hàn', 'Dùng Hangul và romanization.'),
     _ImageLanguageOption(
       'vi-VN',
       'Tiếng Việt',
@@ -478,8 +474,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     ),
   ];
 
-  final PageController _pageController =
-      PageController(viewportFraction: 0.91);
+  final PageController _pageController = PageController(viewportFraction: 0.91);
   final ScrollController _thumbnailScrollController = ScrollController();
   List<ImageLearningEntry> _entries = [];
   CameraController? _cameraController;
@@ -498,6 +493,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   String _cameraError = '';
   String _selectedLanguageCode = 'zh-CN';
   String _selectedVisionModel = _defaultVisionModel;
+  bool _beautifulImage = true;
 
   ImageLearningEntry? get _currentEntry {
     if (_entries.isEmpty) return null;
@@ -514,9 +510,8 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   _ImageVisionModelOption get _selectedVisionModelOption {
     return _visionModels.firstWhere(
       (item) => item.id == _selectedVisionModel,
-      orElse: () => _visionModels.firstWhere(
-        (item) => item.id == _defaultVisionModel,
-      ),
+      orElse: () =>
+          _visionModels.firstWhere((item) => item.id == _defaultVisionModel),
     );
   }
 
@@ -552,12 +547,16 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   }
 
   Future<void> _loadPreferences() async {
-    final savedLanguage =
-        await AppSettingsStore.getString(_languageSettingKey);
-    final savedVisionModel =
-        await AppSettingsStore.getString(_visionModelSettingKey);
+    final savedLanguage = await AppSettingsStore.getString(_languageSettingKey);
+    final savedVisionModel = await AppSettingsStore.getString(
+      _visionModelSettingKey,
+    );
+    final generationMode = await AppSettingsStore.getString(
+      _generationModeSettingKey,
+    );
     if (!mounted) return;
     setState(() {
+      _beautifulImage = generationMode != 'fast';
       if (_languages.any((item) => item.code == savedLanguage)) {
         _selectedLanguageCode = savedLanguage!;
       }
@@ -622,6 +621,18 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     });
   }
 
+  Future<void> _refreshImagePage() async {
+    if (_cameraInitializing || _processing) return;
+    final id = _currentEntry?.id;
+    final entries = await ImageLearningRepository.load();
+    if (!mounted) return;
+    setState(() {
+      _entries = entries;
+      final index = entries.indexWhere((entry) => entry.id == id);
+      _currentIndex = index < 0 ? 0 : index;
+    });
+  }
+
   String _mimeTypeForName(String name) {
     final extension = p.extension(name).toLowerCase();
     switch (extension) {
@@ -645,7 +656,8 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     );
     if (result == null || result.files.isEmpty) return null;
     final picked = result.files.single;
-    final bytes = picked.bytes ??
+    final bytes =
+        picked.bytes ??
         (picked.path == null ? null : await File(picked.path!).readAsBytes());
     if (bytes == null) return null;
     return _PickedLearningImage(
@@ -757,10 +769,12 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     final source = frame.image;
     final longestSide = math.max(source.width, source.height);
     final outputScale = longestSide > 2400 ? 2400 / longestSide : 1.0;
-    final outputWidth =
-        math.max(1, (source.width * outputScale).round()).toInt();
-    final outputHeight =
-        math.max(1, (source.height * outputScale).round()).toInt();
+    final outputWidth = math
+        .max(1, (source.width * outputScale).round())
+        .toInt();
+    final outputHeight = math
+        .max(1, (source.height * outputScale).round())
+        .toInt();
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder);
     canvas.drawImageRect(
@@ -818,12 +832,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         summaryWidth,
         summaryHeight,
       ),
-      Rect.fromLTWH(
-        outerMargin,
-        outerMargin,
-        summaryWidth,
-        summaryHeight,
-      ),
+      Rect.fromLTWH(outerMargin, outerMargin, summaryWidth, summaryHeight),
     ];
     var summaryRect = summaryCandidates.first;
     var bestSummaryScore = double.infinity;
@@ -875,8 +884,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       final availableRowsHeight =
           summaryRect.bottom - rowsTop - baseFont * 0.35;
       final rowHeight = availableRowsHeight / math.max(1, items.length);
-      final summaryFont =
-          math.min(baseFont * 0.58, rowHeight * 0.7).clamp(8.0, 19.0).toDouble();
+      final summaryFont = math
+          .min(baseFont * 0.58, rowHeight * 0.7)
+          .clamp(8.0, 19.0)
+          .toDouble();
       for (var index = 0; index < items.length; index++) {
         final item = items[index];
         final row = TextPainter(
@@ -1017,9 +1028,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         targets.add(MapEntry(item, target));
       }
     }
-    targets.sort(
-      (a, b) => a.value.center.dy.compareTo(b.value.center.dy),
-    );
+    targets.sort((a, b) => a.value.center.dy.compareTo(b.value.center.dy));
 
     // Gemini chỉ nhận diện vật thể. App tự rải panel bằng một seed ổn định,
     // sau đó loại mọi vị trí va vào panel, vật thể, bảng tổng hợp hoặc mũi tên.
@@ -1033,17 +1042,15 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       if (delta.distanceSquared < 0.001) return rect.center;
       final halfWidth = math.max(0.5, rect.width / 2);
       final halfHeight = math.max(0.5, rect.height / 2);
-      final scale = 1 /
-          math.max(
-            delta.dx.abs() / halfWidth,
-            delta.dy.abs() / halfHeight,
-          );
+      final scale =
+          1 / math.max(delta.dx.abs() / halfWidth, delta.dy.abs() / halfHeight);
       return rect.center + delta * scale;
     }
 
     bool segmentTouchesRect(Offset start, Offset end, Rect rect) {
-      final steps =
-          math.max(8, ((end - start).distance / baseFont).ceil()).toInt();
+      final steps = math
+          .max(8, ((end - start).distance / baseFont).ceil())
+          .toInt();
       for (var step = 1; step < steps; step++) {
         final progress = step / steps;
         final point = Offset(
@@ -1056,8 +1063,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     }
 
     double cross(Offset a, Offset b, Offset c) =>
-        (b.dx - a.dx) * (c.dy - a.dy) -
-        (b.dy - a.dy) * (c.dx - a.dx);
+        (b.dx - a.dx) * (c.dy - a.dy) - (b.dy - a.dy) * (c.dx - a.dx);
     bool segmentsCross(Offset a, Offset b, Offset c, Offset d) {
       final abC = cross(a, b, c);
       final abD = cross(a, b, d);
@@ -1071,15 +1077,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       for (final unit in target.key.term.codeUnits) {
         seed = ((seed * 31) + unit) & 0x7fffffff;
       }
-      seed = ((seed * 31) + (target.value.center.dx * 10).round()) &
-          0x7fffffff;
-      seed = ((seed * 31) + (target.value.center.dy * 10).round()) &
-          0x7fffffff;
+      seed = ((seed * 31) + (target.value.center.dx * 10).round()) & 0x7fffffff;
+      seed = ((seed * 31) + (target.value.center.dy * 10).round()) & 0x7fffffff;
     }
     final random = math.Random(seed);
-    final shuffledTargets =
-        List<MapEntry<ImageVocabularyDetection, Rect>>.from(targets)
-          ..shuffle(random);
+    final shuffledTargets = List<MapEntry<ImageVocabularyDetection, Rect>>.from(
+      targets,
+    )..shuffle(random);
     final placements = <_ImageAnnotationPlacement>[];
     final leaderSegments = <List<Offset>>[];
     final safeLeft = outerMargin;
@@ -1128,15 +1132,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           target.left - panelWidth - localGap,
           target.bottom + localGap,
         ),
-        clampedPanel(
-          target.right + localGap,
-          target.bottom + localGap,
-        ),
+        clampedPanel(target.right + localGap, target.bottom + localGap),
       ];
       for (var attempt = 0; attempt < 120; attempt++) {
         candidates.add(
           clampedPanel(
-            safeLeft + random.nextDouble() * math.max(0.0, safeRight - safeLeft),
+            safeLeft +
+                random.nextDouble() * math.max(0.0, safeRight - safeLeft),
             safeTop + random.nextDouble() * math.max(0.0, safeBottom - safeTop),
           ),
         );
@@ -1147,8 +1149,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         for (var column = 0; column <= gridColumns; column++) {
           candidates.add(
             clampedPanel(
-              safeLeft +
-                  (safeRight - safeLeft) * column / gridColumns,
+              safeLeft + (safeRight - safeLeft) * column / gridColumns,
               safeTop + (safeBottom - safeTop) * row / gridRows,
             ),
           );
@@ -1179,7 +1180,8 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           if (candidate.overlaps(paddedTarget)) {
             final overlap = candidate.intersect(paddedTarget);
             final overlapRatio =
-                overlap.width * overlap.height /
+                overlap.width *
+                overlap.height /
                 (candidate.width * candidate.height);
             score += 16000 + overlapRatio * 90000;
           }
@@ -1211,12 +1213,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           )) {
             score += 400000000;
           }
-          if (segmentsCross(
-            leaderStart,
-            leaderEnd,
-            segment[0],
-            segment[1],
-          )) {
+          if (segmentsCross(leaderStart, leaderEnd, segment[0], segment[1])) {
             score += 18000;
           }
         }
@@ -1251,10 +1248,8 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     // Dùng đường thẳng đã được kiểm tra va chạm ở bước đặt panel. Nhờ vậy
     // đường thực tế trùng với đường đã giữ chỗ và không chui qua panel khác.
     for (final placement in placements) {
-      final startPoint =
-          pointOnEdge(placement.panel, placement.target.center);
-      final targetPoint =
-          pointOnEdge(placement.target, placement.panel.center);
+      final startPoint = pointOnEdge(placement.panel, placement.target.center);
+      final targetPoint = pointOnEdge(placement.target, placement.panel.center);
       canvas.drawLine(startPoint, targetPoint, lineShadowPaint);
       canvas.drawLine(startPoint, targetPoint, linePaint);
 
@@ -1264,16 +1259,12 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       );
       final arrowSize = baseFont * 0.5;
       final arrowLeft = Offset(
-        targetPoint.dx -
-            arrowSize * math.cos(arrowAngle - math.pi / 5),
-        targetPoint.dy -
-            arrowSize * math.sin(arrowAngle - math.pi / 5),
+        targetPoint.dx - arrowSize * math.cos(arrowAngle - math.pi / 5),
+        targetPoint.dy - arrowSize * math.sin(arrowAngle - math.pi / 5),
       );
       final arrowRight = Offset(
-        targetPoint.dx -
-            arrowSize * math.cos(arrowAngle + math.pi / 5),
-        targetPoint.dy -
-            arrowSize * math.sin(arrowAngle + math.pi / 5),
+        targetPoint.dx - arrowSize * math.cos(arrowAngle + math.pi / 5),
+        targetPoint.dy - arrowSize * math.sin(arrowAngle + math.pi / 5),
       );
       canvas.drawLine(targetPoint, arrowLeft, lineShadowPaint);
       canvas.drawLine(targetPoint, arrowRight, lineShadowPaint);
@@ -1287,8 +1278,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       canvas.drawRect(panel, bubbleBorder);
       canvas.save();
       canvas.clipRect(panel);
-      final contentScale =
-          (panel.height / preferredPanelHeight).clamp(0.55, 1.0).toDouble();
+      final contentScale = (panel.height / preferredPanelHeight)
+          .clamp(0.55, 1.0)
+          .toDouble();
 
       void drawText(
         String text,
@@ -1315,10 +1307,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         )..layout(maxWidth: panel.width - baseFont);
         painter.paint(
           canvas,
-          Offset(
-            panel.left + baseFont * 0.5,
-            panel.top + top * contentScale,
-          ),
+          Offset(panel.left + baseFont * 0.5, panel.top + top * contentScale),
         );
       }
 
@@ -1405,9 +1394,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     String mimeType,
   ) async {
     if (AppAi.useChatGpt.value) {
-      return ChatGptClient.instance.text(model: await AppAi.gptModel(),
-        prompt: _analysisPrompt(), imageBytes: bytes, mimeType: mimeType,
-        maxOutputTokens: 6000);
+      return ChatGptClient.instance.text(
+        model: await AppAi.gptModel(),
+        prompt: _analysisPrompt(),
+        imageBytes: bytes,
+        mimeType: mimeType,
+        maxOutputTokens: 6000,
+      );
     }
     try {
       return await GeminiFlashLiteClient.analyzeImage(
@@ -1418,17 +1411,17 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       );
     } catch (error) {
       final message = error.toString().toLowerCase();
-      final modelUnavailable = message.contains('no longer available') ||
+      final modelUnavailable =
+          message.contains('no longer available') ||
           message.contains('not found') ||
           message.contains('model') && message.contains('available');
-      final quotaExceeded = message.contains('quota') ||
+      final quotaExceeded =
+          message.contains('quota') ||
           message.contains('resource_exhausted') ||
           message.contains('billing') ||
           message.contains('429');
       if (!modelUnavailable && !quotaExceeded) rethrow;
-      debugPrint(
-        'SELECTED IMAGE MODEL FAILED, FALL BACK: $error',
-      );
+      debugPrint('SELECTED IMAGE MODEL FAILED, FALL BACK: $error');
       final fallbackModel = _selectedVisionModel == _defaultVisionModel
           ? GeminiFlashLiteClient.defaultModel
           : _defaultVisionModel;
@@ -1460,7 +1453,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   String _friendlyImageAnalysisError(Object error) {
-    if (AppAi.useChatGpt.value) return error is FormatException ? error.message : 'ChatGPT: ${error.toString()}';
+    if (AppAi.useChatGpt.value)
+      return error is FormatException
+          ? error.message
+          : 'ChatGPT: ${error.toString()}';
     final raw = error.toString().replaceFirst('Exception: ', '').trim();
     final normalized = raw.toLowerCase();
     if (normalized.contains('quota') ||
@@ -1495,22 +1491,36 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       _status = 'Đang đọc ảnh và nhận diện vật thể...';
     });
     final useGpt = AppAi.useChatGpt.value;
-    final gptModel = useGpt ? await AppAi.gptModel() : '';
+    final beautifulImage = _beautifulImage;
+    final timer = Stopwatch()..start();
     try {
+      final gptModel = useGpt ? await AppAi.gptModel() : '';
       final analysisBytes = await _analysisBytes(picked.bytes);
       final response = useGpt
-          ? await ChatGptClient.instance.text(model: gptModel,
-              prompt: _analysisPrompt(), imageBytes: analysisBytes,
-              mimeType: analysisBytes.length == picked.bytes.length ? picked.mimeType : 'image/png',
-              maxOutputTokens: 6000)
+          ? await ChatGptClient.instance.text(
+              model: gptModel,
+              prompt: _analysisPrompt(),
+              imageBytes: analysisBytes,
+              mimeType: analysisBytes.length == picked.bytes.length
+                  ? picked.mimeType
+                  : 'image/png',
+              maxOutputTokens: 6000,
+            )
           : await _analyzeWithSelectedModel(
-        analysisBytes,
-        analysisBytes.length == picked.bytes.length
-            ? picked.mimeType
-            : 'image/png',
-      );
+              analysisBytes,
+              analysisBytes.length == picked.bytes.length
+                  ? picked.mimeType
+                  : 'image/png',
+            );
       if (!mounted) return;
-      setState(() => _status = 'Đang tạo ảnh chú thích...');
+      debugPrint(
+        'IMAGE_LEARNING analysis_ms=${timer.elapsedMilliseconds} provider=${useGpt ? 'gpt' : 'gemini'} mode=${beautifulImage ? 'beautiful' : 'fast'}',
+      );
+      setState(
+        () => _status = beautifulImage
+            ? 'Đang tạo ảnh đẹp qua chatbox, sẽ lâu hơn...'
+            : 'Đang vẽ chú thích bằng logic...',
+      );
       final decoded = _decodeAnalysis(response);
       final rawItems = decoded['items'];
       if (rawItems is! List) {
@@ -1527,24 +1537,34 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               entry.key,
             ),
           )
-          .where(
-            (item) => item.term.isNotEmpty && item.meaningVi.isNotEmpty,
-          )
+          .where((item) => item.term.isNotEmpty && item.meaningVi.isNotEmpty)
           .take(12)
           .toList();
       if (vocabulary.isEmpty) {
         throw const FormatException('Không nhận diện được từ vựng trong ảnh');
       }
-      final annotated = useGpt
-          ? await ChatGptClient.instance.createVocabularyPoster(
-              model: gptModel, source: analysisBytes,
-              mimeType: analysisBytes.length == picked.bytes.length ? picked.mimeType : 'image/png',
+      final renderStarted = timer.elapsedMilliseconds;
+      final annotated = beautifulImage
+          ? await _webImageStudioKey.currentState!.generate(
+              gpt: useGpt,
+              source: analysisBytes,
               language: _selectedLanguage.name,
-              vocabulary: [for (final item in vocabulary) {
-                'term': item.term, 'pronunciation': item.pronunciation,
-                'meaningVi': item.meaningVi,
-              }])
+              onStatus: (message) {
+                if (mounted) setState(() => _status = message);
+              },
+              vocabulary: [
+                for (final item in vocabulary)
+                  {
+                    'term': item.term,
+                    'pronunciation': item.pronunciation,
+                    'meaningVi': item.meaningVi,
+                  },
+              ],
+            )
           : await _drawAnnotations(picked.bytes, vocabulary);
+      debugPrint(
+        'IMAGE_LEARNING annotation_ms=${timer.elapsedMilliseconds - renderStarted} total_ms=${timer.elapsedMilliseconds}',
+      );
       final saved = await ImageLearningRepository.save(
         originalBytes: picked.bytes,
         annotatedBytes: annotated,
@@ -1571,13 +1591,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           );
         }
       });
-      showAppToast(context, 'Đã nhận diện ${vocabulary.length} từ trong ảnh');
-    } catch (error) {
-      if (!mounted) return;
       showAppToast(
         context,
-        _friendlyImageAnalysisError(error),
+        '\u0110\u00e3 l\u01b0u \u1ea3nh t\u1ea1o m\u1edbi v\u00e0 ${vocabulary.length} t\u1eeb v\u1ef1ng',
       );
+    } catch (error) {
+      if (!mounted) return;
+      showAppToast(context, _friendlyImageAnalysisError(error));
     } finally {
       if (mounted) {
         setState(() {
@@ -1619,7 +1639,8 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           if (mounted) setState(() {});
         }
       }
-      if (mounted) showAppToast(context, 'Đã lưu ảnh vào máy với tên $savedName');
+      if (mounted)
+        showAppToast(context, 'Đã lưu ảnh vào máy với tên $savedName');
     } catch (error) {
       if (mounted) showAppToast(context, 'Không lưu được ảnh: $error');
     }
@@ -1648,22 +1669,24 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     );
     var createNew = true;
     var courseSearchQuery = '';
-    int? selectedCourseId =
-        rows.isEmpty ? null : (rows.first['id'] as num?)?.toInt();
-    int? selectedTopicId =
-        topicRows.isEmpty ? null : (topicRows.first['id'] as num?)?.toInt();
-    final result = await showDialog<_ImageCourseImportChoice>(
+    int? selectedCourseId = rows.isEmpty
+        ? null
+        : (rows.first['id'] as num?)?.toInt();
+    int? selectedTopicId = topicRows.isEmpty
+        ? null
+        : (topicRows.first['id'] as num?)?.toInt();
+    final result = await showAppDialog<_ImageCourseImportChoice>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
-            final normalizedCourseQuery =
-                courseSearchQuery.trim().toLowerCase();
+            final normalizedCourseQuery = courseSearchQuery
+                .trim()
+                .toLowerCase();
             final filteredCourseRows = normalizedCourseQuery.isEmpty
                 ? rows
                 : rows.where((row) {
-                    final title =
-                        row['title']?.toString().toLowerCase() ?? '';
+                    final title = row['title']?.toString().toLowerCase() ?? '';
                     return title.contains(normalizedCourseQuery);
                   }).toList();
 
@@ -1688,14 +1711,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        AppIcon(
                           selected ? Icons.check_rounded : icon,
                           size: 16,
                           color: selected ? Colors.white : _muted,
                         ),
                         const SizedBox(width: 5),
                         Flexible(
-                          child: Text(
+                          child: AppText(
                             label,
                             maxLines: 2,
                             softWrap: true,
@@ -1716,14 +1739,16 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               );
             }
 
-            return AlertDialog(
+            return AppAlertDialog(
               backgroundColor: _panel,
-              insetPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 22,
+              ),
               titlePadding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
               contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               actionsPadding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-              title: const Text(
+              title: const AppText(
                 'Lưu từ vựng thành học phần',
                 style: TextStyle(
                   color: _text,
@@ -1740,68 +1765,68 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: _panel2,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: _border),
-                      ),
-                      child: Row(
-                        children: [
-                          modeTab(
-                            value: true,
-                            icon: Icons.add_rounded,
-                            label: 'Học phần mới',
-                          ),
-                          const SizedBox(width: 3),
-                          modeTab(
-                            value: false,
-                            icon: Icons.playlist_add_rounded,
-                            label: 'Học phần có sẵn',
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    if (createNew) ...[
-                      if (topicRows.isNotEmpty)
-                        DropdownButtonFormField<int>(
-                          initialValue: selectedTopicId,
-                          isExpanded: true,
-                          dropdownColor: _panel2,
-                          style: const TextStyle(color: _text),
-                          decoration: const InputDecoration(
-                            labelText: 'Chọn chủ đề',
-                            labelStyle: TextStyle(color: _muted),
-                            enabledBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: _border),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderSide: BorderSide(color: _blue),
-                            ),
-                          ),
-                          items: topicRows.map((row) {
-                            return DropdownMenuItem<int>(
-                              value: (row['id'] as num).toInt(),
-                              child: Text(
-                                row['name']?.toString() ?? '',
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            );
-                          }).toList(),
-                          onChanged: (value) => selectedTopicId = value,
-                        )
-                      else
-                        const Text(
-                          'Chưa có chủ đề: app sẽ tạo chủ đề Học ảnh',
-                          style: TextStyle(color: _muted, fontSize: 12),
+                      AppSurface(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(
+                          color: _panel2,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: _border),
                         ),
-                      const SizedBox(height: 12),
-                      TextField(
+                        child: Row(
+                          children: [
+                            modeTab(
+                              value: true,
+                              icon: Icons.add_rounded,
+                              label: 'Học phần mới',
+                            ),
+                            const SizedBox(width: 3),
+                            modeTab(
+                              value: false,
+                              icon: Icons.playlist_add_rounded,
+                              label: 'Học phần có sẵn',
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      if (createNew) ...[
+                        if (topicRows.isNotEmpty)
+                          DropdownButtonFormField<int>(
+                            initialValue: selectedTopicId,
+                            isExpanded: true,
+                            dropdownColor: AppAppearance.menuFill,
+                            style: TextStyle(color: AppColors.text),
+                            decoration: InputDecoration(
+                              labelText: 'Chọn chủ đề',
+                              labelStyle: TextStyle(color: _muted),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _border),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _blue),
+                              ),
+                            ),
+                            items: topicRows.map((row) {
+                              return AppDropdownMenuItem<int>(
+                                value: (row['id'] as num).toInt(),
+                                child: AppText(
+                                  row['name']?.toString() ?? '',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) => selectedTopicId = value,
+                          )
+                        else
+                          const AppText(
+                            'Chưa có chủ đề: app sẽ tạo chủ đề Học ảnh',
+                            style: TextStyle(color: _muted, fontSize: 12),
+                          ),
+                        const SizedBox(height: 12),
+                        TextField(
                           controller: titleController,
-                          style: const TextStyle(color: _text),
-                          decoration: const InputDecoration(
+                          style: TextStyle(color: AppColors.text),
+                          decoration: InputDecoration(
                             labelText: 'Tên học phần',
                             labelStyle: TextStyle(color: _muted),
                             enabledBorder: OutlineInputBorder(
@@ -1812,73 +1837,50 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             ),
                           ),
                         ),
-                    ] else if (rows.isEmpty)
-                      const Text(
-                        'Chưa có học phần để thêm vào',
-                        style: TextStyle(color: _muted),
-                      )
-                    else ...[
-                      TextField(
-                        style: const TextStyle(color: _text),
-                        textInputAction: TextInputAction.search,
-                        onChanged: (value) {
-                          final query = value.trim().toLowerCase();
-                          final matches = query.isEmpty
-                              ? rows
-                              : rows.where((row) {
-                                  final title = row['title']
-                                          ?.toString()
-                                          .toLowerCase() ??
-                                      '';
-                                  return title.contains(query);
-                                }).toList();
-                          setDialogState(() {
-                            courseSearchQuery = value;
-                            final keepsSelection = matches.any(
-                              (row) =>
-                                  (row['id'] as num?)?.toInt() ==
-                                  selectedCourseId,
-                            );
-                            if (!keepsSelection) {
-                              selectedCourseId = matches.isEmpty
-                                  ? null
-                                  : (matches.first['id'] as num).toInt();
-                            }
-                          });
-                        },
-                        decoration: const InputDecoration(
-                          labelText: 'Tìm kiếm học phần',
-                          hintText: 'Nhập tên học phần...',
-                          labelStyle: TextStyle(color: _muted),
-                          hintStyle: TextStyle(color: _muted),
-                          prefixIcon:
-                              Icon(Icons.search_rounded, color: _muted),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: _border),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: _blue),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      if (filteredCourseRows.isEmpty)
-                        const Text(
-                          'Không tìm thấy học phần phù hợp',
+                      ] else if (rows.isEmpty)
+                        const AppText(
+                          'Chưa có học phần để thêm vào',
                           style: TextStyle(color: _muted),
                         )
-                      else
-                        DropdownButtonFormField<int>(
-                          key: ValueKey(
-                            '$courseSearchQuery-$selectedCourseId',
-                          ),
-                          initialValue: selectedCourseId,
-                          isExpanded: true,
-                          dropdownColor: _panel2,
-                          style: const TextStyle(color: _text),
-                          decoration: const InputDecoration(
-                            labelText: 'Chọn học phần',
+                      else ...[
+                        TextField(
+                          style: TextStyle(color: AppColors.text),
+                          textInputAction: TextInputAction.search,
+                          onChanged: (value) {
+                            final query = value.trim().toLowerCase();
+                            final matches = query.isEmpty
+                                ? rows
+                                : rows.where((row) {
+                                    final title =
+                                        row['title']
+                                            ?.toString()
+                                            .toLowerCase() ??
+                                        '';
+                                    return title.contains(query);
+                                  }).toList();
+                            setDialogState(() {
+                              courseSearchQuery = value;
+                              final keepsSelection = matches.any(
+                                (row) =>
+                                    (row['id'] as num?)?.toInt() ==
+                                    selectedCourseId,
+                              );
+                              if (!keepsSelection) {
+                                selectedCourseId = matches.isEmpty
+                                    ? null
+                                    : (matches.first['id'] as num).toInt();
+                              }
+                            });
+                          },
+                          decoration: InputDecoration(
+                            labelText: 'Tìm kiếm học phần',
+                            hintText: 'Nhập tên học phần...',
                             labelStyle: TextStyle(color: _muted),
+                            hintStyle: TextStyle(color: _muted),
+                            prefixIcon: AppIcon(
+                              Icons.search_rounded,
+                              color: _muted,
+                            ),
                             enabledBorder: OutlineInputBorder(
                               borderSide: BorderSide(color: _border),
                             ),
@@ -1886,34 +1888,60 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                               borderSide: BorderSide(color: _blue),
                             ),
                           ),
-                          items: filteredCourseRows.map((row) {
-                            return DropdownMenuItem<int>(
-                              value: (row['id'] as num).toInt(),
-                              child: Text(
-                                row['title']?.toString() ?? '',
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            );
-                          }).toList(),
-                          onChanged: (value) => selectedCourseId = value,
                         ),
-                    ],
-                    const SizedBox(height: 12),
-                    Text(
-                      '${entry.vocabulary.length} từ · ${entry.languageName}',
-                      style: const TextStyle(color: _muted),
-                    ),
+                        const SizedBox(height: 12),
+                        if (filteredCourseRows.isEmpty)
+                          const AppText(
+                            'Không tìm thấy học phần phù hợp',
+                            style: TextStyle(color: _muted),
+                          )
+                        else
+                          DropdownButtonFormField<int>(
+                            key: ValueKey(
+                              '$courseSearchQuery-$selectedCourseId',
+                            ),
+                            initialValue: selectedCourseId,
+                            isExpanded: true,
+                            dropdownColor: AppAppearance.menuFill,
+                            style: TextStyle(color: AppColors.text),
+                            decoration: InputDecoration(
+                              labelText: 'Chọn học phần',
+                              labelStyle: TextStyle(color: _muted),
+                              enabledBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _border),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderSide: BorderSide(color: _blue),
+                              ),
+                            ),
+                            items: filteredCourseRows.map((row) {
+                              return AppDropdownMenuItem<int>(
+                                value: (row['id'] as num).toInt(),
+                                child: AppText(
+                                  row['title']?.toString() ?? '',
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              );
+                            }).toList(),
+                            onChanged: (value) => selectedCourseId = value,
+                          ),
+                      ],
+                      const SizedBox(height: 12),
+                      AppText(
+                        '${entry.vocabulary.length} từ · ${entry.languageName}',
+                        style: const TextStyle(color: _muted),
+                      ),
                     ],
                   ),
                 ),
               ),
               actions: [
-                TextButton(
+                AppTextButton(
                   style: TextButton.styleFrom(foregroundColor: _blue),
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Hủy'),
+                  child: const AppText('Hủy'),
                 ),
-                FilledButton(
+                AppFilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: _blue,
                     foregroundColor: Colors.white,
@@ -1930,13 +1958,12 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             _ImageCourseImportChoice(
                               createNew: createNew,
                               title: title,
-                              courseId:
-                                  createNew ? null : selectedCourseId,
+                              courseId: createNew ? null : selectedCourseId,
                               topicId: createNew ? selectedTopicId : null,
                             ),
                           );
                         },
-                  child: const Text('Lưu từ vựng'),
+                  child: const AppText('Lưu từ vựng'),
                 ),
               ],
             );
@@ -1958,7 +1985,8 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       await db.transaction((txn) async {
         int courseId;
         if (choice.createNew) {
-          final topicId = choice.topicId ??
+          final topicId =
+              choice.topicId ??
               await AppDatabase.instance.ensureActiveTopicByName(
                 txn,
                 name: 'Học ảnh',
@@ -2007,8 +2035,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             'term': item.term,
             'definition': item.meaningVi,
             'pronunciation': item.pronunciation,
-            'rawText':
-                '${item.term}\t${item.meaningVi}\t${item.pronunciation}',
+            'rawText': '${item.term}\t${item.meaningVi}\t${item.pronunciation}',
             'inputFormat': 'image_ai',
             'note': 'Nhận diện từ ảnh bằng Gemini',
             'imagePath': entry.annotatedPath,
@@ -2053,23 +2080,23 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   Future<void> _deleteEntry(ImageLearningEntry entry) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showAppDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => AppAlertDialog(
         backgroundColor: _panel,
-        title: const Text('Xóa ảnh?', style: TextStyle(color: _text)),
-        content: const Text(
+        title: const AppText('Xóa ảnh?', style: TextStyle(color: _text)),
+        content: const AppText(
           'Ảnh gốc, ảnh chú thích và danh sách từ của ảnh này sẽ bị xóa.',
           style: TextStyle(color: _muted),
         ),
         actions: [
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Hủy'),
+            child: const AppText('Hủy'),
           ),
-          TextButton(
+          AppTextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Xóa', style: TextStyle(color: Colors.redAccent)),
+            child: const AppText('Xóa', style: TextStyle(color: Colors.redAccent)),
           ),
         ],
       ),
@@ -2102,7 +2129,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         onPressed: onPressed,
         padding: const EdgeInsets.all(8),
         constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-        icon: Icon(
+        icon: AppIcon(
           icon,
           size: 23,
           color: onPressed == null ? _muted.withOpacity(0.45) : color,
@@ -2115,12 +2142,12 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     return Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (zoomContext) {
-          return Scaffold(
+          return appScaffold(
             backgroundColor: Colors.black,
-            appBar: AppBar(
+            appBar: AppAppBar(
               backgroundColor: const Color(0xee05070c),
               foregroundColor: Colors.white,
-              title: Text(
+              title: AppText(
                 entry.displayName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -2129,7 +2156,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 Padding(
                   padding: EdgeInsets.only(right: 14),
                   child: Center(
-                    child: Text(
+                    child: AppText(
                       '',
                       style: TextStyle(color: _muted, fontSize: 11),
                     ),
@@ -2147,7 +2174,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 child: Image.file(
                   File(entry.annotatedPath),
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Icon(
+                  errorBuilder: (_, __, ___) => const AppIcon(
                     Icons.broken_image_outlined,
                     color: _muted,
                     size: 58,
@@ -2170,11 +2197,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             _pageController.position.haveDimensions) {
           page = _pageController.page ?? page;
         }
-        final distance =
-            (page - index).abs().clamp(0.0, 1.0).toDouble();
+        final distance = (page - index).abs().clamp(0.0, 1.0).toDouble();
         final scale = 1 - distance * 0.055;
-        final angle =
-            (page - index).clamp(-1.0, 1.0).toDouble() * 0.018;
+        final angle = (page - index).clamp(-1.0, 1.0).toDouble() * 0.018;
         return Transform.rotate(
           angle: angle,
           child: Transform.scale(scale: scale, child: child),
@@ -2182,7 +2207,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       },
       child: GestureDetector(
         onTap: () => _showZoomableImage(entry),
-        child: Container(
+        child: AppSurface(
           margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
           decoration: BoxDecoration(
             color: Colors.black,
@@ -2201,51 +2226,53 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             child: Stack(
               fit: StackFit.expand,
               children: [
-              Image.file(
-                File(entry.annotatedPath),
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => const Center(
-                  child: Icon(Icons.broken_image_outlined, color: _muted),
-                ),
-              ),
-              Positioned(
-                top: 10,
-                left: 10,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xc9000000),
-                    borderRadius: BorderRadius.circular(99),
+                Image.file(
+                  File(entry.annotatedPath),
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Center(
+                    child: AppIcon(Icons.broken_image_outlined, color: _muted),
                   ),
-                  child: Text(
-                    '${entry.languageName} · ${entry.vocabulary.length} từ',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                ),
+                Positioned(
+                  top: 10,
+                  left: 10,
+                  child: AppSurface(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xc9000000),
+                      borderRadius: BorderRadius.circular(99),
+                    ),
+                    child: AppText(
+                      '${entry.languageName} · ${entry.vocabulary.length} từ',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              Positioned(
-                top: 10,
-                right: 10,
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  decoration: const BoxDecoration(
-                    color: Color(0xc9000000),
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.zoom_in_rounded,
-                    color: Colors.white,
-                    size: 19,
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: AppSurface(
+                    width: 32,
+                    height: 32,
+                    decoration: const BoxDecoration(
+                      color: Color(0xc9000000),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: const AppIcon(
+                      Icons.zoom_in_rounded,
+                      color: Colors.white,
+                      size: 19,
+                    ),
                   ),
                 ),
-              ),
               ],
             ),
           ),
@@ -2259,7 +2286,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     double? height = 150,
     EdgeInsetsGeometry margin = const EdgeInsets.fromLTRB(16, 4, 16, 8),
   }) {
-    return Container(
+    return AppSurface(
       height: height,
       margin: margin,
       padding: const EdgeInsets.all(10),
@@ -2270,16 +2297,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       ),
       child: ListView.separated(
         itemCount: entry.vocabulary.length,
-        separatorBuilder: (_, __) => Divider(
-          color: _border.withOpacity(0.35),
-          height: 12,
-        ),
+        separatorBuilder: (_, __) =>
+            Divider(color: _border.withOpacity(0.35), height: 12),
         itemBuilder: (context, index) {
           final item = entry.vocabulary[index];
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
+              AppSurface(
                 width: 24,
                 height: 24,
                 alignment: Alignment.center,
@@ -2287,7 +2312,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   color: _blue,
                   shape: BoxShape.circle,
                 ),
-                child: Text(
+                child: AppText(
                   '${index + 1}',
                   style: const TextStyle(
                     color: Colors.white,
@@ -2338,15 +2363,17 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   Future<void> _showVocabularyPopup(ImageLearningEntry entry) {
-    return showDialog<void>(
+    return showAppDialog<void>(
       context: context,
       barrierColor: Colors.black.withOpacity(0.68),
       builder: (dialogContext) {
         final media = MediaQuery.sizeOf(dialogContext);
-        return Dialog(
+        return AppDialog(
           backgroundColor: _panel,
-          insetPadding:
-              const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 18,
+            vertical: 28,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
             side: const BorderSide(color: _border),
@@ -2360,10 +2387,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   padding: const EdgeInsets.fromLTRB(18, 12, 8, 8),
                   child: Row(
                     children: [
-                      const Icon(Icons.style_rounded, color: _blue),
+                      const AppIcon(Icons.style_rounded, color: _blue),
                       const SizedBox(width: 9),
                       Expanded(
-                        child: Text(
+                        child: AppText(
                           '${entry.vocabulary.length} từ · ${entry.languageName}',
                           style: const TextStyle(
                             color: _text,
@@ -2375,7 +2402,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       IconButton(
                         tooltip: 'Đóng',
                         onPressed: () => Navigator.pop(dialogContext),
-                        icon: const Icon(Icons.close_rounded, color: _muted),
+                        icon: const AppIcon(Icons.close_rounded, color: _muted),
                       ),
                     ],
                   ),
@@ -2399,7 +2426,8 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   Future<void> _showImageSettings() async {
     var selectedLanguage = _selectedLanguageCode;
     var selectedModel = _selectedVisionModel;
-    final result = await showDialog<_ImageLearningSettingsChoice>(
+    var beautifulImage = _beautifulImage;
+    final result = await showAppDialog<_ImageLearningSettingsChoice>(
       context: context,
       builder: (dialogContext) {
         return StatefulBuilder(
@@ -2408,9 +2436,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               (item) => item.id == selectedModel,
               orElse: () => _selectedVisionModelOption,
             );
-            return AlertDialog(
+            return AppAlertDialog(
               backgroundColor: _panel,
-              title: const Text(
+              title: const AppText(
                 'Cài đặt học ảnh',
                 style: TextStyle(color: _text),
               ),
@@ -2420,100 +2448,138 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   560.0,
                   MediaQuery.sizeOf(context).height * 0.68,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Model phân tích ảnh',
-                      style: TextStyle(
-                        color: _text,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (AppAi.useChatGpt.value)
-                      Text('ChatGPT dùng model đã chọn trong Cài đặt chung và tạo ảnh poster hoàn chỉnh.', style: TextStyle(color: _text)),
-                    if (!AppAi.useChatGpt.value) DropdownButtonFormField<String>(
-                      value: selectedModel,
-                      isExpanded: true,
-                      dropdownColor: _panel2,
-                      menuMaxHeight: 310,
-                      borderRadius: BorderRadius.circular(12),
-                      icon: const Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        color: _muted,
-                      ),
-                      style: const TextStyle(
-                        color: _text,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
-                      ),
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: _panel2,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 12,
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CheckboxListTile(
+                        value: beautifulImage,
+                        activeColor: _blue,
+                        contentPadding: EdgeInsets.zero,
+                        title: const AppText(
+                          'Tạo ảnh đẹp',
+                          style: TextStyle(color: _text),
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(color: _border),
+                        subtitle: const AppText(
+                          'Tạo bằng chatbox, sẽ lâu hơn.',
+                          style: TextStyle(color: _muted, fontSize: 12),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(10),
-                          borderSide: const BorderSide(
-                            color: _blue,
-                            width: 1.4,
+                        onChanged: (_) =>
+                            setDialogState(() => beautifulImage = true),
+                      ),
+                      CheckboxListTile(
+                        value: !beautifulImage,
+                        activeColor: _blue,
+                        contentPadding: EdgeInsets.zero,
+                        title: const AppText(
+                          'Tạo ảnh nhanh',
+                          style: TextStyle(color: _text),
+                        ),
+                        subtitle: const AppText(
+                          'AI nhận diện, app vẽ chú thích bằng logic. Áp dụng cho cả Gemini API key và GPT.',
+                          style: TextStyle(color: _muted, fontSize: 12),
+                        ),
+                        onChanged: (_) =>
+                            setDialogState(() => beautifulImage = false),
+                      ),
+                      const SizedBox(height: 12),
+                      const AppText(
+                        'Model phân tích ảnh',
+                        style: TextStyle(
+                          color: _text,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      if (AppAi.useChatGpt.value)
+                        AppText(
+                          'ChatGPT dùng model đã chọn trong Cài đặt chung để nhận diện ảnh.',
+                          style: TextStyle(color: _text),
+                        ),
+                      if (!AppAi.useChatGpt.value)
+                        DropdownButtonFormField<String>(
+                          value: selectedModel,
+                          isExpanded: true,
+                          dropdownColor: AppAppearance.menuFill,
+                          menuMaxHeight: 310,
+                          borderRadius: BorderRadius.circular(12),
+                          icon: const AppIcon(
+                            Icons.keyboard_arrow_down_rounded,
+                            color: _muted,
                           ),
-                        ),
-                      ),
-                      items: _visionModels
-                          .map(
-                            (model) => DropdownMenuItem<String>(
-                              value: model.id,
-                              child: Text(
-                                '${model.name} · ${model.id}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          decoration: InputDecoration(
+                            filled: true,
+                            fillColor: AppAppearance.controlFill,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(color: _border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                              borderSide: const BorderSide(
+                                color: _blue,
+                                width: 1.4,
                               ),
                             ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setDialogState(() => selectedModel = value);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 7),
-                    if (!AppAi.useChatGpt.value) Text(
-                      selectedModelOption.description,
-                      style: const TextStyle(
-                        color: _muted,
-                        fontSize: 11.5,
-                        height: 1.25,
+                          ),
+                          items: _visionModels
+                              .map(
+                                (model) => AppDropdownMenuItem<String>(
+                                  value: model.id,
+                                  child: AppText(
+                                    '${model.name} · ${model.id}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              setDialogState(() => selectedModel = value);
+                            }
+                          },
+                        ),
+                      const SizedBox(height: 7),
+                      if (!AppAi.useChatGpt.value)
+                        AppText(
+                          selectedModelOption.description,
+                          style: const TextStyle(
+                            color: _muted,
+                            fontSize: 11.5,
+                            height: 1.25,
+                          ),
+                        ),
+                      const SizedBox(height: 16),
+                      const Divider(color: _border, height: 1),
+                      const SizedBox(height: 14),
+                      const AppText(
+                        'Ngôn ngữ tạo từ vựng',
+                        style: TextStyle(
+                          color: _text,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    const Divider(color: _border, height: 1),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Ngôn ngữ tạo từ vựng',
-                      style: TextStyle(
-                        color: _text,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                      const SizedBox(height: 3),
+                      const AppText(
+                        'AI sẽ gọi tên mọi vật thể bằng ngôn ngữ bạn chọn.',
+                        style: TextStyle(color: _muted, fontSize: 12),
                       ),
-                    ),
-                    const SizedBox(height: 3),
-                    const Text(
-                      'AI sẽ gọi tên mọi vật thể bằng ngôn ngữ bạn chọn.',
-                      style: TextStyle(color: _muted, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    Expanded(
-                      child: ListView(
+                      const SizedBox(height: 6),
+                      ListView(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
                         children: _languages.map((language) {
                           return RadioListTile<String>(
                             value: language.code,
@@ -2521,49 +2587,48 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             activeColor: _blue,
                             contentPadding: EdgeInsets.zero,
                             dense: true,
-                            title: Text(
+                            title: AppText(
                               language.name,
                               style: const TextStyle(
                                 color: _text,
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            subtitle: Text(
+                            subtitle: AppText(
                               language.code,
                               style: const TextStyle(color: _muted),
                             ),
                             onChanged: (value) {
                               if (value != null) {
-                                setDialogState(
-                                  () => selectedLanguage = value,
-                                );
+                                setDialogState(() => selectedLanguage = value);
                               }
                             },
                           );
                         }).toList(),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               actions: [
-                TextButton(
+                AppTextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('Hủy'),
+                  child: const AppText('Hủy'),
                 ),
-                FilledButton(
+                AppFilledButton(
                   onPressed: () => Navigator.pop(
                     dialogContext,
                     _ImageLearningSettingsChoice(
                       languageCode: selectedLanguage,
                       visionModel: selectedModel,
+                      beautifulImage: beautifulImage,
                     ),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: _blue,
                     foregroundColor: Colors.white,
                   ),
-                  child: const Text('Áp dụng'),
+                  child: const AppText('Áp dụng'),
                 ),
               ],
             );
@@ -2575,16 +2640,15 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     setState(() {
       _selectedLanguageCode = result.languageCode;
       _selectedVisionModel = result.visionModel;
+      _beautifulImage = result.beautifulImage;
     });
     await Future.wait([
       AppSettingsStore.setString(
-        _languageSettingKey,
-        result.languageCode,
+        _generationModeSettingKey,
+        result.beautifulImage ? 'beautiful' : 'fast',
       ),
-      AppSettingsStore.setString(
-        _visionModelSettingKey,
-        result.visionModel,
-      ),
+      AppSettingsStore.setString(_languageSettingKey, result.languageCode),
+      AppSettingsStore.setString(_visionModelSettingKey, result.visionModel),
     ]);
   }
 
@@ -2592,7 +2656,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     final controller = _cameraController;
     return Padding(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
-      child: Container(
+      child: AppSurface(
         decoration: BoxDecoration(
           color: Colors.black,
           borderRadius: BorderRadius.circular(18),
@@ -2603,8 +2667,32 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           fit: StackFit.expand,
           children: [
             if (controller != null && controller.value.isInitialized)
-              Center(
-                child: CameraPreview(controller),
+              ValueListenableBuilder<CameraValue>(
+                valueListenable: controller,
+                builder: (context, value, _) {
+                  final orientation =
+                      value.previewPauseOrientation ??
+                      value.lockedCaptureOrientation ??
+                      value.deviceOrientation;
+                  final landscape =
+                      orientation == DeviceOrientation.landscapeLeft ||
+                      orientation == DeviceOrientation.landscapeRight;
+                  final ratio = landscape
+                      ? value.aspectRatio
+                      : 1 / value.aspectRatio;
+                  return LayoutBuilder(
+                    builder: (context, bounds) => ClipRect(
+                      child: FittedBox(
+                        fit: BoxFit.cover,
+                        child: SizedBox(
+                          width: bounds.maxWidth,
+                          height: bounds.maxWidth / ratio,
+                          child: CameraPreview(controller),
+                        ),
+                      ),
+                    ),
+                  );
+                },
               )
             else
               Center(
@@ -2615,22 +2703,22 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            const AppIcon(
                               Icons.no_photography_outlined,
                               color: _yellow,
                               size: 54,
                             ),
                             const SizedBox(height: 12),
-                            Text(
+                            AppText(
                               _cameraError,
                               textAlign: TextAlign.center,
                               style: const TextStyle(color: _muted),
                             ),
                             const SizedBox(height: 12),
-                            OutlinedButton.icon(
+                            AppOutlinedButton.icon(
                               onPressed: _initializeCamera,
-                              icon: const Icon(Icons.refresh_rounded),
-                              label: const Text('Thử lại camera'),
+                              icon: const AppIcon(Icons.refresh_rounded),
+                              label: const AppText('Thử lại camera'),
                             ),
                           ],
                         ),
@@ -2639,14 +2727,16 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             Positioned(
               left: 12,
               top: 12,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              child: AppSurface(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xd9000000),
                   borderRadius: BorderRadius.circular(99),
                 ),
-                child: Text(
+                child: AppText(
                   _selectedLanguage.name,
                   style: const TextStyle(
                     color: Colors.white,
@@ -2657,7 +2747,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               ),
             ),
             if (_processing)
-              Container(
+              AppSurface(
                 color: const Color(0xaa000000),
                 alignment: Alignment.center,
                 child: Padding(
@@ -2667,7 +2757,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     children: [
                       const CircularProgressIndicator(color: _yellow),
                       const SizedBox(height: 14),
-                      Text(
+                      AppText(
                         _status,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
@@ -2701,7 +2791,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   Widget _buildImageLibraryList() {
     if (_entries.isEmpty) {
       return const Center(
-        child: Text('Chưa có ảnh đã lưu', style: TextStyle(color: _muted)),
+        child: AppText('Chưa có ảnh đã lưu', style: TextStyle(color: _muted)),
       );
     }
     return ListView.separated(
@@ -2710,7 +2800,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       separatorBuilder: (_, __) => const SizedBox(height: 10),
       itemBuilder: (context, index) {
         final entry = _entries[index];
-        return Material(
+        return AppMaterial(
           color: _panel,
           borderRadius: BorderRadius.circular(14),
           child: InkWell(
@@ -2734,7 +2824,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           entry.displayName,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -2745,7 +2835,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           ),
                         ),
                         const SizedBox(height: 5),
-                        Text(
+                        AppText(
                           '${entry.languageName} · ${entry.vocabulary.length} từ',
                           style: const TextStyle(
                             color: _yellow,
@@ -2754,14 +2844,14 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Text(
+                        AppText(
                           _formatImageDate(entry.createdAt),
                           style: const TextStyle(color: _muted, fontSize: 11),
                         ),
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: _muted),
+                  const AppIcon(Icons.chevron_right_rounded, color: _muted),
                 ],
               ),
             ),
@@ -2780,17 +2870,22 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   Widget _buildImageDeck() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cardWidth =
-            constraints.maxWidth <= 0 ? 1.0 : constraints.maxWidth;
-        final cardHeight =
-            constraints.maxHeight <= 0 ? 1.0 : constraints.maxHeight;
+        final cardWidth = constraints.maxWidth <= 0
+            ? 1.0
+            : constraints.maxWidth;
+        final cardHeight = constraints.maxHeight <= 0
+            ? 1.0
+            : constraints.maxHeight;
         final verticalTouchFactor =
-            (((_imageDragStartLocalY / _imageDragHeight) - 0.5)
-                        .clamp(-0.5, 0.5) *
+            (((_imageDragStartLocalY / _imageDragHeight) - 0.5).clamp(
+                      -0.5,
+                      0.5,
+                    ) *
                     2)
                 .toDouble();
-        final dragPercent =
-            (_imageDragDx / cardWidth).clamp(-1.0, 1.0).toDouble();
+        final dragPercent = (_imageDragDx / cardWidth)
+            .clamp(-1.0, 1.0)
+            .toDouble();
         final rotate = dragPercent * 0.35 * verticalTouchFactor;
         final movingBackward = _imageDragDx > 0;
         final peekIndex = movingBackward
@@ -2799,8 +2894,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         final idlePeekIndex = _currentIndex + 1 < _entries.length
             ? _currentIndex + 1
             : _currentIndex - 1;
-        final effectivePeekIndex =
-            _isDraggingImage ? peekIndex : idlePeekIndex;
+        final effectivePeekIndex = _isDraggingImage ? peekIndex : idlePeekIndex;
         final farIndex = effectivePeekIndex + (movingBackward ? -1 : 1);
 
         void resetDrag() {
@@ -2819,8 +2913,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               _imageDragDx = 0;
               _imageDragDy = 0;
               _imageDragHeight = cardHeight;
-              _imageDragStartLocalY =
-                  details.localPosition.dy.clamp(0.0, cardHeight).toDouble();
+              _imageDragStartLocalY = details.localPosition.dy
+                  .clamp(0.0, cardHeight)
+                  .toDouble();
             });
           },
           onPanUpdate: (details) {
@@ -2842,8 +2937,8 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
             final nextIndex = shouldSwipeLeft
                 ? _currentIndex + 1
                 : shouldSwipeRight
-                    ? _currentIndex - 1
-                    : _currentIndex;
+                ? _currentIndex - 1
+                : _currentIndex;
             if (nextIndex >= 0 && nextIndex < _entries.length) {
               setState(() {
                 _currentIndex = nextIndex;
@@ -2894,8 +2989,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 offset: Offset(_imageDragDx, _imageDragDy),
                 child: Transform.rotate(
                   angle: rotate,
-                  child:
-                      _buildImageCard(_entries[_currentIndex], _currentIndex),
+                  child: _buildImageCard(
+                    _entries[_currentIndex],
+                    _currentIndex,
+                  ),
                 ),
               ),
             ],
@@ -2922,29 +3019,24 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   !_thumbnailScrollController.hasClients) {
                 return;
               }
-              GestureBinding.instance.pointerSignalResolver.register(
-                event,
-                (resolvedEvent) {
-                  if (resolvedEvent is! PointerScrollEvent ||
-                      !_thumbnailScrollController.hasClients) {
-                    return;
-                  }
-                  final scrollDelta =
-                      resolvedEvent.scrollDelta.dy.abs() >=
-                              resolvedEvent.scrollDelta.dx.abs()
-                          ? resolvedEvent.scrollDelta.dy
-                          : resolvedEvent.scrollDelta.dx;
-                  final position = _thumbnailScrollController.position;
-                  final target =
-                      (_thumbnailScrollController.offset + scrollDelta)
-                          .clamp(
-                            position.minScrollExtent,
-                            position.maxScrollExtent,
-                          )
-                          .toDouble();
-                  _thumbnailScrollController.jumpTo(target);
-                },
-              );
+              GestureBinding.instance.pointerSignalResolver.register(event, (
+                resolvedEvent,
+              ) {
+                if (resolvedEvent is! PointerScrollEvent ||
+                    !_thumbnailScrollController.hasClients) {
+                  return;
+                }
+                final scrollDelta =
+                    resolvedEvent.scrollDelta.dy.abs() >=
+                        resolvedEvent.scrollDelta.dx.abs()
+                    ? resolvedEvent.scrollDelta.dy
+                    : resolvedEvent.scrollDelta.dx;
+                final position = _thumbnailScrollController.position;
+                final target = (_thumbnailScrollController.offset + scrollDelta)
+                    .clamp(position.minScrollExtent, position.maxScrollExtent)
+                    .toDouble();
+                _thumbnailScrollController.jumpTo(target);
+              });
             },
             child: ScrollConfiguration(
               behavior: ScrollConfiguration.of(context).copyWith(
@@ -2980,8 +3072,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                             width: selected ? 2 : 1,
                           ),
                           image: DecorationImage(
-                            image:
-                                FileImage(File(_entries[index].annotatedPath)),
+                            image: FileImage(
+                              File(_entries[index].annotatedPath),
+                            ),
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -2998,8 +3091,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   Widget _buildBottomControls(ImageLearningEntry? entry) {
-    final showEntryActions =
-        !_showCamera && !_showImageList && entry != null;
+    final showEntryActions = !_showCamera && !_showImageList && entry != null;
     VoidCallback? captureAction;
     if (!_processing) {
       captureAction = _showCamera
@@ -3014,7 +3106,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               }
             };
     }
-    return Container(
+    return AppSurface(
       height: _showCamera ? 70 : 58,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: const BoxDecoration(
@@ -3037,7 +3129,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         child: AnimatedOpacity(
                           duration: const Duration(milliseconds: 160),
                           opacity: captureAction == null ? 0.45 : 1,
-                          child: Container(
+                          child: AppSurface(
                             width: 54,
                             height: 54,
                             padding: const EdgeInsets.all(4),
@@ -3045,7 +3137,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                               color: Colors.white,
                               shape: BoxShape.circle,
                             ),
-                            child: Container(
+                            child: AppSurface(
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 shape: BoxShape.circle,
@@ -3136,15 +3228,31 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     Navigator.pop(context);
   }
 
+  final _webImageStudioKey = GlobalKey<_WebImageStudioState>();
+
+  Widget _imagePageWithWeb(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      _buildPage(context),
+      WebImageStudio(key: _webImageStudioKey),
+    ],
+  );
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AppRefreshFrame(
+    headerOnly: true,
+    onRefresh: _refreshImagePage,
+    child: _imagePageWithWeb(context),
+  );
+
+  Widget _buildPage(BuildContext context) {
     final entry = _currentEntry;
-    return Scaffold(
+    return appScaffold(
       backgroundColor: _bg,
       body: SafeArea(
         child: Column(
           children: [
-            Container(
+            AppSurface(
               height: 58,
               padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: const BoxDecoration(
@@ -3154,13 +3262,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 children: [
                   IconButton(
                     onPressed: _handleBack,
-                    icon: const Icon(
-                      Icons.arrow_back_rounded,
-                      color: _text,
-                    ),
+                    icon: const AppIcon(Icons.arrow_back_rounded, color: _text),
                   ),
                   const Expanded(
-                    child: Text(
+                    child: AppText(
                       'Học ảnh',
                       style: TextStyle(
                         color: _text,
@@ -3169,7 +3274,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       ),
                     ),
                   ),
-                  Text(
+                  AppText(
                     _entries.isEmpty
                         ? '0/0'
                         : '${_currentIndex + 1}/${_entries.length}',
@@ -3200,9 +3305,16 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     ),
                   ),
                   IconButton(
+                    tooltip: 'Trang AI',
+                    onPressed: () => _webImageStudioKey.currentState?.show(
+                      AppAi.useChatGpt.value,
+                    ),
+                    icon: const AppIcon(Icons.public, color: _text),
+                  ),
+                  IconButton(
                     tooltip: 'Cài đặt học ảnh',
                     onPressed: _processing ? null : _showImageSettings,
-                    icon: const Icon(Icons.settings_rounded, color: _text),
+                    icon: const AppIcon(Icons.settings_rounded, color: _text),
                   ),
                 ],
               ),
@@ -3217,7 +3329,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                       backgroundColor: _panel2,
                     ),
                     const SizedBox(height: 6),
-                    Text(
+                    AppText(
                       _status,
                       style: const TextStyle(
                         color: _muted,
@@ -3232,19 +3344,17 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
               child: _showCamera
                   ? _buildCameraView()
                   : _showImageList
-                      ? _buildImageLibraryList()
-                      : _loading
-                          ? const Center(
-                              child: CircularProgressIndicator(color: _blue),
-                            )
-                          : entry == null
-                              ? const Center(
-                                  child: Text(
-                                    'Chưa có ảnh đã phân tích',
-                                    style: TextStyle(color: _muted),
-                                  ),
-                                )
-                              : _buildLibraryDetail(entry),
+                  ? _buildImageLibraryList()
+                  : _loading
+                  ? const Center(child: CircularProgressIndicator(color: _blue))
+                  : entry == null
+                  ? const Center(
+                      child: AppText(
+                        'Chưa có ảnh đã phân tích',
+                        style: TextStyle(color: _muted),
+                      ),
+                    )
+                  : _buildLibraryDetail(entry),
             ),
             _buildBottomControls(entry),
           ],

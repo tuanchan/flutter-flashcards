@@ -4,36 +4,49 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
   Widget _buildReviewStandardHeader(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width <= 680;
     final sideWidth = compact ? 56.0 : 150.0;
-    return Container(
+    return AppSurface(
       width: double.infinity,
       height: 66,
       decoration: BoxDecoration(
-        color: Color(0xff0b0c10),
-        border: Border(bottom: BorderSide(color: Color(0xff242832))),
+        color: (AppAppearance.dark
+            ? Color(0xff0b0c10)
+            : AiUiColors(false).panel),
+        border: Border(
+          bottom: BorderSide(
+            color: (AppAppearance.dark
+                ? Color(0xff242832)
+                : AiUiColors(false).border),
+          ),
+        ),
       ),
       child: Row(
         children: [
           SizedBox(
             width: sideWidth,
-            child: TextButton.icon(
-              onPressed: () => Navigator.pop(context, {'courseId': widget.courseId}),
-              icon: Icon(Icons.arrow_back, size: 17),
-              label: compact ? SizedBox.shrink() : Text('Trang chủ'),
+            child: AppTextButton.icon(
+              onPressed: () =>
+                  Navigator.pop(context, {'courseId': widget.courseId}),
+              icon: AppIcon(Icons.arrow_back, size: 17),
+              label: compact ? SizedBox.shrink() : AppText('Trang chủ'),
               style: TextButton.styleFrom(
-                foregroundColor: Colors.white,
+                foregroundColor: (AppAppearance.dark
+                    ? Colors.white
+                    : AppAppearance.lightText),
                 padding: EdgeInsets.symmetric(horizontal: 12),
                 textStyle: TextStyle(fontWeight: FontWeight.w400),
               ),
             ),
           ),
           Expanded(
-            child: Text(
+            child: AppText(
               'Kiểm tra',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: (AppAppearance.dark
+                    ? Colors.white
+                    : AppAppearance.lightText),
                 fontSize: 17,
                 fontWeight: FontWeight.w400,
               ),
@@ -48,8 +61,10 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                 child: IconButton(
                   tooltip: 'Tùy chọn kiểm tra',
                   onPressed: this._openSetupSheet,
-                  color: Colors.white,
-                  icon: Icon(Icons.settings, size: 21),
+                  color: (AppAppearance.dark
+                      ? Colors.white
+                      : AppAppearance.lightText),
+                  icon: AppIcon(Icons.settings, size: 21),
                 ),
               ),
             ),
@@ -59,54 +74,34 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     );
   }
 
-
   Widget _switchTile({
     required String text,
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return GestureDetector(
-      onTap: () => onChanged(!value),
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 5),
+      child: Row(
+        children: [
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => onChanged(!value),
+              child: AppText(
                 text,
                 style: TextStyle(
-                  color: Color(0xffeaf1ff),
-                  fontWeight: FontWeight.w400,
-                  fontSize: 15,
+                  color: AppUi.of(context).text,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
                 ),
               ),
             ),
-            AnimatedContainer(
-              duration: Duration(milliseconds: 180),
-              width: 56,
-              height: 30,
-              padding: EdgeInsets.all(2),
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: value ? Color(0xf23e5cff) : Color(0x8094a3b8),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+          AppSwitch(value: value, onChanged: onChanged),
+        ],
       ),
     );
   }
-
 
   Widget _solidButton({
     required String text,
@@ -115,39 +110,27 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 50,
-        padding: EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (showIcon) ...[
-              Icon(icon, color: Colors.white, size: 20),
-              SizedBox(width: 7),
-            ],
-            Flexible(
-              child: Text(
-                text,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final style = FilledButton.styleFrom(
+      backgroundColor: color,
+      foregroundColor: Colors.white,
+      minimumSize: Size(0, 50),
+      padding: EdgeInsets.symmetric(horizontal: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
+    final label = Text(
+      text,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w500),
+    );
+    return showIcon
+        ? AppFilledButton.icon(
+            onPressed: onTap,
+            style: style,
+            icon: Icon(icon, color: Colors.white, size: 20),
+            label: label,
+          )
+        : AppFilledButton(onPressed: onTap, style: style, child: label);
   }
-
 
   Widget _outlineButton({
     required String text,
@@ -156,26 +139,40 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
   }) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AppSurface(
         height: 50,
         padding: EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
-          color: Color(0xff171c28),
+          color: (AppAppearance.dark
+              ? Color(0xff171c28)
+              : AiUiColors(false).panel2),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Color(0xff343b49)),
+          border: Border.all(
+            color: (AppAppearance.dark
+                ? Color(0xff343b49)
+                : AiUiColors(false).border),
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: Colors.white, size: 20),
+            AppIcon(
+              icon,
+              color: (AppAppearance.dark
+                  ? Colors.white
+                  : AppAppearance.lightText),
+              size: 20,
+            ),
             if (text.trim().isNotEmpty) ...[
               SizedBox(width: 7),
               Flexible(
-                child: Text(
+                child: AppText(
                   text,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: (AppAppearance.dark
+                        ? Colors.white
+                        : AppAppearance.lightText),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -187,29 +184,39 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     );
   }
 
-
-  Widget _reviewAnswerBox({
-    required String text,
-    required IconData icon,
-  }) {
-    return Container(
+  Widget _reviewAnswerBox({required String text, required IconData icon}) {
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
-        color: Color(0xff111318),
+        color: (AppAppearance.dark
+            ? Color(0xff111318)
+            : AiUiColors(false).panel),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Color(0xff242832)),
+        border: Border.all(
+          color: (AppAppearance.dark
+              ? Color(0xff242832)
+              : AiUiColors(false).border),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.white, size: 22),
+          AppIcon(
+            icon,
+            color: (AppAppearance.dark
+                ? Colors.white
+                : AppAppearance.lightText),
+            size: 22,
+          ),
           SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               text,
               style: TextStyle(
-                color: Colors.white,
+                color: (AppAppearance.dark
+                    ? Colors.white
+                    : AppAppearance.lightText),
                 fontSize: 18,
                 fontWeight: FontWeight.w400,
                 height: 1.25,
@@ -221,15 +228,20 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     );
   }
 
-
   Widget _geminiReviewBox(String text) {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
-        color: Color(0xff111318),
+        color: (AppAppearance.dark
+            ? Color(0xff111318)
+            : AiUiColors(false).panel),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Color(0xff242832)),
+        border: Border.all(
+          color: (AppAppearance.dark
+              ? Color(0xff242832)
+              : AiUiColors(false).border),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,10 +249,12 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
           aiProviderIcon(size: 21),
           SizedBox(width: 10),
           Expanded(
-            child: Text(
+            child: AppText(
               text,
               style: TextStyle(
-                color: Colors.white,
+                color: (AppAppearance.dark
+                    ? Colors.white
+                    : AppAppearance.lightText),
                 fontSize: 15,
                 fontWeight: FontWeight.w400,
                 height: 1.28,
@@ -252,24 +266,27 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     );
   }
 
-
-  Widget _resultBox(String title, String value) {
+  Widget _resultBox(String title, String value, {Color? accent}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
-          Text(
+          AppText(
             value,
             style: TextStyle(
-              color: Colors.white,
+              color:
+                  accent ??
+                  (AppAppearance.dark ? Colors.white : AppAppearance.lightText),
               fontSize: 22,
               fontWeight: FontWeight.w400,
             ),
           ),
-          Text(
+          AppText(
             title,
             style: TextStyle(
-              color: Color(0xff9aa4b8),
+              color: (AppAppearance.dark
+                  ? Color(0xff9aa4b8)
+                  : AiUiColors(false).muted),
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -278,18 +295,18 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     );
   }
 
-
   Widget _statChip({required String text}) {
-    return Text(
+    return AppText(
       text,
       style: TextStyle(
-        color: Color(0xff9aa4b8),
+        color: (AppAppearance.dark
+            ? Color(0xff9aa4b8)
+            : AiUiColors(false).muted),
         fontWeight: FontWeight.w400,
         fontSize: 14,
       ),
     );
   }
-
 
   Widget _buildQuestionCard(StudyCardItem card, int index) {
     final answered = _answeredCards.contains(card.id);
@@ -298,33 +315,43 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     final isCorrect = _correctMap[card.id] == true;
     final choices = _choiceMap[card.id] ?? <String>[];
 
-    return Container(
+    return AppSurface(
       key: _questionKeys[card.id],
       margin: EdgeInsets.only(bottom: 16),
       padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Color(0xff111318),
+        color: (AppAppearance.dark
+            ? Color(0xff111318)
+            : AiUiColors(false).panel),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Color(0xff242832)),
+        border: Border.all(
+          color: (AppAppearance.dark
+              ? Color(0xff242832)
+              : AiUiColors(false).border),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Text(
+              AppText(
                 _answerByDefinition ? 'Thuật ngữ' : 'Định nghĩa',
                 style: TextStyle(
-                  color: Color(0xff9aa4b8),
+                  color: (AppAppearance.dark
+                      ? Color(0xff9aa4b8)
+                      : AiUiColors(false).muted),
                   fontWeight: FontWeight.w400,
                   fontSize: 13,
                 ),
               ),
               Spacer(),
-              Text(
+              AppText(
                 '${index + 1} / $_total',
                 style: TextStyle(
-                  color: Color(0xff9aa4b8),
+                  color: (AppAppearance.dark
+                      ? Color(0xff9aa4b8)
+                      : AiUiColors(false).muted),
                   fontWeight: FontWeight.w400,
                   fontSize: 13,
                 ),
@@ -333,11 +360,13 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
           ),
           SizedBox(height: 18),
           Center(
-            child: Text(
+            child: AppText(
               this._promptOf(card),
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Colors.white,
+                color: (AppAppearance.dark
+                    ? Colors.white
+                    : AppAppearance.lightText),
                 fontSize: this._promptOf(card).length > 28 ? 24 : 32,
                 fontWeight: FontWeight.w400,
                 height: 1.25,
@@ -347,11 +376,13 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
           if (this._subPromptOf(card).trim().isNotEmpty) ...[
             SizedBox(height: 6),
             Center(
-              child: Text(
+              child: AppText(
                 this._subPromptOf(card),
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Color(0xff9aa4b8),
+                  color: (AppAppearance.dark
+                      ? Color(0xff9aa4b8)
+                      : AiUiColors(false).muted),
                   fontSize: 15,
                   fontWeight: FontWeight.w400,
                 ),
@@ -359,10 +390,12 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
             ),
           ],
           SizedBox(height: 16),
-          Text(
+          AppText(
             'Chọn đáp án đúng',
             style: TextStyle(
-              color: Colors.white,
+              color: (AppAppearance.dark
+                  ? Colors.white
+                  : AppAppearance.lightText),
               fontWeight: FontWeight.w400,
               fontSize: 15,
             ),
@@ -381,17 +414,25 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                       this._normalizeAnswer(choice) ==
                       this._normalizeAnswer(correctAnswer);
                   Color bg = Colors.transparent;
-                  Color choiceBorder = Color(0xff343b49);
+                  Color choiceBorder = (AppAppearance.dark
+                      ? Color(0xff343b49)
+                      : AiUiColors(false).border);
                   if (_finished && isCorrectChoice) {
-                    bg = Color(0xff163c32);
+                    bg = AppAppearance.dark
+                        ? Color(0xff163c32)
+                        : Color(0xffe3f4ec);
                     choiceBorder = Color(0xff57f2bc);
                   }
                   if (_finished && isSelected && !isCorrectChoice) {
-                    bg = Color(0xff3f262b);
+                    bg = AppAppearance.dark
+                        ? Color(0xff3f262b)
+                        : Color(0xfffce8ec);
                     choiceBorder = Color(0xffff6a00);
                   }
                   if (!_finished && isSelected) {
-                    bg = Color(0xff1d2340);
+                    bg = AppAppearance.dark
+                        ? Color(0xff1d2340)
+                        : Color(0xffe7eeff);
                     choiceBorder = Color(0xff84a1ff);
                   }
 
@@ -403,7 +444,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                       onTap: (answered || _finished)
                           ? null
                           : () => this._answerCard(card, choice),
-                      child: AnimatedContainer(
+                      child: AppReviewAnimatedSurface(
                         duration: Duration(milliseconds: 160),
                         constraints: BoxConstraints(minHeight: 52),
                         padding: EdgeInsets.symmetric(
@@ -421,13 +462,13 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                         child: Row(
                           children: [
                             if (_finished && isCorrectChoice)
-                              Icon(
+                              AppIcon(
                                 Icons.check_rounded,
                                 color: Color(0xff57f2bc),
                                 size: 25,
                               )
                             else if (_finished && isSelected)
-                              Icon(
+                              AppIcon(
                                 Icons.close_rounded,
                                 color: Color(0xffff7a1a),
                                 size: 25,
@@ -435,21 +476,25 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                             else
                               SizedBox(
                                 width: 25,
-                                child: Text(
+                                child: AppText(
                                   '${entry.key + 1}',
                                   style: TextStyle(
-                                    color: Color(0xff9aa4b8),
+                                    color: (AppAppearance.dark
+                                        ? Color(0xff9aa4b8)
+                                        : AiUiColors(false).muted),
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ),
                             SizedBox(width: 12),
                             Expanded(
-                              child: Text(
+                              child: AppText(
                                 choice,
                                 textAlign: TextAlign.left,
                                 style: TextStyle(
-                                  color: Colors.white,
+                                  color: (AppAppearance.dark
+                                      ? Colors.white
+                                      : AppAppearance.lightText),
                                   fontWeight: FontWeight.w400,
                                   fontSize: 16,
                                 ),
@@ -466,9 +511,11 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
           ),
           SizedBox(height: 12),
           Center(
-            child: TextButton(
-              onPressed: (answered || _finished) ? null : () => this._skipCard(card),
-              child: Text(
+            child: AppTextButton(
+              onPressed: (answered || _finished)
+                  ? null
+                  : () => this._skipCard(card),
+              child: AppText(
                 _finished && answered && !isCorrect
                     ? 'Đáp án: $correctAnswer'
                     : 'Bạn không biết?',
@@ -484,5 +531,4 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
       ),
     );
   }
-
 }

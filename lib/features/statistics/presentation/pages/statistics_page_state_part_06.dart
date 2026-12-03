@@ -11,7 +11,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
         await _openDueReviewFlow(context);
         if (mounted) this.reloadStatistics();
       },
-      child: Container(
+      child: AppSurface(
         width: double.infinity,
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
@@ -26,7 +26,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
             ),
           ],
         ),
-        child: Text(
+        child: AppText(
           'Ôn những thẻ đến hạn',
           textAlign: TextAlign.center,
           maxLines: 1,
@@ -46,7 +46,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
         ? ' • ngày ${item.intervalDays}'
         : '';
 
-    return Container(
+    return AppSurface(
       margin: EdgeInsets.only(bottom: 10),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -56,7 +56,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
       ),
       child: Row(
         children: [
-          Container(
+          AppSurface(
             width: 42,
             height: 42,
             decoration: BoxDecoration(
@@ -67,7 +67,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
               border: Border.all(color: AppColors.border),
             ),
             child: Center(
-              child: Text(
+              child: AppText(
                 'L${item.level}',
                 style: TextStyle(
                   color: AppColors.border,
@@ -82,7 +82,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                AppText(
                   item.term,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -92,7 +92,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
                   ),
                 ),
                 SizedBox(height: 3),
-                Text(
+                AppText(
                   '${item.definition} • ${item.courseTitle} • ôn ${item.repetitionCount} lần$intervalText',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -111,7 +111,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
   }
 
   Widget _buildEmptyBox(String text) {
-    return Container(
+    return AppSurface(
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 18),
       decoration: BoxDecoration(
@@ -119,7 +119,7 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: AppColors.border.withOpacity(0.35)),
       ),
-      child: Text(
+      child: AppText(
         text,
         textAlign: TextAlign.center,
         style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w800),

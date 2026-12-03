@@ -5,6 +5,7 @@ final Uri _geminiApiKeyUri = Uri.parse(
 );
 
 class _SettingsPageState extends State<SettingsPage> {
+  int appearanceTab = 0;
   String themeMode = 'light';
   bool showGeminiApiKey = false;
   String geminiKeyMessage = '';
@@ -14,7 +15,7 @@ class _SettingsPageState extends State<SettingsPage> {
   List<String> accountSyncLogs = const [];
   String serverLogPath = '';
   bool serverLogLoading = false;
-  
+
   final List<String> geminiModels = const [
     'gemini-3.1-flash-lite',
     'gemini-3.5-flash',
@@ -62,7 +63,6 @@ class _SettingsPageState extends State<SettingsPage> {
     super.initState();
     this.loadSettings();
     this._resumeAccountSyncStatus();
-    if (ServerLogService.showInSettings) this._loadServerLogPath();
   }
 
   @override
@@ -73,6 +73,15 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return this._buildSettingsPagePage(context);
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return DefaultTabController(
+      length: 2,
+      child: AppRefreshFrame(
+        onRefresh: () => Future<void>.sync(() {
+          if (mounted) setState(() {});
+        }),
+        child: this._buildSettingsPagePage(context),
+      ),
+    );
   }
 }

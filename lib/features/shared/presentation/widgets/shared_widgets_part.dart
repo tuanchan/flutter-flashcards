@@ -16,6 +16,7 @@ class MiniInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return SizedBox(
       height: 42,
       child: TextField(
@@ -31,7 +32,7 @@ class MiniInput extends StatelessWidget {
           hintText: hintText,
           hintStyle: TextStyle(color: AppColors.muted, fontSize: 13),
           filled: true,
-          fillColor: AppColors.inputFill,
+          fillColor: AppAppearance.controlFill,
           contentPadding: EdgeInsets.symmetric(horizontal: 12),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
@@ -74,6 +75,7 @@ class _SmallIcon3DButtonState extends State<SmallIcon3DButton> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return GestureDetector(
       onTapDown: (_) {
         setState(() {
@@ -109,7 +111,7 @@ class _SmallIcon3DButtonState extends State<SmallIcon3DButton> {
             ),
           ],
         ),
-        child: Icon(widget.icon, color: AppColors.onIconButton, size: 24),
+        child: AppIcon(widget.icon, color: AppColors.onIconButton, size: 24),
       ),
     );
   }
@@ -140,6 +142,7 @@ class _BigPopupButtonState extends State<BigPopupButton> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     return GestureDetector(
       onTapDown: (_) {
         setState(() {
@@ -177,9 +180,9 @@ class _BigPopupButtonState extends State<BigPopupButton> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(widget.icon, color: AppColors.onSolidButton, size: 24),
+            AppIcon(widget.icon, color: AppColors.onSolidButton, size: 24),
             SizedBox(width: 10),
-            Text(
+            AppText(
               widget.text,
               style: TextStyle(
                 color: AppColors.onSolidButton,
@@ -219,6 +222,7 @@ class _Big3DButtonState extends State<Big3DButton> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
     final double screenW = MediaQuery.of(context).size.width;
     final double screenH = MediaQuery.of(context).size.height;
 
@@ -267,7 +271,7 @@ class _Big3DButtonState extends State<Big3DButton> {
             padding: EdgeInsets.symmetric(horizontal: 22),
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(
+              child: AppText(
                 widget.text,
                 textAlign: TextAlign.center,
                 maxLines: 1,
@@ -319,7 +323,8 @@ class CompactSelectBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    Theme.of(context); // Observe appearance changes for legacy explicit styles.
+    return AppSurface(
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.panel2,
@@ -356,7 +361,7 @@ class CompactSelectBox extends StatelessWidget {
                           ]
                         : [],
                   ),
-                  child: Text(
+                  child: AppText(
                     item.label,
                     style: TextStyle(
                       color: selected ? AppColors.onAccentButton : AppColors.text,

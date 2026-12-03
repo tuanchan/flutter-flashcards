@@ -5,30 +5,25 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
     showAppToast(context, text);
   }
 
-
   String _promptOf(StudyCardItem card) {
     if (_sentenceMode) return card.term;
     return _answerByDefinition ? card.term : card.definition;
   }
-
 
   String _subPromptOf(StudyCardItem card) {
     // Ôn tập/kiểm tra không hiện phiên âm trong câu hỏi.
     return '';
   }
 
-
   String _answerOf(StudyCardItem card) {
     if (_sentenceMode) return card.definition;
     return _answerByDefinition ? card.definition : card.term;
   }
 
-
   String _optionLabelOf(StudyCardItem card) {
     // Đáp án trắc nghiệm chỉ hiện nội dung đáp án, không kèm phiên âm.
     return this._answerOf(card);
   }
-
 
   String _normalizeAnswer(String value) {
     return normalizeText(value)
@@ -36,7 +31,6 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }
-
 
   List<String> _splitAnswerParts(String rawAnswer) {
     final seen = <String>{};
@@ -59,12 +53,14 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
     return parts;
   }
 
-
   List<String> _acceptedEssayAnswersOf(StudyCardItem card) {
     final rawAnswer = this._answerOf(card);
-    final parts = this._splitAnswerParts(
-      rawAnswer,
-    ).map(_normalizeAnswer).where((e) => e.isNotEmpty).toSet().toList();
+    final parts = this
+        ._splitAnswerParts(rawAnswer)
+        .map(_normalizeAnswer)
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList();
 
     final fullAnswer = this._normalizeAnswer(rawAnswer);
     if (fullAnswer.isNotEmpty && !parts.contains(fullAnswer)) {
@@ -74,18 +70,19 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
     return parts;
   }
 
-
   List<String> _acceptedListeningAnswersOf(StudyCardItem card) {
-    final parts = this._splitAnswerParts(
-      card.definition,
-    ).map(_normalizeAnswer).where((e) => e.isNotEmpty).toSet().toList();
+    final parts = this
+        ._splitAnswerParts(card.definition)
+        .map(_normalizeAnswer)
+        .where((e) => e.isNotEmpty)
+        .toSet()
+        .toList();
 
     final fallback = this._normalizeAnswer(card.definition);
     return parts.isNotEmpty
         ? parts
         : (fallback.isEmpty ? <String>[] : <String>[fallback]);
   }
-
 
   List<String> _splitListeningChoiceParts(String rawAnswer) {
     final seen = <String>{};
@@ -109,13 +106,11 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
     return chips;
   }
 
-
   bool _isEssayAnswerCorrect(StudyCardItem card, String typed) {
     final answer = this._normalizeAnswer(typed);
     if (answer.isEmpty) return false;
     return this._acceptedEssayAnswersOf(card).contains(answer);
   }
-
 
   bool _isSentenceAnswerCorrect(StudyCardItem card, String typed) {
     final answer = this._normalizeAnswer(typed);
@@ -127,7 +122,6 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
     return false;
   }
 
-
   String _extractJsonObject(String raw) {
     final text = raw.trim();
     final first = text.indexOf('{');
@@ -138,13 +132,11 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
     return text;
   }
 
-
   bool _boolFromGeminiValue(Object? value) {
     if (value is bool) return value;
     final text = value?.toString().trim().toLowerCase() ?? '';
     return text == 'true' || text == '1' || text == 'yes' || text == 'đúng';
   }
-
 
   Future<List<_GeminiTextGradeItem>> _gradeTextAnswersWithGemini() async {
     final payload = _quizCards.map((card) {
@@ -155,7 +147,7 @@ extension ReviewPracticePageStatePart02 on _ReviewPracticePageState {
         'studentAnswer': _selectedAnswerMap[card.id] ?? '',
         'answerDirection': _answerByDefinition
             ? 'vi'
-            : widget.courseLanguageCode,
+            : this._languageForCard(card),
         'localExactCorrect': _correctMap[card.id] == true,
       };
     }).toList();
@@ -224,7 +216,9 @@ ${jsonEncode(payload)}
     }
 
     if (results.isEmpty) {
-      throw FormatException('${AppAi.name} grading response returned no valid items');
+      throw FormatException(
+        '${AppAi.name} grading response returned no valid items',
+      );
     }
 
     _geminiTextResultScript = script.isEmpty
@@ -232,7 +226,6 @@ ${jsonEncode(payload)}
         : script;
     return results;
   }
-
 
   Future<void> _recordFinalTextResults() async {
     for (final card in _quizCards) {
@@ -243,7 +236,6 @@ ${jsonEncode(payload)}
       );
     }
   }
-
 
   Future<void> _finalizeTextModeWithGemini() async {
     if (_isGeminiTextGrading) return;
@@ -278,7 +270,6 @@ ${jsonEncode(payload)}
     await this._finishStudySession();
   }
 
-
   List<String> _buildChoices(StudyCardItem target) {
     final correct = this._optionLabelOf(target);
     final wrongPool = _cards
@@ -299,7 +290,6 @@ ${jsonEncode(payload)}
     return options;
   }
 
-
   String _extractJsonArray(String raw) {
     final text = raw.trim();
     final first = text.indexOf('[');
@@ -310,14 +300,12 @@ ${jsonEncode(payload)}
     return text;
   }
 
-
   String _cleanGeneratedSentence(String value) {
     return value
         .trim()
         .replaceAll(RegExp(r'^\s*[-*\d.)]+\s*'), '')
         .replaceAll(RegExp(r'\s+'), ' ');
   }
-
 
   List<_GeneratedSentenceQuestion> _parseGeneratedSentenceQuestions(
     String raw,
@@ -334,7 +322,9 @@ ${jsonEncode(payload)}
       final question = this._cleanGeneratedSentence(
         item['question']?.toString() ?? '',
       );
-      final answer = this._cleanGeneratedSentence(item['answer']?.toString() ?? '');
+      final answer = this._cleanGeneratedSentence(
+        item['answer']?.toString() ?? '',
+      );
       if (cardId == null || question.isEmpty || answer.isEmpty) continue;
 
       questions.add(
@@ -349,7 +339,6 @@ ${jsonEncode(payload)}
     return questions;
   }
 
-
   List<StudyCardItem> _fallbackSentenceCards(List<StudyCardItem> selected) {
     return selected.map((card) {
       return card.copyWith(
@@ -358,7 +347,6 @@ ${jsonEncode(payload)}
       );
     }).toList();
   }
-
 
   String _reviewLanguageNameFromCode(String code) {
     switch (code) {
@@ -381,11 +369,9 @@ ${jsonEncode(payload)}
     }
   }
 
-
   String _sentenceDirectionKey() {
     return _answerByDefinition ? 'foreign_to_vi' : 'vi_to_foreign';
   }
-
 
   Future<Map<int, _GeneratedSentenceQuestion>> _loadCachedSentenceQuestions(
     List<StudyCardItem> selected,
@@ -432,5 +418,4 @@ ${jsonEncode(payload)}
 
     return cached;
   }
-
 }

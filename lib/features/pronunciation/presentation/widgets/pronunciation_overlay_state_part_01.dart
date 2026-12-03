@@ -19,10 +19,10 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
       IconData? icon,
       bool outlined = false,
     }) {
-      return ElevatedButton.icon(
+      return AppElevatedButton.icon(
         onPressed: onPressed,
-        icon: icon == null ? SizedBox.shrink() : Icon(icon, size: 18),
-        label: Text(
+        icon: icon == null ? SizedBox.shrink() : AppIcon(icon, size: 18),
+        label: AppText(
           label,
           style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         ),
@@ -41,12 +41,12 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
       );
     }
 
-    return Dialog(
+    return AppDialog(
       backgroundColor: Colors.transparent,
       insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 680),
-        child: Container(
+        child: AppSurface(
           padding: EdgeInsets.fromLTRB(
             compact ? 18 : 28,
             compact ? 18 : 28,
@@ -72,14 +72,14 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
               children: [
                 Row(
                   children: [
-                    Icon(
+                    AppIcon(
                       Icons.mic_none_rounded,
                       color: Color(0xff3e5cff),
                       size: 21,
                     ),
                     SizedBox(width: 8),
                     Expanded(
-                      child: Text(
+                      child: AppText(
                         'Luyện Phát Âm',
                         style: TextStyle(
                           color: Color(0xffe6e6f0),
@@ -91,7 +91,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                     IconButton(
                       tooltip: 'Đóng',
                       onPressed: () => Navigator.pop(context),
-                      icon: Icon(
+                      icon: AppIcon(
                         Icons.close_rounded,
                         color: Color(0xffe6e6f0),
                         size: 20,
@@ -100,7 +100,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                   ],
                 ),
                 SizedBox(height: 18),
-                Text(
+                AppText(
                   widget.targetText,
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -115,7 +115,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                 ),
                 if (widget.subText.trim().isNotEmpty) ...[
                   SizedBox(height: 8),
-                  Text(
+                  AppText(
                     widget.subText,
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -142,7 +142,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                             if (_isRecording)
                               Transform.scale(
                                 scale: pulseScale,
-                                child: Container(
+                                child: AppSurface(
                                   width: 76,
                                   height: 76,
                                   decoration: BoxDecoration(
@@ -167,7 +167,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                                   width: 2,
                                 ),
                               ),
-                              child: Icon(
+                              child: AppIcon(
                                 Icons.mic_rounded,
                                 color: _isRecording
                                     ? Color(0xffff6699)
@@ -184,7 +184,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                 SizedBox(height: 8),
                 AnimatedSwitcher(
                   duration: Duration(milliseconds: 180),
-                  child: Text(
+                  child: AppText(
                     _statusText,
                     key: ValueKey(_statusText),
                     textAlign: TextAlign.center,
@@ -197,7 +197,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                 ),
                 if (_hasResult && _wordResults.isNotEmpty) ...[
                   SizedBox(height: 18),
-                  Container(
+                  AppSurface(
                     width: double.infinity,
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
@@ -208,7 +208,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        AppText(
                           'BẠN NÓI:',
                           style: TextStyle(
                             color: Color(0xff777796),
@@ -222,7 +222,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                           spacing: 5,
                           runSpacing: 6,
                           children: _wordResults.map((word) {
-                            return Text(
+                            return AppText(
                               word.text,
                               style: TextStyle(
                                 color: word.ok
@@ -240,7 +240,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                 ],
                 if (_hasResult) ...[
                   SizedBox(height: 14),
-                  Text(
+                  AppText(
                     'ĐỘ CHÍNH XÁC',
                     style: TextStyle(
                       color: Color(0xff777796),
@@ -267,7 +267,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                     ),
                   ),
                   SizedBox(height: 8),
-                  Text(
+                  AppText(
                     '$pct%',
                     textAlign: TextAlign.center,
                     style: TextStyle(

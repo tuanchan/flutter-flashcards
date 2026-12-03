@@ -41,7 +41,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                 bottom: MediaQuery.of(context).viewInsets.bottom + 14,
               ),
               child: Center(
-                child: Container(
+                child: AppSurface(
                   constraints: BoxConstraints(maxWidth: 780),
                   padding: EdgeInsets.fromLTRB(16, 14, 16, 16),
                   decoration: BoxDecoration(
@@ -73,7 +73,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                     courseDropdownOpen = false;
                                   });
                                 },
-                                icon: Icon(
+                                icon: AppIcon(
                                   Icons.arrow_back_rounded,
                                   color: _dashText,
                                 ),
@@ -88,7 +88,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                         courseDropdownOpen = !courseDropdownOpen;
                                       });
                                     },
-                                    child: Container(
+                                    child: AppSurface(
                                       padding: EdgeInsets.symmetric(
                                         horizontal: 12,
                                         vertical: 7,
@@ -105,7 +105,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                       child: Row(
                                         children: [
                                           Expanded(
-                                            child: Text(
+                                            child: AppText(
                                               selectedCourseTitle,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
@@ -135,7 +135,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                       ),
                                     ),
                                   )
-                                : Text(
+                                : AppText(
                                     'Chỉnh SRS',
                                     style: TextStyle(
                                       color: _dashText,
@@ -146,7 +146,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                             ),
                             IconButton(
                               onPressed: () => Navigator.pop(sheetContext),
-                              icon: Icon(
+                              icon: AppIcon(
                                 Icons.close_rounded,
                                 color: _dashText,
                               ),
@@ -192,7 +192,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                             hintText: 'Dán JSON SRS vào đây để import',
                             hintStyle: TextStyle(color: _dashMuted),
                             filled: true,
-                            fillColor: _dashPanel2,
+                            fillColor: AppAppearance.controlFill,
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: BorderSide(color: _dashBorder),
@@ -281,7 +281,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                   children: [
                                     AnimatedCrossFade(
                                       firstChild: SizedBox.shrink(),
-                                      secondChild: Container(
+                                      secondChild: AppSurface(
                                         margin: EdgeInsets.only(bottom: 10),
                                         padding: EdgeInsets.all(6),
                                         decoration: BoxDecoration(
@@ -305,7 +305,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                                   courseDropdownOpen = false;
                                                 });
                                               },
-                                              child: Container(
+                                              child: AppSurface(
                                                 width: double.infinity,
                                                 padding: EdgeInsets.symmetric(
                                                   horizontal: 12,
@@ -319,7 +319,7 @@ extension StatisticsPageStatePart06Split02 on _StatisticsPageState {
                                                   borderRadius:
                                                       BorderRadius.circular(8),
                                                 ),
-                                                child: Text(
+                                                child: AppText(
                                                   course.title,
                                                   maxLines: 1,
                                                   overflow:

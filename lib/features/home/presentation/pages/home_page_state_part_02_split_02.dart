@@ -8,75 +8,8 @@ extension HomePageStatePart02Split02 on _HomePageState {
     required int max,
     required ValueChanged<int> onChanged,
   }) {
-    const itemHeight = 38.0;
-
-    return Container(
-      height: itemHeight * 3,
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: Color(0x0fffffff),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Color(0xff2a334a)),
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          IgnorePointer(
-            child: Container(
-              height: itemHeight,
-              margin: EdgeInsets.symmetric(horizontal: 8),
-              decoration: BoxDecoration(
-                color: Color(0x263e5cff),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: Color(0xff3e5cff)),
-              ),
-            ),
-          ),
-          ListWheelScrollView.useDelegate(
-            controller: controller,
-            itemExtent: itemHeight,
-            diameterRatio: 1.8,
-            perspective: 0.003,
-            physics: ItemScrollPhysics(itemHeight: itemHeight),
-            onSelectedItemChanged: (index) => onChanged(min + index),
-            childDelegate: ListWheelChildBuilderDelegate(
-              childCount: max - min + 1,
-              builder: (context, index) {
-                final questionCount = min + index;
-                final selected = questionCount == value;
-                return Center(
-                  child: Text(
-                    '$questionCount',
-                    style: TextStyle(
-                      color: selected
-                          ? Color(0xfff8fbff)
-                          : Color(0xff71809f),
-                      fontWeight: selected
-                          ? FontWeight.w700
-                          : FontWeight.w400,
-                      fontSize: selected ? 18 : 15,
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          Positioned(
-            right: 12,
-            child: IgnorePointer(
-              child: Text(
-                '/ $max',
-                style: TextStyle(
-                  color: Color(0xff8e9bb8),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w400,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    return AppQuestionCountPicker(controller: controller, value: value,
+        min: min, max: max, onChanged: onChanged);
   }
 
 
@@ -87,46 +20,13 @@ extension HomePageStatePart02Split02 on _HomePageState {
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return GestureDetector(
-      onTap: () => onChanged(!value),
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                text,
-                style: TextStyle(
-                  color: Color(0xffeaf1ff),
-                  fontWeight: FontWeight.w400,
-                  fontSize: 15,
-                ),
-              ),
-            ),
-            AnimatedContainer(
-              duration: Duration(milliseconds: 180),
-              width: 56,
-              height: 30,
-              padding: EdgeInsets.all(2),
-              alignment: value ? Alignment.centerRight : Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: value ? Color(0xf23e5cff) : Color(0x8094a3b8),
-                borderRadius: BorderRadius.circular(99),
-              ),
-              child: Container(
-                width: 26,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return Padding(padding: EdgeInsets.symmetric(vertical: 5), child: Row(children: [
+      Expanded(child: GestureDetector(behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(!value),
+        child: AppText(text, style: TextStyle(color: AppUi.of(context).text,
+          fontWeight: FontWeight.w700, fontSize: 14)))),
+      AppSwitch(value: value, onChanged: onChanged),
+    ]));
   }
 
 
@@ -138,10 +38,10 @@ extension HomePageStatePart02Split02 on _HomePageState {
     required Color color,
     required VoidCallback onTap,
   }) {
-    return ElevatedButton.icon(
+    return AppElevatedButton.icon(
       onPressed: onTap,
-      icon: Icon(icon, size: 18),
-      label: Text(
+      icon: AppIcon(icon, size: 18),
+      label: AppText(
         text,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(fontWeight: FontWeight.w400),
