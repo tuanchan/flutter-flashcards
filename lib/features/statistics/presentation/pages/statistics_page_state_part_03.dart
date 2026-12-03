@@ -13,13 +13,14 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     );
   }
 
-
   Widget _dashCard({
     required String title,
     required Widget child,
     double minHeight = 220,
   }) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       constraints: BoxConstraints(minHeight: minHeight),
       padding: EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
@@ -41,14 +42,13 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
             ),
           ),
           SizedBox(height: 14),
-          AppSurface(height: 1, color: _dashBorder.withOpacity(0.35)),
+          SizedBox(height: 1),
           SizedBox(height: 16),
           child,
         ],
       ),
     );
   }
-
 
   Widget _buildSrsDistributionPanel(StatisticsData data) {
     return this._dashCard(
@@ -104,7 +104,6 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildDueSchedulePanel(StatisticsData data) {
     return this._dashCard(
       title: 'LỊCH THẺ ĐẾN HẠN (7 NGÀY TỚI)',
@@ -113,14 +112,16 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
         children: [
           SizedBox(
             height: 160,
-            child: CustomPaint(
-              painter: DueSchedulePainter(
-                items: data.dueScheduleItems,
-                lineColor: _dashBlue,
-                textColor: _dashMuted,
-                gridColor: _dashBorder.withOpacity(0.35),
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: DueSchedulePainter(
+                  items: data.dueScheduleItems,
+                  lineColor: _dashBlue,
+                  textColor: _dashMuted,
+                  gridColor: _dashBorder.withOpacity(0.35),
+                ),
+                child: SizedBox.expand(),
               ),
-              child: SizedBox.expand(),
             ),
           ),
           SizedBox(height: 14),
@@ -129,7 +130,6 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
       ),
     );
   }
-
 
   Widget _buildLanguageDistributionPanel(StatisticsData data) {
     return this._dashCard(
@@ -142,11 +142,13 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                 SizedBox(
                   width: 126,
                   height: 126,
-                  child: CustomPaint(
-                    painter: LanguageDonutPainter(
-                      items: data.languageItems,
-                      total: data.totalCards,
-                      trackColor: _dashPanel2,
+                  child: RepaintBoundary(
+                    child: CustomPaint(
+                      painter: LanguageDonutPainter(
+                        items: data.languageItems,
+                        total: data.totalCards,
+                        trackColor: _dashPanel2,
+                      ),
                     ),
                   ),
                 ),
@@ -154,10 +156,9 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
                 Expanded(
                   child: Column(
                     children: data.languageItems.map((item) {
-                      final percent = this._percent(
-                        item.count,
-                        data.totalCards,
-                      ).round();
+                      final percent = this
+                          ._percent(item.count, data.totalCards)
+                          .round();
                       return Padding(
                         padding: EdgeInsets.only(bottom: 12),
                         child: Row(
@@ -221,9 +222,11 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: data.activityItems.map((item) {
                 final ratio = item.reviewCount / maxReviews;
-                final barHeight =
-                    item.reviewCount == 0 ? 4.0 : math.max(10.0, 78 * ratio);
-                final isToday = item.date.year == DateTime.now().year &&
+                final barHeight = item.reviewCount == 0
+                    ? 4.0
+                    : math.max(10.0, 78 * ratio);
+                final isToday =
+                    item.date.year == DateTime.now().year &&
                     item.date.month == DateTime.now().month &&
                     item.date.day == DateTime.now().day;
                 return Expanded(
@@ -315,7 +318,6 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildOverviewPanel(StatisticsData data) {
     return this._dashCard(
       title: 'CHỈ SỐ TỔNG QUAN',
@@ -361,7 +363,6 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildMemoryChallengePanel(StatisticsData data) {
     return this._dashCard(
       title: 'CHỈ SỐ GHI NHỚ & THỬ THÁCH',
@@ -396,7 +397,6 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
       ),
     );
   }
-
 
   Widget _dashMetric(
     String label,
@@ -454,7 +454,6 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildStatusRatioPanel(StatisticsData data) {
     final reviewing = data.learningCards + data.reviewingCards;
 
@@ -471,12 +470,16 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
             _dashGreen,
           ),
           this._statusRing('Đang ôn', reviewing, data.totalCards, _dashBlue),
-          this._statusRing('Thẻ khó', data.hardCards, data.totalCards, _dashRed),
+          this._statusRing(
+            'Thẻ khó',
+            data.hardCards,
+            data.totalCards,
+            _dashRed,
+          ),
         ],
       ),
     );
   }
-
 
   Widget _statusRing(String label, int value, int total, Color color) {
     final percent = this._percent(value, total).round();
@@ -486,20 +489,22 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
           SizedBox(
             width: 72,
             height: 72,
-            child: CustomPaint(
-              painter: StatisticsDonutPainter(
-                percent: total <= 0 ? 0 : value / total,
-                backgroundColor: _dashPanel2,
-                progressColor: color,
-                strokeWidth: 7,
-              ),
-              child: Center(
-                child: AppText(
-                  '$percent%',
-                  style: TextStyle(
-                    color: _dashText,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w900,
+            child: RepaintBoundary(
+              child: CustomPaint(
+                painter: StatisticsDonutPainter(
+                  percent: total <= 0 ? 0 : value / total,
+                  backgroundColor: _dashPanel2,
+                  progressColor: color,
+                  strokeWidth: 7,
+                ),
+                child: Center(
+                  child: AppText(
+                    '$percent%',
+                    style: TextStyle(
+                      color: _dashText,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
               ),
@@ -520,5 +525,4 @@ extension StatisticsPageStatePart03 on _StatisticsPageState {
       ),
     );
   }
-
 }

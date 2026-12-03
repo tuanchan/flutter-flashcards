@@ -763,7 +763,29 @@ class _FlashcardsLoginPageState extends State<_FlashcardsLoginPage> {
     canvas.drawImage(
       source,
       Offset.zero,
-      Paint()..colorFilter = AppAppearance.invertImage,
+      Paint()
+        ..colorFilter = const ColorFilter.matrix(<double>[
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          .2126,
+          .7152,
+          .0722,
+          0,
+          0,
+        ]),
     );
     final picture = recorder.endRecording();
     final image = await picture.toImage(source.width, source.height);

@@ -278,7 +278,7 @@ extension ReviewPracticePageStatePart05 on _ReviewPracticePageState {
                               ],
                             ),
                             SizedBox(height: 14),
-                            Divider(color: AppUi.of(context).border),
+                            SizedBox(height: 16),
                             SizedBox(height: 8),
                             if (!_isBatchReview)
                               this._switchTile(

@@ -6,6 +6,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart' as glass;
 /// Plain text/icon controls retain lightweight Material feedback. Optical
 /// surfaces and drag physics below come from liquid_glass_widgets 1.25.0.
 class StudiphePressFeedback extends StatefulWidget {
+  static final controlPointers = <int>{};
   final Widget child;
   final bool enabled;
   const StudiphePressFeedback({
@@ -21,16 +22,17 @@ class _StudiphePressFeedbackState extends State<StudiphePressFeedback> {
   int? pointer;
   @override
   Widget build(BuildContext context) => Listener(
-    onPointerDown: !widget.enabled
-        ? null
-        : (event) {
-            if (pointer == null && event.buttons & 1 != 0)
-              setState(() => pointer = event.pointer);
-          },
+    onPointerDown: (event) {
+      StudiphePressFeedback.controlPointers.add(event.pointer);
+      if (widget.enabled && pointer == null && event.buttons & 1 != 0)
+        setState(() => pointer = event.pointer);
+    },
     onPointerUp: (event) {
+      StudiphePressFeedback.controlPointers.remove(event.pointer);
       if (pointer == event.pointer) setState(() => pointer = null);
     },
     onPointerCancel: (event) {
+      StudiphePressFeedback.controlPointers.remove(event.pointer);
       if (pointer == event.pointer) setState(() => pointer = null);
     },
     child: AnimatedScale(
@@ -49,18 +51,54 @@ class _StudiphePressFeedbackState extends State<StudiphePressFeedback> {
   );
 }
 
+class StudipheGlassTuning {
+  static const defaults = <String, double>{
+    'thickness': 14,
+    'blur': 8,
+    'refractiveIndex': 1.16,
+    'ambientRim': 0,
+    'rimWidth': 0,
+    'lightIntensity': .28,
+    'glowIntensity': .18,
+    'saturation': 1,
+    'stretch': .35,
+    'radius': 24,
+    'premium': 0,
+  };
+  static final values = Map<String, double>.of(defaults);
+  static double get(String key) {
+    final fallback = defaults[key];
+    if (fallback == null) {
+      throw ArgumentError.value(key, 'key', 'Unknown glass setting');
+    }
+    // Hot reload retains the mutable map, which may predate newly added keys.
+    final value = values[key];
+    return value != null && value.isFinite ? value : fallback;
+  }
+
+  static glass.GlassQuality get buttonQuality => get('premium') == 1
+      ? glass.GlassQuality.premium
+      : glass.GlassQuality.standard;
+  static glass.LiquidShape get buttonShape => get('premium') == 1
+      ? glass.LiquidRoundedRectangle(borderRadius: get('radius'))
+      : glass.LiquidRoundedSuperellipse(borderRadius: get('radius'));
+}
+
 glass.LiquidGlassSettings studipheGlassSettings([Color? tint]) =>
     glass.LiquidGlassSettings(
       glassColor: tint ?? Colors.transparent,
       bodyMode: glass.GlassBodyMode.clear,
-      thickness: 14,
-      blur: 8,
-      refractiveIndex: 1.16,
+      thickness: StudipheGlassTuning.get('thickness'),
+      blur: StudipheGlassTuning.get('blur'),
+      refractiveIndex: StudipheGlassTuning.get('refractiveIndex'),
       chromaticAberration: .002,
-      lightIntensity: .28,
-      ambientRim: 0,
-      glowIntensity: .18,
-      saturation: 1.0,
+      lightIntensity: StudipheGlassTuning.get('lightIntensity'),
+      // Premium's ambientRim controls the physical rim-band width in logical
+      // pixels; Fresnel strength controls brightness independently of width.
+      ambientRim: StudipheGlassTuning.get('rimWidth'),
+      fresnelStrength: 1 + StudipheGlassTuning.get('ambientRim'),
+      glowIntensity: StudipheGlassTuning.get('glowIntensity'),
+      saturation: StudipheGlassTuning.get('saturation'),
       shadowElevation: .5,
     );
 
@@ -184,62 +222,64 @@ class StudipheIconButton extends material.IconButton {
     if (!liquidGlass || !_hasFill) {
       return StudiphePressFeedback(enabled: onPressed != null, child: button);
     }
-    return glass.GlassButton.custom(
-      onTap: () {},
-      enabled: onPressed != null,
-      width: null,
-      height: null,
-      canRequestFocus: false,
-      excludeFromSemantics: true,
-      shape: const glass.LiquidRoundedSuperellipse(borderRadius: 24),
-      tintColor: super.style?.backgroundColor?.resolve({
-        if (onPressed == null) WidgetState.disabled,
-      }),
-      settings: studipheGlassSettings(),
-      useOwnLayer: true,
-      quality: glass.GlassQuality.standard,
-      stretch: .35,
-      anchorStretch: true,
-      anchorStretchSettings: const glass.AnchorStretchSettings(
-        intensity: .3,
-        squashFactor: .1,
-        translationDamping: .08,
-        bounciness: .06,
+    return StudiphePressFeedback(
+      enabled: false,
+      child: glass.GlassButton.custom(
+        onTap: () {},
+        enabled: onPressed != null,
+        width: null,
+        height: null,
+        canRequestFocus: false,
+        excludeFromSemantics: true,
+        shape: StudipheGlassTuning.buttonShape,
+        tintColor: super.style?.backgroundColor?.resolve({
+          if (onPressed == null) WidgetState.disabled,
+        }),
+        settings: studipheGlassSettings(),
+        useOwnLayer: true,
+        quality: StudipheGlassTuning.buttonQuality,
+        stretch: StudipheGlassTuning.get('stretch'),
+        anchorStretch: true,
+        anchorStretchSettings: const glass.AnchorStretchSettings(
+          intensity: .3,
+          squashFactor: .1,
+          translationDamping: .08,
+          bounciness: .06,
+        ),
+        child: button,
       ),
-      child: button,
     );
   }
 }
 
 class _StudipheGlassButtonState extends State<StudipheGlassButton> {
   @override
-  Widget build(BuildContext context) => glass.GlassButton.custom(
-    onTap: widget.onTap,
-    enabled: widget.enabled,
-    width: widget.width,
-    height: widget.height,
-    shape:
-        widget.shape ??
-        glass.LiquidRoundedSuperellipse(
-          borderRadius: (widget.height ?? 48) / 2,
-        ),
-    settings: studipheGlassSettings(),
-    quality: widget.quality ?? glass.GlassQuality.standard,
-    useOwnLayer: true,
-    tintColor: widget.color,
-    // Source: GlassButton + LiquidStretch, anchored deformation rather than
-    // moving the whole control. The library handles release springs/motion.
-    stretch: .5,
-    resistance: .012,
-    anchorStretch: true,
-    anchorStretchSettings: const glass.AnchorStretchSettings(
-      intensity: .45,
-      squashFactor: .12,
-      translationDamping: .10,
-      bounciness: .08,
+  Widget build(BuildContext context) => StudiphePressFeedback(
+    enabled: false,
+    child: glass.GlassButton.custom(
+      onTap: widget.onTap,
+      enabled: widget.enabled,
+      width: widget.width,
+      height: widget.height,
+      shape: widget.shape ?? StudipheGlassTuning.buttonShape,
+      settings: studipheGlassSettings(),
+      quality: widget.quality ?? StudipheGlassTuning.buttonQuality,
+      useOwnLayer: true,
+      tintColor: widget.color,
+      // Source: GlassButton + LiquidStretch, anchored deformation rather than
+      // moving the whole control. The library handles release springs/motion.
+      stretch: StudipheGlassTuning.get('stretch'),
+      resistance: .012,
+      anchorStretch: true,
+      anchorStretchSettings: const glass.AnchorStretchSettings(
+        intensity: .45,
+        squashFactor: .12,
+        translationDamping: .10,
+        bounciness: .08,
+      ),
+      persistPressOnDrag: true,
+      child: widget.child,
     ),
-    persistPressOnDrag: true,
-    child: widget.child,
   );
 }
 
@@ -476,6 +516,8 @@ class _StudipheDropdownButtonState<T> extends State<StudipheDropdownButton<T>> {
   Widget build(BuildContext context) {
     if (!widget.liquidGlass) {
       return DropdownButton<T>(
+        // The surrounding field already supplies its outline.
+        underline: const SizedBox.shrink(),
         value: widget.value,
         items: widget.items,
         onChanged: widget.onChanged,
@@ -508,7 +550,7 @@ class _StudipheDropdownButtonState<T> extends State<StudipheDropdownButton<T>> {
         quality: glass.GlassQuality.standard,
         tintColor: Theme.of(context).colorScheme.surface.withValues(alpha: .28),
         anchorStretch: true,
-        stretch: .4,
+        stretch: StudipheGlassTuning.get('stretch'),
         anchorStretchSettings: const glass.AnchorStretchSettings(
           intensity: .35,
           squashFactor: .1,

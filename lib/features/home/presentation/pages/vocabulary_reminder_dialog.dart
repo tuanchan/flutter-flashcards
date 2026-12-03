@@ -40,8 +40,7 @@ class _VocabularyReminderDialog extends StatefulWidget {
       _VocabularyReminderDialogState();
 }
 
-class _VocabularyReminderDialogState
-    extends State<_VocabularyReminderDialog> {
+class _VocabularyReminderDialogState extends State<_VocabularyReminderDialog> {
   late bool _enabled;
   late double _intervalMinutes;
   late int _notificationsPerDay;
@@ -108,7 +107,9 @@ class _VocabularyReminderDialogState
     }
     final quantity = int.tryParse(_quantityController.text.trim());
     if (quantity == null || quantity < 1 || quantity > 100000) {
-      setState(() => _message = 'Số lượng từ phải là số nguyên từ 1 đến 100.000');
+      setState(
+        () => _message = 'Số lượng từ phải là số nguyên từ 1 đến 100.000',
+      );
       return false;
     }
     _intervalMinutes = interval;
@@ -117,21 +118,21 @@ class _VocabularyReminderDialogState
   }
 
   VocabularyReminderConfig get _config => VocabularyReminderConfig(
-        courseId: widget.course.id,
-        enabled: _enabled,
-        intervalMinutes: _intervalMinutes,
-        notificationsPerDay: _notificationsPerDay,
-        startHour: _startHour,
-        startMinute: _startMinute,
-        endHour: _endHour,
-        endMinute: _endMinute,
-        includePronunciation: _includePronunciation,
-        includeDefinition: _includeDefinition,
-        skipSrsMastered: _skipSrsMastered,
-        randomOrder: _randomOrder,
-        soundEnabled: _soundEnabled,
-        showInForeground: _showInForeground,
-      );
+    courseId: widget.course.id,
+    enabled: _enabled,
+    intervalMinutes: _intervalMinutes,
+    notificationsPerDay: _notificationsPerDay,
+    startHour: _startHour,
+    startMinute: _startMinute,
+    endHour: _endHour,
+    endMinute: _endMinute,
+    includePronunciation: _includePronunciation,
+    includeDefinition: _includeDefinition,
+    skipSrsMastered: _skipSrsMastered,
+    randomOrder: _randomOrder,
+    soundEnabled: _soundEnabled,
+    showInForeground: _showInForeground,
+  );
 
   Future<void> _save() async {
     if (!_readCustomScheduleValues()) return;
@@ -147,8 +148,8 @@ class _VocabularyReminderDialogState
     });
     try {
       if (_enabled) {
-        final granted =
-            await VocabularyReminderService.instance.requestPermission();
+        final granted = await VocabularyReminderService.instance
+            .requestPermission();
         if (!granted) {
           if (mounted) {
             setState(() {
@@ -175,8 +176,8 @@ class _VocabularyReminderDialogState
       _message = null;
     });
     try {
-      final granted =
-          await VocabularyReminderService.instance.requestPermission();
+      final granted = await VocabularyReminderService.instance
+          .requestPermission();
       if (!granted) {
         throw StateError('Chưa được cấp quyền thông báo');
       }
@@ -312,7 +313,7 @@ class _VocabularyReminderDialogState
                   ],
                 ),
               ),
-              Divider(height: 1, color: border),
+              SizedBox(height: 1),
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.all(18),
@@ -341,8 +342,8 @@ class _VocabularyReminderDialogState
                               status == null
                                   ? 'Đang đọc trạng thái từ vựng...'
                                   : '${status.eligibleCards} từ đang chờ • '
-                                      '${status.learnedCards} đã thuộc • '
-                                      '${status.scheduledNotifications} thông báo đã xếp lịch',
+                                        '${status.learnedCards} đã thuộc • '
+                                        '${status.scheduledNotifications} thông báo đã xếp lịch',
                               style: TextStyle(
                                 color: text,
                                 fontSize: 12,
@@ -443,7 +444,8 @@ class _VocabularyReminderDialogState
                           _message!,
                           style: TextStyle(
                             color: AppUi.of(context).dark
-                                ? Color(0xffffc857) : Color(0xff8a5200),
+                                ? Color(0xffffc857)
+                                : Color(0xff8a5200),
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                           ),
@@ -476,7 +478,7 @@ class _VocabularyReminderDialogState
                   ),
                 ),
               ),
-              Divider(height: 1, color: border),
+              SizedBox(height: 1),
               Padding(
                 padding: EdgeInsets.all(14),
                 child: Row(
@@ -523,11 +525,24 @@ class _VocabularyReminderDialogState
     required bool value,
     required ValueChanged<bool> onChanged,
   }) {
-    return Padding(padding: EdgeInsets.symmetric(vertical: 3), child: Row(children: [
-      Expanded(child: AppText(title, style: TextStyle(color: AppUi.of(context).text,
-          fontSize: 13, fontWeight: FontWeight.w800))),
-      AppSwitch(value: value, onChanged: _busy ? null : onChanged),
-    ]));
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(
+            child: AppText(
+              title,
+              style: TextStyle(
+                color: AppUi.of(context).text,
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+          AppSwitch(value: value, onChanged: _busy ? null : onChanged),
+        ],
+      ),
+    );
   }
 
   Widget _numberField({

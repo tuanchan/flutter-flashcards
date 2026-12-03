@@ -180,7 +180,7 @@ Future<void> showReadingPractice(
     await showAppDialog<void>(
       context: context,
       barrierColor: Colors.black54,
-      builder: (dialogContext) => Dialog(
+      builder: (dialogContext) => AppDialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.all(8),
         child: SizedBox(

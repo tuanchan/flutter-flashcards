@@ -469,10 +469,9 @@ packages:
   flutter_login:
     dependency: "direct main"
     description:
-      name: flutter_login
-      sha256: f1c404fc9a0964c7676b10a88ee90e36c0328cd2140cec4c52c423c88ddfb9fa
-      url: "https://pub.dev"
-    source: hosted
+      path: "third_party/flutter_login"
+      relative: true
+    source: path
     version: "7.0.0"
   flutter_markdown_plus:
     dependency: "direct main"

@@ -6,6 +6,33 @@ Widget _dueSolidButton({
   required Color color,
   required VoidCallback onTap,
 }) {
+  if (AppAppearance.liquidGlass) {
+    return StudipheGlassButton(
+      onTap: onTap,
+      height: 50,
+      color: color,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIcon(icon, color: AppColors.readableOn(color), size: 20),
+            const SizedBox(width: 7),
+            Flexible(
+              child: AppText(
+                text,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.readableOn(color),
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
   return GestureDetector(
     onTap: onTap,
     child: AppSurface(
@@ -37,15 +64,38 @@ Widget _dueSolidButton({
   );
 }
 
-
-
-
-
 Widget _dueOutlineButton({
   required String text,
   required IconData icon,
   required VoidCallback onTap,
 }) {
+  if (AppAppearance.liquidGlass) {
+    return StudipheGlassButton(
+      onTap: onTap,
+      height: 50,
+      color: AppAppearance.controlFill,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AppIcon(icon, color: _dueDialogText, size: 20),
+            const SizedBox(width: 7),
+            Flexible(
+              child: AppText(
+                text,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: _dueDialogText,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
   return GestureDetector(
     onTap: onTap,
     child: AppSurface(
@@ -76,10 +126,6 @@ Widget _dueOutlineButton({
     ),
   );
 }
-
-
-
-
 
 class _SrsEditorItem {
   final int cardId;
@@ -156,10 +202,6 @@ class _SrsEditorItem {
     };
   }
 }
-
-
-
-
 
 class _SrsEditorCourse {
   final int id;

@@ -10,7 +10,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
       decoration: BoxDecoration(
         color: (AppAppearance.dark
             ? Color(0xff0b0c10)
-            : AiUiColors(false).panel),
+            : Colors.transparent),
         border: Border(
           bottom: BorderSide(
             color: (AppAppearance.dark

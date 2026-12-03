@@ -476,7 +476,7 @@ Chỉ trả về JSON đúng mẫu: {"meanings":["nghĩa 1","nghĩa 2"],"pronunc
                       ],
                       if (pronunciationSuggestion != null) ...[
                         SizedBox(height: 5),
-                        Divider(color: AppUi.of(context).border, height: 20),
+                        SizedBox(height: 20),
                         Row(
                           children: [
                             AppText(

@@ -3000,7 +3000,7 @@ Cách trả lời:
             ],
           ),
         ),
-        Divider(height: 1, color: colors.border.withValues(alpha: .5)),
+        SizedBox(height: 1),
         Expanded(
           child: _libraryLoading
               ? Center(
@@ -3107,7 +3107,7 @@ Cách trả lời:
                             ),
                           ),
                           if (expanded) ...[
-                            Divider(height: 1, color: _border),
+                            SizedBox(height: 1),
                             Padding(
                               padding: EdgeInsets.all(8),
                               child: Column(
@@ -3494,11 +3494,23 @@ Cách trả lời:
                           return Column(
                             children: [
                               AnimatedSize(
-                                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
-                                curve: Curves.easeOutCubic, alignment: Alignment.topCenter,
-                                child: _showSettings ? AppActivityTransition(
-                                  child: Column(children: [_buildSettingsPanel(), SizedBox(height: 14)]))
-                                  : SizedBox.shrink()),
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic,
+                                alignment: Alignment.topCenter,
+                                child: _showSettings
+                                    ? AppActivityTransition(
+                                        child: Column(
+                                          children: [
+                                            _buildSettingsPanel(),
+                                            SizedBox(height: 14),
+                                          ],
+                                        ),
+                                      )
+                                    : SizedBox.shrink(),
+                              ),
                               _buildWorkspace(),
                             ],
                           );
@@ -3507,12 +3519,23 @@ Cách trả lời:
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             AnimatedSize(
-                              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
-                              curve: Curves.easeOutCubic, alignment: Alignment.topLeft,
-                              child: _showSettings ? SizedBox(width: 354,
-                                child: Padding(padding: EdgeInsets.only(right: 14),
-                                  child: AppActivityTransition(child: _buildSettingsPanel())))
-                                  : SizedBox.shrink()),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topLeft,
+                              child: _showSettings
+                                  ? SizedBox(
+                                      width: 354,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(right: 14),
+                                        child: AppActivityTransition(
+                                          child: _buildSettingsPanel(),
+                                        ),
+                                      ),
+                                    )
+                                  : SizedBox.shrink(),
+                            ),
                             Expanded(child: _buildWorkspace()),
                           ],
                         );

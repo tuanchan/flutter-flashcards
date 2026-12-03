@@ -66,6 +66,9 @@ dependencies:
   liquid_glass_widgets: 1.25.0
 
 dependency_overrides:
+  # Keep auth actions on one row and recovery at the card's bottom corner.
+  flutter_login:
+    path: third_party/flutter_login
   # Guard null native permission replies; upstream Windows 0.6.0 crashes.
   flutter_inappwebview_windows:
     path: third_party/flutter_inappwebview_windows

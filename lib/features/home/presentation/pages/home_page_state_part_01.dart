@@ -583,45 +583,68 @@ extension HomePageStatePart01 on _HomePageState {
       ),
     );
 
-    final filter = AppPopupMenuButton<String>(
-      glassTrigger: true,
-      tooltip: 'Sắp xếp và lọc',
-      initialValue: courseSortType,
-      color: AppAppearance.menuFill,
-      onSelected: this.setCourseSortType,
-      itemBuilder: (_) => [
-        this._homePopupItem('updatedDesc', 'Mặc định'),
-        this._homePopupItem('az', 'A-Z'),
-        this._homePopupItem('za', 'Z-A'),
-        this._homePopupItem('cardsDesc', 'Nhiều thẻ nhất'),
-        this._homePopupItem('cardsAsc', 'Ít thẻ nhất'),
-      ],
-      child: AppSurface(
-        height: 48,
-        padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
-        decoration: BoxDecoration(
-          color: AppAppearance.liquidGlass ? Colors.transparent : _homeBg,
-          borderRadius: BorderRadius.circular(12),
-          border: AppAppearance.liquidGlass ? Border.fromBorderSide(BorderSide.none) : Border.all(color: _homeBorder),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppIcon(Icons.filter_alt_rounded, color: _homeText, size: 22),
-            if (!compact) ...[
+    final filter = StudiphePressFeedback(
+      enabled: false,
+      child: AppPopupMenuButton<String>(
+        glassTrigger: true,
+        tooltip: 'Sắp xếp và lọc',
+        initialValue: courseSortType,
+        color: AppAppearance.menuFill,
+        onOpened: () => setState(() => _sortMenuOpen = true),
+        onCanceled: () {
+          if (mounted) setState(() => _sortMenuOpen = false);
+        },
+        onSelected: (value) {
+          setState(() => _sortMenuOpen = false);
+          this.setCourseSortType(value);
+        },
+        itemBuilder: (_) => [
+          this._homePopupItem('updatedDesc', 'Mặc định'),
+          this._homePopupItem('az', 'A-Z'),
+          this._homePopupItem('za', 'Z-A'),
+          this._homePopupItem('cardsDesc', 'Nhiều thẻ nhất'),
+          this._homePopupItem('cardsAsc', 'Ít thẻ nhất'),
+        ],
+        child: AppSurface(
+          height: 48,
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16),
+          decoration: BoxDecoration(
+            color: AppAppearance.liquidGlass ? Colors.transparent : _homeBg,
+            borderRadius: BorderRadius.circular(12),
+            border: AppAppearance.liquidGlass
+                ? Border.fromBorderSide(BorderSide.none)
+                : Border.all(color: _homeBorder),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AppIcon(Icons.filter_alt_rounded, color: _homeText, size: 22),
+              if (!compact) ...[
+                SizedBox(width: 8),
+                AppText(
+                  courseSortType == 'updatedDesc'
+                      ? 'Mặc định'
+                      : courseSortLabel,
+                  style: TextStyle(
+                    color: _homeText,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
               SizedBox(width: 8),
-              AppText(
-                courseSortType == 'updatedDesc' ? 'Mặc định' : courseSortLabel,
-                style: TextStyle(color: _homeText, fontWeight: FontWeight.w700),
+              AnimatedRotation(
+                turns: _sortMenuOpen ? .5 : 0,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                child: AppIcon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: _homeText,
+                  size: 20,
+                ),
               ),
             ],
-            SizedBox(width: 8),
-            AppIcon(
-              Icons.keyboard_arrow_down_rounded,
-              color: _homeText,
-              size: 20,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -838,16 +861,28 @@ extension HomePageStatePart01 on _HomePageState {
         borderRadius: BorderRadius.circular(12),
         child: AppSurface(
           glassSurface: true,
+          foregroundDecoration: AppAppearance.dark
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isBatchSelected
+                        ? const Color(0xff2f80ff)
+                        : _homeBorder,
+                    width: isBatchSelected ? 1.6 : 1,
+                  ),
+                )
+              : null,
           glassQuality: glass.GlassQuality.minimal,
           height: cardHeight,
           padding: EdgeInsets.all(isMobile ? 12 : 20),
           decoration: BoxDecoration(
             color: _homePanel,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isBatchSelected ? Color(0xff2f80ff) : _homeBorder,
-              width: isBatchSelected ? 1.6 : 1,
-            ),
+            border: AppAppearance.dark
+                ? null
+                : Border.all(
+                    color: AiUiColors.of(context).border.withValues(alpha: .45),
+                  ),
           ),
           child: Stack(
             children: [
@@ -1150,7 +1185,7 @@ extension HomePageStatePart01 on _HomePageState {
               ],
             ),
           SizedBox(height: 16),
-          Divider(height: 1, thickness: 1, color: _homeBorder),
+          SizedBox(height: 1),
         ],
       ),
     );
@@ -1178,7 +1213,8 @@ extension HomePageStatePart01 on _HomePageState {
             mainAxisSize: MainAxisSize.min,
             children: [
               this._homePaginationButton(
-                label: '«',
+                label: 'Trang trước',
+                icon: Icons.chevron_left_rounded,
                 enabled: _homeCoursePage > 1,
                 onTap: () => this._setHomeCoursePage(_homeCoursePage - 1),
               ),
@@ -1203,7 +1239,8 @@ extension HomePageStatePart01 on _HomePageState {
                 );
               }),
               this._homePaginationButton(
-                label: '»',
+                label: 'Trang sau',
+                icon: Icons.chevron_right_rounded,
                 enabled: _homeCoursePage < totalPages,
                 onTap: () => this._setHomeCoursePage(_homeCoursePage + 1),
               ),
@@ -1243,6 +1280,7 @@ extension HomePageStatePart01 on _HomePageState {
 
   Widget _homePaginationButton({
     required String label,
+    IconData? icon,
     required VoidCallback onTap,
     bool selected = false,
     bool enabled = true,
@@ -1273,7 +1311,9 @@ extension HomePageStatePart01 on _HomePageState {
           animationDuration: const Duration(milliseconds: 220),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
         ),
-        child: Text(label),
+        child: icon == null
+            ? Text(label)
+            : Semantics(label: label, child: Icon(icon, size: 22)),
       ),
     );
   }
@@ -1312,18 +1352,27 @@ extension HomePageStatePart01 on _HomePageState {
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: CustomPaint(
-          foregroundPainter: _HomeDashedBorderPainter(
-            color: Color(0xff4579d8),
-            radius: 12,
-            strokeWidth: 1.5,
-          ),
+          foregroundPainter: AppAppearance.dark
+              ? const _HomeDashedBorderPainter(
+                  color: Color(0xff4579d8),
+                  radius: 12,
+                  strokeWidth: 1.5,
+                )
+              : null,
           child: AppSurface(
-          glassSurface: true,
-          glassQuality: glass.GlassQuality.minimal,
+            glassSurface: true,
+            glassQuality: glass.GlassQuality.minimal,
             height: cardHeight,
             decoration: BoxDecoration(
               color: _homePanel,
               borderRadius: BorderRadius.circular(12),
+              border: AppAppearance.dark
+                  ? null
+                  : Border.all(
+                      color: AiUiColors.of(
+                        context,
+                      ).border.withValues(alpha: .45),
+                    ),
             ),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -1346,6 +1395,48 @@ extension HomePageStatePart01 on _HomePageState {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSelectedCourseAction({
+    required bool isMobile,
+    required IconData icon,
+    Widget? iconWidget,
+    required String label,
+    required VoidCallback onTap,
+  }) {
+    final colors = AiUiColors.of(context);
+    return SizedBox(
+      width: isMobile ? 112 : 132,
+      height: isMobile ? 36 : 40,
+      child: AppOutlinedButton(
+        onPressed: onTap,
+        style: OutlinedButton.styleFrom(
+          foregroundColor: colors.text,
+          backgroundColor: AppAppearance.controlFill,
+          side: BorderSide(color: colors.border.withValues(alpha: .45)),
+          minimumSize: Size.zero,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          textStyle: TextStyle(
+            fontSize: isMobile ? 12 : 13,
+            fontWeight: FontWeight.w700,
+          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+        ),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 18,
+              height: 18,
+              child: iconWidget ?? Icon(icon, size: 18),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+          ],
         ),
       ),
     );
@@ -1374,16 +1465,26 @@ extension HomePageStatePart01 on _HomePageState {
         borderRadius: BorderRadius.circular(12),
         child: AppSurface(
           glassSurface: true,
+          foregroundDecoration: AppAppearance.dark
+              ? BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: isBatchSelected || selected
+                        ? const Color(0xff2563eb)
+                        : _homeBorder,
+                    width: isBatchSelected ? 1.6 : 1,
+                  ),
+                )
+              : null,
           glassQuality: glass.GlassQuality.minimal,
           height: cardHeight,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isBatchSelected || selected
-                  ? Color(0xff2563eb)
-                  : _homeBorder,
-              width: isBatchSelected ? 1.6 : 1,
-            ),
+            border: AppAppearance.dark
+                ? null
+                : Border.all(
+                    color: AiUiColors.of(context).border.withValues(alpha: .45),
+                  ),
           ),
           child: Stack(
             children: [
@@ -1527,90 +1628,36 @@ extension HomePageStatePart01 on _HomePageState {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(
-                        width: isMobile ? 112 : 132,
-                        height: isMobile ? 36 : 40,
-                        child: AppOutlinedButton.icon(
-                          onPressed: () => this.openFlashCards(course),
-                          icon: AppIcon(Icons.style_rounded, size: 17),
-                          label: AppText('Học thẻ'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.text,
-                            backgroundColor: AppAppearance.controlFill,
-                            side: BorderSide(color: Color(0xff4f7ee8)),
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            textStyle: TextStyle(
-                              fontSize: isMobile ? 12 : 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                          ),
-                        ),
+                      this._buildSelectedCourseAction(
+                        isMobile: isMobile,
+                        icon: Icons.style_outlined,
+                        label: 'Học thẻ',
+                        onTap: () => this.openFlashCards(course),
                       ),
                       SizedBox(height: isMobile ? 7 : 9),
-                      SizedBox(
-                        width: isMobile ? 112 : 132,
-                        height: isMobile ? 36 : 40,
-                        child: AppOutlinedButton.icon(
-                          onPressed: () => this.openReviewPractice(course),
-                          icon: SvgPicture.asset(
-                            'assets/icon/lightbulb-solid-full.svg',
-                            width: 17,
-                            height: 17,
+                      this._buildSelectedCourseAction(
+                        isMobile: isMobile,
+                        icon: Icons.quiz_outlined,
+                        iconWidget: Builder(
+                          builder: (buttonContext) => SvgPicture.string(
+                            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="m7 8 1 1 2-2m3 1h4M7 13h3m3 0h4M7 17h3m3 0h4"/></svg>',
                             colorFilter: ColorFilter.mode(
-                              AppColors.text,
+                              DefaultTextStyle.of(buttonContext).style.color ??
+                                  AiUiColors.of(buttonContext).text,
                               BlendMode.srcIn,
                             ),
                           ),
-                          label: AppText('Kiểm tra'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.text,
-                            backgroundColor: AppAppearance.controlFill,
-                            side: BorderSide(color: Color(0xff4f7ee8)),
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            textStyle: TextStyle(
-                              fontSize: isMobile ? 12 : 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                          ),
                         ),
+                        label: 'Kiểm tra',
+                        onTap: () => this.openReviewPractice(course),
                       ),
                       SizedBox(height: isMobile ? 7 : 9),
-                      SizedBox(
-                        width: isMobile ? 112 : 132,
-                        height: isMobile ? 36 : 40,
-                        child: AppOutlinedButton.icon(
-                          onPressed: () =>
-                              this.openVocabularyReminderSettings(course),
-                          icon: SvgPicture.asset(
-                            'assets/icon/bell-solid-full.svg',
-                            width: 16,
-                            height: 16,
-                            colorFilter: ColorFilter.mode(
-                              AppColors.text,
-                              BlendMode.srcIn,
-                            ),
-                          ),
-                          label: AppText('Toast'),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.text,
-                            backgroundColor: AppAppearance.controlFill,
-                            side: BorderSide(color: Color(0xff4f7ee8)),
-                            padding: EdgeInsets.symmetric(horizontal: 10),
-                            textStyle: TextStyle(
-                              fontSize: isMobile ? 12 : 13,
-                              fontWeight: FontWeight.w800,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(9),
-                            ),
-                          ),
-                        ),
+                      this._buildSelectedCourseAction(
+                        isMobile: isMobile,
+                        icon: Icons.notifications_outlined,
+                        label: 'Toast',
+                        onTap: () =>
+                            this.openVocabularyReminderSettings(course),
                       ),
                     ],
                   ),

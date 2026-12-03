@@ -2322,8 +2322,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       ),
       child: ListView.separated(
         itemCount: entry.vocabulary.length,
-        separatorBuilder: (_, __) =>
-            Divider(color: _border.withOpacity(0.35), height: 12),
+        separatorBuilder: (_, __) => SizedBox(height: 12),
         itemBuilder: (context, index) {
           final item = entry.vocabulary[index];
           return Row(
@@ -2427,7 +2426,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     ],
                   ),
                 ),
-                Divider(color: _border, height: 1),
+                SizedBox(height: 1),
                 Expanded(
                   child: _buildVocabularyList(
                     entry,
@@ -2576,7 +2575,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           ),
                         ),
                       SizedBox(height: 16),
-                      Divider(color: _border, height: 1),
+                      SizedBox(height: 1),
                       SizedBox(height: 14),
                       AppText(
                         'Ngôn ngữ tạo từ vựng',

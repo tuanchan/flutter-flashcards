@@ -260,6 +260,15 @@ extension HomePageStatePart02 on _HomePageState {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: IconButton(
+                                tooltip: 'Đóng',
+                                icon: const Icon(Icons.close, size: 20),
+                                onPressed: () =>
+                                    Navigator.of(sheetContext).pop(),
+                              ),
+                            ),
                             Column(
                               children: [
                                 Row(
@@ -363,7 +372,7 @@ extension HomePageStatePart02 on _HomePageState {
                               ],
                             ),
                             SizedBox(height: 14),
-                            Divider(color: AppUi.of(context).border),
+                            SizedBox(height: 16),
                             SizedBox(height: 8),
                             this._switchTile(
                               text: 'Học Chuyên Sâu',

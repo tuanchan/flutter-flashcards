@@ -695,7 +695,7 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
                 ],
               ),
             ),
-            Divider(height: 1, color: Color(0xff292d35)),
+            SizedBox(height: 1),
             if (_error != null)
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 10, 16, 0),

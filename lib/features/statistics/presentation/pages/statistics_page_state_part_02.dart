@@ -242,8 +242,8 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
       final label = i == 0
           ? 'Hôm nay'
           : i == 1
-              ? 'Ngày mai'
-              : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
+          ? 'Ngày mai'
+          : '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}';
       return DueScheduleItem(label: label, count: scheduleCounts[i]);
     });
 
@@ -274,9 +274,7 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
         date.year * 10000 + date.month * 100 + date.day;
     DateTime? storedActivityDay(Object? value) {
       final text = value?.toString().trim() ?? '';
-      final match = RegExp(
-        r'^(\d{4})-(\d{2})-(\d{2})',
-      ).firstMatch(text);
+      final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(text);
       if (match == null) return null;
       final year = int.tryParse(match.group(1) ?? '');
       final month = int.tryParse(match.group(2) ?? '');
@@ -426,16 +424,46 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
   }
 
   void reloadStatistics() {
-    setState(() {
-      _courseSrsLevelDraft.clear();
-      _courseSrsDateDraft.clear();
-      _future = this.loadStatistics();
-      _srsManagerFuture = this._loadSrsEditorItems();
+    _statisticsReloadTimer?.cancel();
+    _statisticsReloadTimer = Timer(const Duration(milliseconds: 180), () {
+      if (mounted) unawaited(this._reloadLocalStatistics());
     });
+  }
+
+  Future<void> _reloadLocalStatistics() async {
+    if (!mounted || _isDashboardRefreshing) return;
+    if (_statisticsReloadRunning) {
+      _statisticsReloadQueued = true;
+      return;
+    }
+    _statisticsReloadRunning = true;
+    final generation = _statisticsLoadGeneration;
+    try {
+      final statistics = this.loadStatistics();
+      final manager = this._loadSrsEditorItems();
+      await Future.wait([statistics, manager]);
+      if (!mounted || generation != _statisticsLoadGeneration) return;
+      setState(() {
+        _courseSrsLevelDraft.clear();
+        _courseSrsDateDraft.clear();
+        _future = statistics;
+        _srsManagerFuture = manager;
+      });
+    } catch (error) {
+      debugPrint('RELOAD STATISTICS ERROR: $error');
+    } finally {
+      _statisticsReloadRunning = false;
+      if (mounted && _statisticsReloadQueued) {
+        _statisticsReloadQueued = false;
+        this.reloadStatistics();
+      }
+    }
   }
 
   Future<void> _refreshDashboard() async {
     if (!mounted || _isDashboardRefreshing) return;
+    _statisticsReloadTimer?.cancel();
+    _statisticsLoadGeneration++;
     setState(() {
       _isDashboardRefreshing = true;
       _courseSrsLevelDraft.clear();
@@ -448,8 +476,8 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
         // Never replace SQLite with the cloud snapshot while an offline SRS
         // mutation is still waiting to be uploaded. That would make the latest
         // answer on this device disappear.
-        final pendingResult =
-            await SupabaseSyncService.instance.retryPendingOutbox();
+        final pendingResult = await SupabaseSyncService.instance
+            .retryPendingOutbox();
         if (pendingResult?.hasError == true) {
           syncError = pendingResult!.error;
         } else {
@@ -504,74 +532,60 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
     }
   }
 
-  Widget _buildDashboard(StatisticsData data) {
-    return Column(
+  List<WidgetBuilder> _dashboardSections(StatisticsData data, bool wide) => [
+    (_) => Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         this._buildDashboardTopBar(),
-        SizedBox(height: 8),
+        const SizedBox(height: 8),
         SizedBox(
           height: 3,
           child: _isDashboardRefreshing
               ? LinearProgressIndicator(
                   minHeight: 3,
                   color: _dashBlue,
-                  backgroundColor: _dashBorder.withOpacity(0.28),
+                  backgroundColor: _dashBorder.withOpacity(.28),
                 )
               : const SizedBox.shrink(),
         ),
-        SizedBox(height: 13),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final wide = constraints.maxWidth >= 980;
-
-            if (wide) {
-              return Column(
-                children: [
-                  this._dashRow(
-                    [
-                      this._buildSrsDistributionPanel(data),
-                      this._buildDueSchedulePanel(data),
-                      this._buildLanguageDistributionPanel(data),
-                    ],
-                    flexes: [3, 5, 4],
-                  ),
-                  SizedBox(height: 16),
-                  this._buildLiveActivityPanel(data),
-                  SizedBox(height: 16),
-                  this._dashRow(
-                    [
-                      this._buildCourseStarsPanel(data),
-                      this._buildCourseSrsCardsPanel(data),
-                    ],
-                    flexes: [1, 1],
-                  ),
-                ],
-              );
-            }
-
-            return Column(
-              children: [
-                this._buildSrsDistributionPanel(data),
-                SizedBox(height: 14),
-                this._buildDueSchedulePanel(data),
-                SizedBox(height: 14),
-                this._buildLanguageDistributionPanel(data),
-                SizedBox(height: 14),
-                this._buildLiveActivityPanel(data),
-                SizedBox(height: 14),
-                this._buildCourseStarsPanel(data),
-                SizedBox(height: 14),
-                this._buildCourseSrsCardsPanel(data),
-              ],
-            );
-          },
-        ),
-        SizedBox(height: 16),
-        this._buildInlineSrsManager(data),
+        const SizedBox(height: 13),
       ],
-    );
-  }
+    ),
+    if (wide) ...[
+      (_) => this._dashRow(
+        [
+          this._buildSrsDistributionPanel(data),
+          this._buildDueSchedulePanel(data),
+          this._buildLanguageDistributionPanel(data),
+        ],
+        flexes: [3, 5, 4],
+      ),
+      (_) => const SizedBox(height: 16),
+      (_) => this._buildLiveActivityPanel(data),
+      (_) => const SizedBox(height: 16),
+      (_) => this._dashRow(
+        [
+          this._buildCourseStarsPanel(data),
+          this._buildCourseSrsCardsPanel(data),
+        ],
+        flexes: [1, 1],
+      ),
+    ] else ...[
+      (_) => this._buildSrsDistributionPanel(data),
+      (_) => const SizedBox(height: 14),
+      (_) => this._buildDueSchedulePanel(data),
+      (_) => const SizedBox(height: 14),
+      (_) => this._buildLanguageDistributionPanel(data),
+      (_) => const SizedBox(height: 14),
+      (_) => this._buildLiveActivityPanel(data),
+      (_) => const SizedBox(height: 14),
+      (_) => this._buildCourseStarsPanel(data),
+      (_) => const SizedBox(height: 14),
+      (_) => this._buildCourseSrsCardsPanel(data),
+    ],
+    (_) => const SizedBox(height: 16),
+    (_) => _StatisticsKeepAlive(child: this._buildInlineSrsManager(data)),
+  ];
 
   Widget _buildDashboardTopBar() {
     return Row(
@@ -603,6 +617,15 @@ extension StatisticsPageStatePart02 on _StatisticsPageState {
     required IconData icon,
     required VoidCallback onTap,
   }) {
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        onTap: onTap,
+        width: 42,
+        height: 42,
+        color: AppAppearance.controlFill,
+        child: AppIcon(icon, color: _dashText, size: 24),
+      );
+    }
     return InkWell(
       borderRadius: BorderRadius.circular(12),
       onTap: onTap,
