@@ -563,7 +563,7 @@ Future<_DueStudyAction?> _showDueStudyTypeDialog(
                 onTap: () =>
                     Navigator.pop(dialogContext, _DueStudyAction.flash),
               ),
-              Divider(color: _dueDialogBorder, height: 1),
+              SizedBox(height: 1),
               _dueActionTile(
                 title: 'Ôn tập',
                 subtitle: 'Mở thiết lập kiểm tra SRS cho thẻ đến hạn.',

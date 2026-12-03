@@ -51,7 +51,7 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                   const ChatGptSettingsCard(),
                   const SizedBox(height: 16),
                   this._sectionCard(
-                    title: 'Gemini API Key',
+                    title: 'Gemini',
                     icon: Icons.key_rounded,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,69 +104,25 @@ extension SettingsPageStatePart01 on _SettingsPageState {
                           ),
                         ),
                         SizedBox(height: 12),
-                        StudipheDropdownButtonFormField<String>(
-                          liquidGlass: AppAppearance.liquidGlass,
+                        GeminiModelPicker(
                           value: selectedGeminiModel,
-                          dropdownColor: AppAppearance.menuFill,
-                          borderRadius: BorderRadius.circular(12),
-                          icon: AppIcon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: AiUiColors(AppColors.activeIsDark).muted,
-                          ),
-                          style: TextStyle(
-                            color: AppColors.text,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 14,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: AppAppearance.controlFill,
-                            prefixIcon: AppIcon(
-                              Icons.psychology_outlined,
-                              color: AiUiColors(AppColors.activeIsDark).muted,
-                              size: 20,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: AiUiColors(
-                                  AppColors.activeIsDark,
-                                ).border,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: Color(0xff9ab9ff),
-                                width: 1.2,
-                              ),
-                            ),
-                          ),
-                          items: geminiModels.map((String model) {
-                            return AppDropdownMenuItem<String>(
-                              value: model,
-                              child: AppText(model),
-                            );
-                          }).toList(),
-                          onChanged: (String? newValue) async {
-                            if (newValue == null) return;
-                            setState(() {
-                              selectedGeminiModel = newValue;
-                            });
-                            await AppSettingsStore.setString(
-                              GeminiFlashLiteClient.modelSettingKey,
-                              newValue,
-                            );
+                          initialModels: geminiModels,
+                          apiKey: () => geminiApiKeyController.text,
+                          onChanged: (value) {
+                            setState(() => selectedGeminiModel = value);
+                            AppSettingsStore.setString(GeminiFlashLiteClient.modelSettingKey, value);
                           },
                         ),
-                        SizedBox(height: 10),
-                        AppText(
-                          geminiKeyMessage,
-                          style: TextStyle(
-                            color: Color(0xff91a0bd),
-                            fontWeight: FontWeight.w800,
+                        if (geminiKeyMessage.isNotEmpty) ...[
+                          SizedBox(height: 8),
+                          AppText(
+                            geminiKeyMessage,
+                            style: TextStyle(
+                              color: Color(0xff91a0bd),
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
-                        ),
+                        ],
                         SizedBox(height: 12),
                         Row(
                           children: [

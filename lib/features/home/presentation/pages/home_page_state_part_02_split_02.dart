@@ -95,6 +95,11 @@ extension HomePageStatePart02Split02 on _HomePageState {
     if (mounted) await this.loadCourses(showLoading: false);
   }
 
+  Future<void> openSpeakingPractice() async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) =>
+      SpeakingPracticePage(initialCourseId: selectedHomeCourse?.id)));
+  }
+
 
 
 

@@ -159,6 +159,9 @@ Future<void> showReadingPractice(
   BuildContext context,
   String text, {
   String languageCode = 'en',
+  ValueChanged<double>? onPassed,
+  ValueChanged<SpeechScore>? onAssessed,
+  String title = 'Luyện nói',
 }) async {
   final colors = AiUiColors.of(context);
   final tutor = _PopupTutorRepository();
@@ -176,11 +179,24 @@ Future<void> showReadingPractice(
     disposeTutor: tutor.cancel,
   );
   unawaited(cubit.initialize());
+  var passed = false;
+  SpeechScore? previousScore;
+  final scoreSubscription = cubit.stream.listen((state) {
+    if (state.score != null && !identical(previousScore, state.score)) {
+      previousScore = state.score;
+      onAssessed?.call(state.score!);
+    }
+    final score = state.score?.overall;
+    if (!passed && score != null && score > 73) {
+      passed = true;
+      onPassed?.call(score);
+    }
+  });
   try {
     await showAppDialog<void>(
       context: context,
       barrierColor: Colors.black54,
-      builder: (dialogContext) => Dialog(
+      builder: (dialogContext) => AppDialog(
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.all(8),
         child: SizedBox(
@@ -189,6 +205,7 @@ Future<void> showReadingPractice(
           child: Theme(
             data: AppUi.theme(context, colors),
             child: PronunciationPopup(
+              title: title,
               liquidGlass: AppAppearance.liquidGlass,
               languageCode: languageCode,
               text: text,
@@ -200,6 +217,7 @@ Future<void> showReadingPractice(
       ),
     );
   } finally {
+    await scoreSubscription?.cancel();
     await cubit.close();
   }
 }

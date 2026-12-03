@@ -1099,7 +1099,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                   ),
                 ],
               ),
-              Divider(color: AppColors.border.withOpacity(0.15), height: 20),
+              SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(

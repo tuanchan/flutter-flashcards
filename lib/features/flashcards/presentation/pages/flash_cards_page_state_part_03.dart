@@ -198,13 +198,6 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                 width: double.infinity,
                 padding: EdgeInsets.only(bottom: last ? 0 : 20),
                 margin: EdgeInsets.only(bottom: last ? 0 : 20),
-                decoration: BoxDecoration(
-                  border: last
-                      ? null
-                      : Border(
-                          bottom: BorderSide(color: AppUi.of(context).border),
-                        ),
-                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -312,7 +305,7 @@ extension FlashCardsPageStatePart03 on _FlashCardsPageState {
                         ),
                       ),
                       SizedBox(height: 18),
-                      Divider(color: AppUi.of(context).border, height: 1),
+                      SizedBox(height: 1),
                       SizedBox(height: 14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,

@@ -282,7 +282,7 @@ extension HomePageSelectionPart on _HomePageState {
                     ],
                   ),
                 ),
-                Divider(height: 1, color: Color(0xff343943)),
+                SizedBox(height: 1),
                 ListTile(
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 18,
@@ -309,7 +309,7 @@ extension HomePageSelectionPart on _HomePageState {
                     this._showHomeUserPicker();
                   },
                 ),
-                Divider(height: 1, indent: 72, color: Color(0xff343943)),
+                SizedBox(height: 1),
                 ListTile(
                   contentPadding: EdgeInsets.symmetric(
                     horizontal: 18,
@@ -1022,11 +1022,7 @@ class _HomeUserShareSheetState extends State<_HomeUserShareSheet> {
                 : ListView.separated(
                     padding: EdgeInsets.symmetric(vertical: 10),
                     itemCount: _users.length,
-                    separatorBuilder: (_, __) => Divider(
-                      height: 1,
-                      indent: 72,
-                      color: Color(0xff292d35),
-                    ),
+                    separatorBuilder: (_, __) => SizedBox(height: 1),
                     itemBuilder: (context, index) {
                       final user = _users[index];
                       final selected = _selected.containsKey(user.id);

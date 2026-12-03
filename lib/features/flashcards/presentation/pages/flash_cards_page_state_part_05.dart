@@ -248,12 +248,12 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
   }
 
   StudyCardItem? getPeekCard() {
-    if (visibleOrder.isEmpty || cardDragDx.abs() < 1) return null;
+    if (visibleOrder.isEmpty) return null;
 
     // Khi bật theo dõi tiến độ: chỉ preview thẻ sau, không preview thẻ trước.
     final peekPos = progressTracking
         ? currentPos + 1
-        : (cardDragDx > 0 ? currentPos - 1 : currentPos + 1);
+        : currentPos + _peekCardDirection;
     if (peekPos < 0 || peekPos >= visibleOrder.length) return null;
 
     final realIndex = visibleOrder[peekPos];
@@ -263,21 +263,29 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
   }
 
   Widget buildPeekCard() {
-    if (!isDraggingCard || cardDragDx.abs() < 1) {
-      return SizedBox.shrink();
-    }
-
     final peekCard = this.getPeekCard();
-    if (peekCard == null) return SizedBox.shrink();
-
-    return IgnorePointer(
-      child: this.buildCardFace(
+    if (peekCard == null) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    // A stationary rear face must not rebuild or disappear on every drag tick.
+    if (!identical(_peekFaceSource, peekCard) || _peekFaceTheme != theme) {
+      _peekFaceSource = peekCard;
+      _peekFaceTheme = theme;
+      _peekFace = this.buildCardFace(
         label: "",
         mainText: peekCard.term,
         subText: peekCard.pronunciation,
         isBack: false,
         isStarred: peekCard.isFavorite,
         showLabelChip: false,
+      );
+    }
+    return IgnorePointer(
+      child: Offstage(
+        offstage: !isDraggingCard,
+        child: RepaintBoundary(
+          key: ValueKey('peek-${peekCard.id}'),
+          child: _peekFace,
+        ),
       ),
     );
   }
@@ -288,13 +296,22 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
 
   Widget buildFlipCardFace(StudyCardItem card) {
     final front = this.buildCardFace(
-      label: "Mặt trước", mainText: card.term, subText: card.pronunciation,
-      isBack: false, isStarred: card.isFavorite);
+      label: "Mặt trước",
+      mainText: card.term,
+      subText: card.pronunciation,
+      isBack: false,
+      isStarred: card.isFavorite,
+    );
     final back = this.buildCardFace(
-      label: "Mặt sau", mainText: card.definition, subText: card.pronunciation,
-      isBack: true, isStarred: card.isFavorite);
+      label: "Mặt sau",
+      mainText: card.definition,
+      subText: card.pronunciation,
+      isBack: true,
+      isStarred: card.isFavorite,
+    );
     return TweenAnimationBuilder<double>(
-      tween: Tween<double>(end: isFlipped ? math.pi : 0),
+      key: ValueKey(card.id),
+      tween: Tween<double>(begin: 0, end: isFlipped ? math.pi : 0),
       duration: Duration(milliseconds: 280),
       curve: Curves.easeOutCubic,
       builder: (context, value, child) {
@@ -306,7 +323,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
           transform: Matrix4.identity()
             ..setEntry(3, 2, 0.0012)
             ..rotateY(showBack ? value - math.pi : value),
-          child: face,
+          child: RepaintBoundary(child: face),
         );
       },
     );
@@ -352,6 +369,7 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
               isDraggingCard = true;
               cardDragDx = 0;
               cardDragDy = 0;
+              _peekCardDirection = 1;
               cardDragHeight = cardHeight;
               cardDragStartLocalY = details.localPosition.dy.clamp(
                 0.0,
@@ -369,6 +387,15 @@ extension FlashCardsPageStatePart05 on _FlashCardsPageState {
                 -cardHeight * 0.34,
                 cardHeight * 0.34,
               );
+              // Switch rear cards only after crossing the centre by a visible
+              // distance, not on subpixel sign changes as the edges overlap.
+              if (!progressTracking) {
+                if (cardDragDx > 8) {
+                  _peekCardDirection = -1;
+                } else if (cardDragDx < -8) {
+                  _peekCardDirection = 1;
+                }
+              }
             });
           },
           onPanEnd: (details) async {

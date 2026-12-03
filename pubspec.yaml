@@ -44,6 +44,7 @@ dependencies:
   flutter_secure_storage: ^10.3.4
   flutter_tts: ^4.2.2
   just_audio: ^0.9.42
+  just_audio_windows: ^0.2.4
   path_provider: ^2.1.5
   share_plus: ^10.1.4
   url_launcher: ^6.3.2
@@ -66,6 +67,11 @@ dependencies:
   liquid_glass_widgets: 1.25.0
 
 dependency_overrides:
+  speech_to_text_windows:
+    path: third_party/speech_to_text_windows
+  # Keep auth actions on one row and recovery at the card's bottom corner.
+  flutter_login:
+    path: third_party/flutter_login
   # Guard null native permission replies; upstream Windows 0.6.0 crashes.
   flutter_inappwebview_windows:
     path: third_party/flutter_inappwebview_windows

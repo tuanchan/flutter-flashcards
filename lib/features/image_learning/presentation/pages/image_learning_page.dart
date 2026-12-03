@@ -548,11 +548,19 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     _loadLibrary();
     _loadPreferences();
     _initializeCamera();
+    AppAi.useChatGpt.addListener(_warmImageChatbox);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _warmImageChatbox());
+  }
+
+  void _warmImageChatbox() {
+    if (mounted)
+      _webImageStudioKey.currentState?.warmUp(AppAi.useChatGpt.value);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    AppAi.useChatGpt.removeListener(_warmImageChatbox);
     _cameraController?.dispose();
     _pageController.dispose();
     _thumbnailScrollController.dispose();
@@ -586,7 +594,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
       if (_languages.any((item) => item.code == savedLanguage)) {
         _selectedLanguageCode = savedLanguage!;
       }
-      if (_visionModels.any((item) => item.id == savedVisionModel)) {
+      if (savedVisionModel?.trim().isNotEmpty == true) {
         _selectedVisionModel = savedVisionModel!;
       }
     });
@@ -1384,8 +1392,60 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         '${two(now.hour)}-${two(now.minute)}';
   }
 
+  bool _checkingImageChatSession = false;
+
+  Future<bool> _ensureImageChatSession() async {
+    if (!_beautifulImage) return true;
+    if (_checkingImageChatSession) return false;
+    _checkingImageChatSession = true;
+    try {
+      final gpt = AppAi.useChatGpt.value;
+      final studio = _webImageStudioKey.currentState;
+      if (studio != null && await studio.hasSignedInSession(gpt))
+        return mounted;
+      if (!mounted) return false;
+      final confirm = await showAppDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AppAlertDialog(
+          title: const AppText('Đăng nhập chatbox'),
+          content: AppText(
+            'Chế độ Ảnh đẹp cần đăng nhập chatbox ${gpt ? 'ChatGPT' : 'Gemini'}. Mở trang đăng nhập để tiếp tục?',
+          ),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: AppOutlinedButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    child: const Text('Hủy'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AppElevatedButton(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppUi.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: const Text('Đăng nhập'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      if (mounted && confirm == true) studio?.show(gpt);
+      return false;
+    } finally {
+      _checkingImageChatSession = false;
+    }
+  }
+
   Future<void> _captureAndAnalyze() async {
     if (_processing) return;
+    if (!await _ensureImageChatSession() || !mounted) return;
     final controller = _cameraController;
     if (controller == null || !controller.value.isInitialized) {
       await _initializeCamera();
@@ -1411,6 +1471,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
 
   Future<void> _chooseAndAnalyze() async {
     if (_processing) return;
+    if (!await _ensureImageChatSession() || !mounted) return;
     final picked = await _pickFromFiles();
     if (picked != null) await _analyzePicked(picked);
   }
@@ -1485,6 +1546,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
           : 'ChatGPT: ${error.toString()}';
     final raw = error.toString().replaceFirst('Exception: ', '').trim();
     final normalized = raw.toLowerCase();
+    if (normalized.contains('high demand') ||
+        normalized.contains('overloaded') ||
+        normalized.contains('503') ||
+        normalized.contains('temporarily unavailable')) {
+      return 'Model Gemini phân tích ảnh đang quá tải. Hãy thử lại sau hoặc đổi model. '
+          'Chế độ Ảnh nhanh đang dùng API để nhận diện ảnh.';
+    }
     if (normalized.contains('quota') ||
         normalized.contains('resource_exhausted') ||
         normalized.contains('billing') ||
@@ -1522,7 +1590,20 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     try {
       final gptModel = useGpt ? await AppAi.gptModel() : '';
       final analysisBytes = await _analysisBytes(picked.bytes);
-      final response = useGpt
+      final response = beautifulImage
+          ? utf8.decode(
+              await _webImageStudioKey.currentState!.generate(
+                gpt: useGpt,
+                source: analysisBytes,
+                language: _selectedLanguage.name,
+                vocabulary: const [],
+                analysisPrompt: _analysisPrompt(),
+                onStatus: (message) {
+                  if (mounted) setState(() => _status = message);
+                },
+              ),
+            )
+          : useGpt
           ? await ChatGptClient.instance.text(
               model: gptModel,
               prompt: _analysisPrompt(),
@@ -2322,8 +2403,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       ),
       child: ListView.separated(
         itemCount: entry.vocabulary.length,
-        separatorBuilder: (_, __) =>
-            Divider(color: _border.withOpacity(0.35), height: 12),
+        separatorBuilder: (_, __) => SizedBox(height: 12),
         itemBuilder: (context, index) {
           final item = entry.vocabulary[index];
           return Row(
@@ -2427,7 +2507,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     ],
                   ),
                 ),
-                Divider(color: _border, height: 1),
+                SizedBox(height: 1),
                 Expanded(
                   child: _buildVocabularyList(
                     entry,
@@ -2515,60 +2595,20 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           style: TextStyle(color: _text),
                         ),
                       if (!AppAi.useChatGpt.value)
-                        StudipheDropdownButtonFormField<String>(
-                          liquidGlass: AppAppearance.liquidGlass,
+                        GeminiModelPicker(
                           value: selectedModel,
-                          isExpanded: true,
-                          dropdownColor: AppAppearance.menuFill,
-                          menuMaxHeight: 310,
-                          borderRadius: BorderRadius.circular(12),
-                          icon: AppIcon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: _muted,
-                          ),
-                          style: TextStyle(
-                            color: AppColors.text,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: AppAppearance.controlFill,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: _border),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: _blue, width: 1.4),
-                            ),
-                          ),
-                          items: _visionModels
-                              .map(
-                                (model) => AppDropdownMenuItem<String>(
-                                  value: model.id,
-                                  child: AppText(
-                                    '${model.name} · ${model.id}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
+                          initialModels: _visionModels
+                              .map((item) => item.id)
                               .toList(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              setDialogState(() => selectedModel = value);
-                            }
-                          },
+                          onChanged: (value) =>
+                              setDialogState(() => selectedModel = value),
                         ),
                       SizedBox(height: 7),
                       if (!AppAi.useChatGpt.value)
                         AppText(
-                          selectedModelOption.description,
+                          _visionModels.any((item) => item.id == selectedModel)
+                              ? selectedModelOption.description
+                              : 'Model tùy chọn: $selectedModel. Model cần hỗ trợ nhận ảnh đầu vào.',
                           style: TextStyle(
                             color: _muted,
                             fontSize: 11.5,
@@ -2576,7 +2616,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           ),
                         ),
                       SizedBox(height: 16),
-                      Divider(color: _border, height: 1),
+                      SizedBox(height: 1),
                       SizedBox(height: 14),
                       AppText(
                         'Ngôn ngữ tạo từ vựng',
@@ -2758,29 +2798,6 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 ),
               ),
             ),
-            if (_processing)
-              AppSurface(
-                color: Color(0xaa000000),
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularProgressIndicator(color: _yellow),
-                      SizedBox(height: 14),
-                      AppText(
-                        _status,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
           ],
         ),
       ),

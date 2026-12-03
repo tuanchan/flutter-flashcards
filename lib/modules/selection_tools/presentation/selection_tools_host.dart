@@ -114,12 +114,14 @@ class _SelectionToolsHostState extends State<SelectionToolsHost> {
 }
 
 class PronunciationPopup extends StatelessWidget {
+  final String title;
   final bool liquidGlass;
   final String text;
   final String languageCode;
   final SelectionToolsCubit cubit;
   final VoidCallback onClose;
   const PronunciationPopup({
+    this.title = 'Luyện nói',
     super.key,
     required this.text,
     required this.cubit,
@@ -131,6 +133,7 @@ class PronunciationPopup extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider.value(
     value: cubit,
     child: _FloatingSelectionTools(
+      title: title,
       text: text,
       languageCode: languageCode,
       speaking: true,
@@ -142,6 +145,7 @@ class PronunciationPopup extends StatelessWidget {
 }
 
 class _FloatingSelectionTools extends StatefulWidget {
+  final String title;
   final bool liquidGlass;
   final String text;
   final String languageCode;
@@ -149,6 +153,7 @@ class _FloatingSelectionTools extends StatefulWidget {
   final VoidCallback onClose;
   final ValueChanged<Offset> onDrag;
   const _FloatingSelectionTools({
+    this.title = 'Luyện nói',
     super.key,
     required this.text,
     required this.speaking,
@@ -246,11 +251,14 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
               color: widget.liquidGlass ? Colors.transparent : colors.surface,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
-                side: BorderSide(color: colors.outlineVariant),
+                side: widget.speaking
+                    ? BorderSide.none
+                    : BorderSide(color: colors.outlineVariant),
               ),
               clipBehavior: Clip.antiAlias,
               child: _SpeechGlassSurface(
                 enabled: widget.liquidGlass,
+                radius: 12,
                 child: Column(
                   children: [
                     GestureDetector(
@@ -263,7 +271,7 @@ class _FloatingSelectionToolsState extends State<_FloatingSelectionTools> {
                             Expanded(
                               child: Text(
                                 widget.speaking
-                                    ? 'Luyện nói'
+                                    ? widget.title
                                     : Platform.isWindows
                                     ? 'Codex'
                                     : 'Hỏi AI · ChatGPT',
@@ -678,6 +686,8 @@ class _ScoreView extends StatelessWidget {
       if (score.details.isNotEmpty)
         ExpansionTile(
           tilePadding: EdgeInsets.zero,
+          shape: const Border(),
+          collapsedShape: const Border(),
           title: const Text(
             'Phân tích chi tiết',
             style: TextStyle(fontSize: 13),

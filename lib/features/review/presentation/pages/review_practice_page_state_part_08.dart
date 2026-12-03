@@ -8,6 +8,7 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16, 18, 16, 100),
         child: AppSurface(
+          glassSurface: true,
           constraints: BoxConstraints(maxWidth: 720),
           padding: EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -91,6 +92,7 @@ extension ReviewPracticePageStatePart08 on _ReviewPracticePageState {
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16, 18, 16, 100),
         child: AppSurface(
+          glassSurface: true,
           constraints: BoxConstraints(maxWidth: 720),
           padding: EdgeInsets.all(18),
           decoration: BoxDecoration(
