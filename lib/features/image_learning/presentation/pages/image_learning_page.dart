@@ -553,7 +553,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   }
 
   void _warmImageChatbox() {
-    if (mounted)
+    if (mounted && _beautifulImage)
       _webImageStudioKey.currentState?.warmUp(AppAi.useChatGpt.value);
   }
 
@@ -1479,15 +1479,6 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     Uint8List bytes,
     String mimeType,
   ) async {
-    if (AppAi.useChatGpt.value) {
-      return ChatGptClient.instance.text(
-        model: await AppAi.gptModel(),
-        prompt: _analysisPrompt(),
-        imageBytes: bytes,
-        mimeType: mimeType,
-        maxOutputTokens: 6000,
-      );
-    }
     try {
       return await GeminiFlashLiteClient.analyzeImage(
         _analysisPrompt(),
@@ -1539,7 +1530,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   String _friendlyImageAnalysisError(Object error) {
-    if (AppAi.useChatGpt.value)
+    if (_beautifulImage && AppAi.useChatGpt.value)
       return error is FormatException
           ? error.message
           : 'ChatGPT: ${error.toString()}';
@@ -1583,11 +1574,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       _processing = true;
       _status = 'Đang đọc ảnh và nhận diện vật thể...';
     });
-    final useGpt = AppAi.useChatGpt.value;
     final beautifulImage = _beautifulImage;
+    final useGpt = beautifulImage && AppAi.useChatGpt.value;
     final timer = Stopwatch()..start();
     try {
-      final gptModel = useGpt ? await AppAi.gptModel() : '';
       final analysisBytes = await _analysisBytes(picked.bytes);
       final response = beautifulImage
           ? utf8.decode(
@@ -1601,16 +1591,6 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   if (mounted) setState(() => _status = message);
                 },
               ),
-            )
-          : useGpt
-          ? await ChatGptClient.instance.text(
-              model: gptModel,
-              prompt: _analysisPrompt(),
-              imageBytes: analysisBytes,
-              mimeType: analysisBytes.length == picked.bytes.length
-                  ? picked.mimeType
-                  : 'image/png',
-              maxOutputTokens: 6000,
             )
           : await _analyzeWithSelectedModel(
               analysisBytes,
@@ -2568,11 +2548,11 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         activeColor: _blue,
                         contentPadding: EdgeInsets.zero,
                         title: AppText(
-                          'Tạo ảnh nhanh',
+                          'Tạo ảnh nhanh · API key',
                           style: TextStyle(color: _text),
                         ),
                         subtitle: AppText(
-                          'AI nhận diện, app vẽ chú thích bằng logic. Áp dụng cho cả Gemini API key và GPT.',
+                          'Dùng Gemini API key trong Cài đặt chung, không cần đăng nhập chatbox.',
                           style: TextStyle(color: _muted, fontSize: 12),
                         ),
                         onChanged: (_) =>
@@ -2588,12 +2568,12 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         ),
                       ),
                       SizedBox(height: 8),
-                      if (AppAi.useChatGpt.value)
+                      if (beautifulImage && AppAi.useChatGpt.value)
                         AppText(
                           'ChatGPT dùng model đã chọn trong Cài đặt chung để nhận diện ảnh.',
                           style: TextStyle(color: _text),
                         ),
-                      if (!AppAi.useChatGpt.value)
+                      if (!beautifulImage || !AppAi.useChatGpt.value)
                         GeminiModelPicker(
                           value: selectedModel,
                           initialModels: _visionModels
@@ -2603,7 +2583,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                               setDialogState(() => selectedModel = value),
                         ),
                       SizedBox(height: 7),
-                      if (!AppAi.useChatGpt.value)
+                      if (!beautifulImage || !AppAi.useChatGpt.value)
                         AppText(
                           _visionModels.any((item) => item.id == selectedModel)
                               ? selectedModelOption.description
