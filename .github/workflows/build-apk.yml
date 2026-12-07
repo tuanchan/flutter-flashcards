@@ -74,7 +74,7 @@ jobs:
 
       - name: Build debug APK for pull request validation
         if: github.event_name == 'pull_request'
-        run: flutter build apk --debug --build-number="${GITHUB_RUN_NUMBER}"
+        run: flutter build apk --debug --target-platform android-arm64,android-x64 --build-number="${GITHUB_RUN_NUMBER}"
 
       - name: Configure stable Android release signing
         if: github.event_name != 'pull_request'
@@ -97,7 +97,7 @@ jobs:
 
       - name: Build signed installable release APK
         if: github.event_name != 'pull_request'
-        run: flutter build apk --release --build-number="${GITHUB_RUN_NUMBER}"
+        run: flutter build apk --release --target-platform android-arm64,android-x64 --build-number="${GITHUB_RUN_NUMBER}"
 
       - name: Verify release APK signature
         if: github.event_name != 'pull_request'
