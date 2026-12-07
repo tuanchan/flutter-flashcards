@@ -102,7 +102,14 @@ bool initializePython() {
   config.write_bytecode = 0; config.install_signal_handlers = 0;
   config.buffered_stdio = 0; config.site_import = 0; config.module_search_paths_set = 1;
   NSString *home = [root stringByAppendingPathComponent:@"python"];
-  status = PyConfig_SetBytesString(&config, &config.home, home.UTF8String);
+  // Apple's .fwork loader resolves extension frameworks relative to
+  // dirname(sys.executable). An embedded interpreter must name Runner here;
+  // otherwise even stdlib modules such as unicodedata/array may not load.
+  NSString *executable = NSBundle.mainBundle.executablePath;
+  status = PyConfig_SetBytesString(&config, &config.executable, executable.UTF8String);
+  if (!PyStatus_Exception(status)) {
+    status = PyConfig_SetBytesString(&config, &config.home, home.UTF8String);
+  }
   if (!PyStatus_Exception(status)) {
     for (NSString *suffix in @[@"python/lib/python3.13", @"python/lib/python3.13/lib-dynload", @"g2p"]) {
       wchar_t *path = Py_DecodeLocale([[root stringByAppendingPathComponent:suffix] UTF8String], nullptr);

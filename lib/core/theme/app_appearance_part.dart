@@ -69,6 +69,15 @@ class AppAppearance {
   static Future<void> load() async {
     liquidGlass =
         await AppSettingsStore.getString('appearance.liquidGlass') == 'true';
+    for (final entry in StudipheGlassTuning.defaults.entries) {
+      final stored = await AppSettingsStore.getString(
+        'appearance.glass.${entry.key}',
+      );
+      final value = double.tryParse(stored ?? '');
+      StudipheGlassTuning.values[entry.key] = value != null && value.isFinite
+          ? value
+          : entry.value;
+    }
   }
 
   static bool neutral(Color c) {
@@ -145,8 +154,10 @@ class AppSurface extends material.Container {
         ? decoration as BoxDecoration
         : null;
     final surfaceColor = box?.color ?? color;
+    final dialogPanel =
+        _AppDialogPanelScope.of(context) && box?.borderRadius != null;
     final useGlass =
-        glassSurface &&
+        (glassSurface || dialogPanel) &&
         AppAppearance.liquidGlass &&
         box?.borderRadius != null &&
         box?.image == null &&
@@ -159,7 +170,7 @@ class AppSurface extends material.Container {
           : box.color == null
           ? null
           : AppAppearance.surface(box.color!),
-      border: dropdownHost
+      border: dropdownHost || dialogPanel
           ? Border.fromBorderSide(BorderSide.none)
           : box.border is Border
           ? Border(
@@ -186,7 +197,10 @@ class AppSurface extends material.Container {
                 alpha: AppAppearance.dark ? .24 : .22,
               ),
         padding: padding,
-        child: content,
+        child: _AppDialogPanelScope(
+          enabled: false,
+          child: content ?? const SizedBox.shrink(),
+        ),
       );
     }
     return material.Container(
@@ -200,7 +214,10 @@ class AppSurface extends material.Container {
       decoration: useGlass ? null : adapted ?? decoration,
       foregroundDecoration:
           foregroundDecoration ??
-          (useGlass && box?.border != null
+          (useGlass &&
+                  !dialogPanel &&
+                  box?.border != null &&
+                  !_redundantGlassOutline(box?.border)
               ? BoxDecoration(
                   border: adapted?.border,
                   borderRadius: box?.borderRadius,
@@ -214,6 +231,13 @@ class AppSurface extends material.Container {
       child: content,
     );
   }
+
+  // Glass already draws its optical edge. Keep coloured selection/error rings
+  // and non-uniform separators, but do not paint a second neutral outline.
+  bool _redundantGlassOutline(BoxBorder? border) =>
+      border is Border &&
+      border.isUniform &&
+      AppAppearance.neutral(border.top.color);
 
   BorderSide _side(BorderSide s) => s.copyWith(
     color: AppAppearance.neutral(s.color)
@@ -433,6 +457,21 @@ class _PastelMeshPainter extends CustomPainter {
   bool shouldRepaint(_PastelMeshPainter oldDelegate) => false;
 }
 
+// Only a popup's outer panel opts into glass automatically. Its fields and
+// inner rows retain their own styling and do not mount nested backdrop layers.
+class _AppDialogPanelScope extends InheritedWidget {
+  final bool enabled;
+  const _AppDialogPanelScope({required this.enabled, required super.child});
+  static bool of(BuildContext context) =>
+      context
+          .dependOnInheritedWidgetOfExactType<_AppDialogPanelScope>()
+          ?.enabled ??
+      false;
+  @override
+  bool updateShouldNotify(_AppDialogPanelScope oldWidget) =>
+      enabled != oldWidget.enabled;
+}
+
 class AppDialog extends material.Dialog {
   const AppDialog({
     super.key,
@@ -453,30 +492,53 @@ class AppDialog extends material.Dialog {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
+    final transparentHost = backgroundColor?.a == 0;
+    final dialogShape =
+        shape ??
+        Theme.of(context).dialogTheme.shape ??
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(22));
+    final glassRadius = dialogShape is RoundedRectangleBorder
+        ? dialogShape.borderRadius.resolve(Directionality.of(context)).topLeft.x
+        : 22.0;
+    final materialShape =
+        AppAppearance.liquidGlass &&
+            dialogShape is OutlinedBorder &&
+            AppAppearance.neutral(dialogShape.side.color)
+        ? dialogShape.copyWith(side: BorderSide.none)
+        : dialogShape;
     return material.Dialog(
       backgroundColor: AppAppearance.liquidGlass
           ? Colors.transparent
           : backgroundColor == null
           ? null
           : AppAppearance.surface(backgroundColor!),
-      elevation: elevation,
-      shadowColor: shadowColor,
-      surfaceTintColor: surfaceTintColor,
+      elevation: transparentHost ? 0 : elevation,
+      shadowColor: transparentHost ? Colors.transparent : shadowColor,
+      surfaceTintColor: transparentHost ? Colors.transparent : surfaceTintColor,
       insetAnimationDuration: insetAnimationDuration,
       insetAnimationCurve: insetAnimationCurve,
       insetPadding: insetPadding,
       clipBehavior: clipBehavior,
-      shape: shape,
+      // Transparent hosts only position the custom panel. Inheriting the
+      // dialog theme's side would paint another border behind that panel.
+      shape: transparentHost ? const RoundedRectangleBorder() : materialShape,
       alignment: alignment,
       child: AppAppearance.liquidGlass && backgroundColor?.a != 0
           ? StudipheGlassSurface(
               quality: glass.GlassQuality.standard,
+              radius: glassRadius,
               color: AiUiColors(
                 AppAppearance.dark,
-              ).panel.withValues(alpha: .96),
-              child: child,
+              ).panel.withValues(alpha: AppAppearance.dark ? .42 : .48),
+              child: _AppDialogPanelScope(
+                enabled: false,
+                child: child ?? const SizedBox.shrink(),
+              ),
             )
-          : child,
+          : _AppDialogPanelScope(
+              enabled: transparentHost,
+              child: child ?? const SizedBox.shrink(),
+            ),
       semanticsRole: semanticsRole,
       constraints: constraints,
     );
@@ -517,11 +579,20 @@ class AppAlertDialog extends material.AlertDialog {
   @override
   Widget build(BuildContext context) {
     Theme.of(context);
-    return material.AlertDialog(
+    final dialog = material.AlertDialog(
       icon: icon,
       iconPadding: iconPadding,
       iconColor: iconColor == null ? null : AppAppearance.ink(iconColor!),
-      title: title,
+      title: Row(
+        children: [
+          Expanded(child: title ?? const SizedBox.shrink()),
+          IconButton(
+            tooltip: 'Đóng',
+            icon: const Icon(Icons.close, size: 20),
+            onPressed: () => Navigator.of(context).pop(),
+          ),
+        ],
+      ),
       titlePadding: titlePadding,
       titleTextStyle: AppAppearance.textStyle(titleTextStyle),
       content: content,
@@ -547,6 +618,21 @@ class AppAlertDialog extends material.AlertDialog {
       alignment: alignment,
       constraints: constraints,
       scrollable: scrollable,
+    ).build(context);
+    if (!AppAppearance.liquidGlass || dialog is! material.Dialog) return dialog;
+    // Reuse Material's layout, padding, scrolling and actions; replace only
+    // its dialog surface, so the glass layer follows the popup's actual size.
+    return AppDialog(
+      backgroundColor: backgroundColor ?? AiUiColors(AppAppearance.dark).panel,
+      insetPadding: dialog.insetPadding,
+      insetAnimationDuration: dialog.insetAnimationDuration,
+      insetAnimationCurve: dialog.insetAnimationCurve,
+      clipBehavior: dialog.clipBehavior,
+      shape: dialog.shape,
+      alignment: dialog.alignment,
+      constraints: dialog.constraints,
+      semanticsRole: dialog.semanticsRole,
+      child: dialog.child,
     );
   }
 }
@@ -822,14 +908,24 @@ class AppPageTransition extends PageTransitionsBuilder {
       curve: Curves.easeOutCubic,
       reverseCurve: Curves.easeInCubic,
     );
-    return FadeTransition(
-      opacity: curve,
+    return ClipRect(
       child: SlideTransition(
         position: Tween<Offset>(
-          begin: const Offset(.035, 0),
+          begin: const Offset(1, 0),
           end: Offset.zero,
         ).animate(curve),
-        child: child,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (AppAppearance.dark)
+              const ColoredBox(color: Colors.black)
+            else
+              const RepaintBoundary(
+                child: CustomPaint(painter: _PastelMeshPainter()),
+              ),
+            child,
+          ],
+        ),
       ),
     );
   }
@@ -1210,10 +1306,6 @@ class _AppGlassMaterialButtonState extends State<_AppGlassMaterialButton> {
             (source is material.FilledButton
                 ? theme.colorScheme.primary
                 : Colors.transparent);
-        final shape = style.shape?.resolve(current);
-        final radius = shape is RoundedRectangleBorder
-            ? shape.borderRadius.resolve(Directionality.of(context)).topLeft.x
-            : 12.0;
         final transparent = style.copyWith(
           foregroundColor: color.a > .45 && !AppAppearance.neutral(color)
               ? const WidgetStatePropertyAll(Colors.white)
@@ -1288,16 +1380,14 @@ class _AppGlassMaterialButtonState extends State<_AppGlassMaterialButton> {
           canRequestFocus: false,
           excludeFromSemantics: true,
           settings: studipheGlassSettings(),
-          quality: glass.GlassQuality.standard,
+          quality: StudipheGlassTuning.buttonQuality,
           useOwnLayer: true,
-          shape: glass.LiquidRoundedSuperellipse(
-            borderRadius: math.max(20, radius),
-          ),
+          shape: StudipheGlassTuning.buttonShape,
           tintColor: color.a == 1 && !AppAppearance.neutral(color)
               ? color.withValues(alpha: .88)
               : color,
           anchorStretch: true,
-          stretch: .35,
+          stretch: StudipheGlassTuning.get('stretch'),
           resistance: .015,
           anchorStretchSettings: const glass.AnchorStretchSettings(
             intensity: .30,
@@ -1317,9 +1407,11 @@ class _AppGlassMaterialButtonState extends State<_AppGlassMaterialButton> {
 
 /// Review choices retain animated geometry and use the shared glass surface.
 class AppReviewAnimatedSurface extends StatelessWidget {
+  final bool glassSurface;
   final AnimatedContainer _layout;
   AppReviewAnimatedSurface({
     super.key,
+    this.glassSurface = false,
     required Duration duration,
     Curve curve = Curves.linear,
     VoidCallback? onEnd,
@@ -1376,6 +1468,7 @@ class AppReviewAnimatedSurface extends StatelessWidget {
       transform: _layout.transform,
       transformAlignment: _layout.transformAlignment,
       child: AppSurface(
+        glassSurface: glassSurface,
         alignment: _layout.alignment,
         padding: _layout.padding,
         decoration: surface,

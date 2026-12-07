@@ -145,6 +145,7 @@ $cardsJson
   }
 
   Future<void> _startQuiz() async {
+    _listeningPlayCounts.clear();
     if (_cards.isEmpty) return;
 
     final copied = List<StudyCardItem>.from(_cards)..shuffle(_random);
@@ -288,6 +289,7 @@ $cardsJson
   }
 
   Future<void> _restart() async {
+    _listeningPlayCounts.clear();
     await this._finishStudySession();
     _matchTimer?.cancel();
     _matchTimer = null;
@@ -297,13 +299,11 @@ $cardsJson
     _matchElapsedMs = 0;
     // Reset orientation back to portrait
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-    setState(() {
-      _showSetup = true;
-      _isGeneratingSentenceQuiz = false;
-      _isGeminiTextGrading = false;
-      _finished = false;
+    if (!mounted) return;
+    Navigator.pop(context, {
+      'courseId': widget.courseId,
+      'reopenReviewSetup': true,
     });
-    this._openSetupSheet();
   }
 
   Future<void> _answerCard(StudyCardItem card, String selected) async {
@@ -389,6 +389,27 @@ $cardsJson
     final wrongCards = _wrongReviewCards;
     if (wrongCards.isEmpty) {
       this._showMessage('Không có câu sai để xem lại');
+      return;
+    }
+
+    if (_multipleChoice) {
+      Navigator.push(
+        context,
+        MaterialPageRoute<void>(
+          builder: (reviewContext) => appScaffold(
+            appBar: AppAppBar(title: const AppText('Xem lại trắc nghiệm')),
+            body: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _quizCards.length,
+              itemBuilder: (_, index) => this._buildQuestionCard(
+                _quizCards[index],
+                index,
+                reviewing: true,
+              ),
+            ),
+          ),
+        ),
+      );
       return;
     }
 

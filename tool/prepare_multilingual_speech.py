@@ -130,6 +130,20 @@ def prepare_python():
 
 
 def prepare_openjtalk():
+    source = prepare_openjtalk_source()
+    build = ROOT / 'build/openjtalk-iphoneos'
+    install = GENERATED / 'OpenJTalk'
+    run('cmake', '-S', source / 'src', '-B', build,
+        '-DCMAKE_SYSTEM_NAME=iOS', '-DCMAKE_OSX_SYSROOT=iphoneos',
+        '-DCMAKE_OSX_ARCHITECTURES=arm64', '-DCMAKE_OSX_DEPLOYMENT_TARGET=15.1',
+        '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_POLICY_VERSION_MINIMUM=3.5',
+        '-DCMAKE_POSITION_INDEPENDENT_CODE=ON', '-DBUILD_SHARED_LIBS=OFF',
+        '-DBUILD_PROGRAMS=OFF', f'-DCMAKE_INSTALL_PREFIX={install}')
+    run('cmake', '--build', build, '--parallel', '3')
+    run('cmake', '--install', build)
+
+
+def prepare_openjtalk_source():
     source = GENERATED / 'openjtalk'
     if not (source / '.git').exists():
         source.mkdir(parents=True, exist_ok=True)
@@ -143,18 +157,10 @@ def prepare_openjtalk():
     cmake = source / 'src/CMakeLists.txt'
     text = cmake.read_text().replace(' -fexec-charset=UTF-8', '').replace(' -finput-charset=UTF-8', '')
     cmake.write_text(text)
-    build = ROOT / 'build/openjtalk-iphoneos'
-    install = GENERATED / 'OpenJTalk'
-    run('cmake', '-S', source / 'src', '-B', build,
-        '-DCMAKE_SYSTEM_NAME=iOS', '-DCMAKE_OSX_SYSROOT=iphoneos',
-        '-DCMAKE_OSX_ARCHITECTURES=arm64', '-DCMAKE_OSX_DEPLOYMENT_TARGET=15.1',
-        '-DCMAKE_BUILD_TYPE=Release', '-DCMAKE_POLICY_VERSION_MINIMUM=3.5',
-        '-DCMAKE_POSITION_INDEPENDENT_CODE=ON', '-DBUILD_SHARED_LIBS=OFF',
-        '-DBUILD_PROGRAMS=OFF', f'-DCMAKE_INSTALL_PREFIX={install}')
-    run('cmake', '--build', build, '--parallel', '3')
-    run('cmake', '--install', build)
+    (RUNTIME / 'licenses').mkdir(parents=True, exist_ok=True)
     shutil.copy2(source / 'src/COPYING', RUNTIME / 'licenses/OpenJTalk-COPYING')
     shutil.copy2(source / 'src/mecab/COPYING', RUNTIME / 'licenses/MeCab-COPYING')
+    return source
 
 
 if __name__ == '__main__':

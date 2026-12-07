@@ -18,18 +18,31 @@ extension StatisticsPageStatePart01 on _StatisticsPageState {
             }
 
             final data = snapshot.data;
-            if (data == null) return this._buildError('Không có dữ liệu thống kê');
+            if (data == null)
+              return this._buildError('Không có dữ liệu thống kê');
 
-            return CustomScrollView(
-                physics: AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: EdgeInsets.fromLTRB(18, 16, 18, 26),
-                      child: this._buildDashboard(data),
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final sections = this._dashboardSections(
+                  data,
+                  constraints.maxWidth - 36 >= 980,
+                );
+                return CustomScrollView(
+                  key: const PageStorageKey('statistics-dashboard'),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(18, 16, 18, 26),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => sections[index](context),
+                          childCount: sections.length,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                );
+              },
             );
           },
         ),
@@ -43,7 +56,6 @@ extension StatisticsPageStatePart01 on _StatisticsPageState {
     if (value is num) return value.toInt();
     return int.tryParse(value.toString()) ?? 0;
   }
-
 
   String _languageLabelFromCode(String code) {
     switch (code) {
@@ -65,7 +77,6 @@ extension StatisticsPageStatePart01 on _StatisticsPageState {
     }
   }
 
-
   Color _languageColor(int index) {
     const colors = [
       _dashBlue,
@@ -77,7 +88,6 @@ extension StatisticsPageStatePart01 on _StatisticsPageState {
     ];
     return colors[index % colors.length];
   }
-
 
   Future<void> _purgeSoftDeletedCourses(Database db) async {
     final rows = await db.query(

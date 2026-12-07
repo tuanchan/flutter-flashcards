@@ -110,9 +110,7 @@ extension PronunciationOverlayStatePart02 on _PronunciationOverlayState {
       listenMode: stt.ListenMode.dictation,
       onResult: (result) {
         lastWords = result.recognizedWords.trim();
-        debugPrint(
-          'SPEECH WORDS: $lastWords | final=${result.finalResult}',
-        );
+        debugPrint('SPEECH WORDS: $lastWords | final=${result.finalResult}');
 
         // Partial results arrive after just the first word on many devices.
         // Keep listening through short pauses and only score the final phrase.
@@ -134,7 +132,6 @@ extension PronunciationOverlayStatePart02 on _PronunciationOverlayState {
     });
   }
 
-
   void _micStop() {
     _speech.stop();
     setState(() {
@@ -144,7 +141,6 @@ extension PronunciationOverlayStatePart02 on _PronunciationOverlayState {
     _pulseController.stop();
     _pulseController.reset();
   }
-
 
   void _micShowResult(String spoken) {
     if (spoken.isEmpty) {
@@ -169,6 +165,18 @@ extension PronunciationOverlayStatePart02 on _PronunciationOverlayState {
     });
 
     final pct = (score * 100).round();
+    widget.onWordsAssessed?.call([
+      for (final word in wordResults)
+        SpeechWordScore(
+          word.text,
+          word.ok ? 100 : 0,
+          word.ok ? 'None' : 'Mispronunciation',
+        ),
+    ]);
+    if (score * 100 > 73 && widget.onPassed != null) {
+      widget.onPassed!(score * 100);
+      return;
+    }
     if (pct == 100) {
       try {
         _successPlayer.stop().then((_) {
@@ -181,5 +189,4 @@ extension PronunciationOverlayStatePart02 on _PronunciationOverlayState {
       }
     }
   }
-
 }

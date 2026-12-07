@@ -68,9 +68,41 @@ class AppUi extends InheritedWidget {
           height: 1.5,
         ),
       ),
-      filledButtonTheme: FilledButtonThemeData(style: button),
-      elevatedButtonTheme: ElevatedButtonThemeData(style: button),
-      outlinedButtonTheme: OutlinedButtonThemeData(style: button),
+      filledButtonTheme: FilledButtonThemeData(
+        style: button.copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.disabled) ? colors.border : primary,
+          ),
+          foregroundColor: const WidgetStatePropertyAll(Colors.white),
+          side: const WidgetStatePropertyAll(BorderSide.none),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: button.copyWith(
+          backgroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.disabled) ? colors.border : primary,
+          ),
+          foregroundColor: const WidgetStatePropertyAll(Colors.white),
+          side: const WidgetStatePropertyAll(BorderSide.none),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: button.copyWith(
+          foregroundColor: WidgetStateProperty.resolveWith(
+            (states) =>
+                states.contains(WidgetState.disabled) ? colors.muted : primary,
+          ),
+          side: WidgetStateProperty.resolveWith(
+            (states) => BorderSide(
+              color: states.contains(WidgetState.disabled)
+                  ? colors.border
+                  : primary,
+            ),
+          ),
+        ),
+      ),
       textButtonTheme: TextButtonThemeData(
         style: button.copyWith(
           backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
@@ -88,6 +120,8 @@ class AppUi extends InheritedWidget {
         ),
       ),
       checkboxTheme: CheckboxThemeData(
+        visualDensity: VisualDensity.compact,
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         checkColor: const WidgetStatePropertyAll(Colors.white),
         fillColor: WidgetStateProperty.resolveWith(
           (s) => s.contains(WidgetState.selected) ? primary : colors.panel2,
@@ -200,7 +234,10 @@ Future<T?> showAppDialog<T>({
       data: AppUi.theme(dialogContext, colors),
       child: AppUi(
         colors: colors,
-        child: Builder(builder: builder),
+        child: _AppDialogPanelScope(
+          enabled: true,
+          child: Builder(builder: builder),
+        ),
       ),
     ),
   );
@@ -264,29 +301,31 @@ class AppSwitch extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   const AppSwitch({super.key, required this.value, required this.onChanged});
   @override
-  Widget build(BuildContext context) => AppAppearance.liquidGlass
-      ? glass.GlassSwitch(
-          value: value,
-          onChanged: onChanged,
-          activeColor: AppUi.primary,
-        )
-      : SizedBox(
-          width: 48,
-          height: 32,
-          child: FittedBox(
-            child: Switch(
-              value: value,
-              onChanged: onChanged,
-              activeTrackColor: AppUi.primary,
-              activeThumbColor: Colors.white,
-              inactiveTrackColor: AppUi.of(context).border,
-              inactiveThumbColor: Colors.white,
-              trackOutlineColor: const WidgetStatePropertyAll(
-                Colors.transparent,
+  Widget build(BuildContext context) => StudiphePressFeedback(
+    child: SizedBox(
+      width: 40,
+      height: 28,
+      child: FittedBox(
+        child: AppAppearance.liquidGlass
+            ? glass.GlassSwitch(
+                value: value,
+                onChanged: onChanged,
+                activeColor: AppUi.primary,
+              )
+            : Switch(
+                value: value,
+                onChanged: onChanged,
+                activeTrackColor: AppUi.primary,
+                activeThumbColor: Colors.white,
+                inactiveTrackColor: AppUi.of(context).border,
+                inactiveThumbColor: Colors.white,
+                trackOutlineColor: const WidgetStatePropertyAll(
+                  Colors.transparent,
+                ),
               ),
-            ),
-          ),
-        );
+      ),
+    ),
+  );
 }
 
 class AppStartQuizButton extends StatelessWidget {
@@ -390,9 +429,11 @@ class _AppRefreshFrameState extends State<AppRefreshFrame> {
         onPointerDown: (event) {
           if (_pointer != null) {
             _start = null;
+            setState(() => _pull = 0);
             return;
           }
-          if (_busy ||
+          if (StudiphePressFeedback.controlPointers.contains(event.pointer) ||
+              _busy ||
               ModalRoute.of(context)?.isCurrent != true ||
               FocusManager.instance.primaryFocus?.hasFocus == true &&
                   MediaQuery.viewInsetsOf(context).bottom > 0)

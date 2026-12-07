@@ -61,6 +61,7 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
                                       child: Padding(
                                         padding: EdgeInsets.all(22),
                                         child: AppSurface(
+                                          glassSurface: true,
                                           constraints: BoxConstraints(
                                             maxWidth: 460,
                                           ),
@@ -263,7 +264,7 @@ extension ReviewPracticePageStatePart01 on _ReviewPracticePageState {
           });
         } else {
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) this._openSetupSheet();
+            if (mounted) this._startQuiz();
           });
         }
       }

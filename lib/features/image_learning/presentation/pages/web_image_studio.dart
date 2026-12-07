@@ -32,21 +32,16 @@ class _WebImageStudioState extends State<WebImageStudio> {
     final controller = _controllers[_gpt];
     if (controller == null)
       return developer.ServiceExtensionResponse.result('{"ready":false}');
-    final evaluated = await controller.callAsyncJavaScript(
-      functionBody:
-          'const step = await $_webImageStep;' +
-          r'''
-const j=window.__fcImageJob;
-const users=[...document.querySelectorAll('[data-message-author-role="user"], [class~="group/user-message"], user-query')];
-const own=users.find(e=>e.textContent.includes(j?.marker));
-return {status:step.status,phase:step.phase,bytes:step.data?.length,
-users:users.map(e=>({len:e.textContent.length,hasMarker:e.textContent.includes(j?.marker)})),
-generated:[...document.querySelectorAll('[class~="group/generated-image-preview"] img')].map(e=>({w:e.naturalWidth,h:e.naturalHeight,after:own?!!(own.compareDocumentPosition(e)&Node.DOCUMENT_POSITION_FOLLOWING):null,before:j?.before?.includes(e.currentSrc||e.src)})),
-stop:[...document.querySelectorAll('[data-testid="stop-button"],button[aria-label="Stop"],button[aria-label="Stop response"]')].map(e=>({label:e.getAttribute('aria-label'),test:e.getAttribute('data-testid'),disabled:e.disabled,w:e.getBoundingClientRect().width,h:e.getBoundingClientRect().height,display:getComputedStyle(e).display,visibility:getComputedStyle(e).visibility,hidden:!!e.closest('[hidden],[aria-hidden="true"]')}))};
+    final evaluated = await controller.evaluateJavascript(
+      source: r'''
+JSON.stringify({host:location.hostname,ready:document.readyState,
+phase:window.__fcImageJob?.phase,
+expectedFiles:window.__fcImageJob?.expectedFiles,
+editor:!!document.querySelector('#prompt-textarea,rich-textarea [contenteditable="true"],textarea')})
 ''',
     );
     return developer.ServiceExtensionResponse.result(
-      jsonEncode({'value': evaluated?.value, 'error': evaluated?.error}),
+      jsonEncode({'ready': true, 'page': evaluated}),
     );
   }
 
@@ -56,6 +51,55 @@ stop:[...document.querySelectorAll('[data-testid="stop-button"],button[aria-labe
   bool _signingOut = false;
   String _notice = 'Đăng nhập website trước khi tạo ảnh.';
   int _job = 0;
+
+  void warmUp(bool gpt) {
+    if (!mounted || _opened.contains(gpt)) return;
+    setState(() => _opened.add(gpt));
+  }
+
+  Future<bool> hasSignedInSession(bool gpt) async {
+    if (_signingOut) return false;
+    warmUp(gpt);
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (mounted && DateTime.now().isBefore(deadline)) {
+      final controller = _controllers[gpt];
+      if (controller != null) {
+        try {
+          final result = await controller.evaluateJavascript(
+            source: gpt
+                ? r'''
+(() => {
+  if (location.hostname !== 'chatgpt.com') return false;
+  return !!document.querySelector('[data-testid="accounts-profile-button"], [data-testid="profile-button"], button[aria-label="Open profile menu"]');
+})()
+'''
+                : r'''
+(() => {
+  if (location.hostname !== 'gemini.google.com') return false;
+  const account = document.querySelector('a[href*="accounts.google.com/SignOutOptions"], a[aria-label*="Google Account"], a[aria-label*="Tài khoản Google"]');
+  const composer = document.querySelector('rich-textarea [contenteditable="true"], .ql-editor[contenteditable="true"], textarea');
+  const login = [...document.querySelectorAll('a,button')].some(e =>
+    /^(sign in|đăng nhập)$/i.test((e.innerText || '').trim()) && e.getBoundingClientRect().width > 0);
+  return !!composer && (!!account || !login);
+})()
+''',
+          );
+          if (result == true || result == 'true') {
+            if (mounted)
+              setState(
+                () => _notice =
+                    'Chatbox đã sẵn sàng. Ẩn trang để trở lại màn chụp.',
+              );
+            return true;
+          }
+        } catch (_) {
+          /* The sign-in page may still be loading. */
+        }
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+    }
+    return false;
+  }
 
   void show(bool gpt) => setState(() {
     if (!_busy && !_signingOut) _gpt = gpt;
@@ -154,6 +198,7 @@ stop:[...document.querySelectorAll('[data-testid="stop-button"],button[aria-labe
     required String language,
     required List<Map<String, String>> vocabulary,
     ValueChanged<String>? onStatus,
+    String? analysisPrompt,
   }) async {
     if (_busy || _signingOut)
       throw const FormatException('Trang AI đang xử lý. Hãy thử lại sau.');
@@ -185,7 +230,7 @@ stop:[...document.querySelectorAll('[data-testid="stop-button"],button[aria-labe
               .toList()
             ..sort();
       final references = <String>[];
-      for (final path in referencePaths.take(3)) {
+      for (final path in referencePaths.take(analysisPrompt == null ? 3 : 0)) {
         final data = await rootBundle.load(path);
         references.add(
           base64Encode(
@@ -210,7 +255,7 @@ stop:[...document.querySelectorAll('[data-testid="stop-button"],button[aria-labe
                     '''
 (() => {
 if (!['chatgpt.com', 'gemini.google.com'].includes(location.hostname)) return false;
-window.__fcImageJob = ${jsonEncode({'marker': marker, 'image': base64Encode(bytes), 'references': references, 'prompt': '''Create an actual vertical vocabulary PHOTO POSTER using the attached photo.
+window.__fcImageJob = ${jsonEncode({'marker': marker, 'textOnly': analysisPrompt != null, 'image': base64Encode(bytes), 'references': references, 'prompt': analysisPrompt != null ? '$analysisPrompt\nRequest reference: $marker. Return only the requested JSON, do not include this reference.' : '''Create an actual vertical vocabulary PHOTO POSTER using the attached photo.
 ${references.isEmpty ? '' : 'The FIRST attachment (flashcards-photo.png) is the source photo to transform. All remaining attachments (style-reference-N.png) are STYLE REFERENCES ONLY. Closely match their scrapbook composition, charcoal labels, white hand-drawn arrows, typography hierarchy, yellow Vietnamese translations and restrained decorative details. Do not copy their objects, vocabulary, logos or watermarks. Use only the source photo and the vocabulary below for content.'}
 Preserve the real scene and recognizable objects. Give EACH recognized object in
 the vocabulary list a clean, continuous opaque white sticker outline that follows
@@ -255,11 +300,43 @@ return true;
                       : map['status'] == 'download'
                       ? 'Website chặn tải ảnh. Nhấn Trang AI để xem kết quả.'
                       : map['phase'] == 'sent'
-                      ? 'Đã gửi. Đang chờ chatbox tạo ảnh đẹp, sẽ lâu hơn...'
+                      ? analysisPrompt != null
+                            ? 'Đã gửi ảnh. Đang chờ chatbox nhận diện từ vựng...'
+                            : 'Đã gửi. Đang chờ chatbox tạo ảnh đẹp, sẽ lâu hơn...'
                       : 'Đang chuẩn bị và tải ảnh lên chatbox...',
                 );
               }
               if (map['phase'] == 'sent') submitted = true;
+              if (map['status'] == 'download' && map['data'] is String) {
+                final uri = Uri.tryParse(map['data'] as String);
+                if (uri != null &&
+                    uri.scheme == 'https' &&
+                    (uri.host.endsWith('.googleusercontent.com') ||
+                        uri.host.endsWith('.oaiusercontent.com') ||
+                        uri.host == 'chatgpt.com')) {
+                  try {
+                    final response = await webImageHttp
+                        .get(uri)
+                        .timeout(const Duration(seconds: 45));
+                    if (response.statusCode == 200 &&
+                        (response.headers['content-type'] ?? '').startsWith(
+                          'image/',
+                        ) &&
+                        response.bodyBytes.length <= 20000000) {
+                      final image = response.bodyBytes;
+                      await _png(image); // Validate downloaded image bytes.
+                      return image;
+                    }
+                  } catch (_) {
+                    /* Keep the visible website download fallback. */
+                  }
+                }
+              }
+              if (analysisPrompt != null &&
+                  map['status'] == 'text' &&
+                  map['data'] is String) {
+                return Uint8List.fromList(utf8.encode(map['data'] as String));
+              }
               if (map['status'] == 'image' && map['data'] is String) {
                 final data = map['data'] as String;
                 if (data.length > 28000000) {
@@ -496,6 +573,7 @@ const _webImageStep = r'''
   if (!j) return {status:'action'};
   const result = (status, data) => ({status, marker:j.marker, phase:j.phase, data});
   if (!['chatgpt.com','gemini.google.com'].includes(location.hostname)) return result('action');
+  if (document.readyState !== 'complete') return result('waiting');
   const editor = document.querySelector('#prompt-textarea, rich-textarea [contenteditable="true"], textarea[placeholder], [contenteditable="true"][role="textbox"]');
   function fillComposer() {
     if (!editor) return false;
@@ -515,7 +593,7 @@ const _webImageStep = r'''
   const users = [...document.querySelectorAll('[data-message-author-role="user"], [class~="group/user-message"], user-query')];
   const own = users.find(e => e.textContent.includes(j.marker));
   if (own) j.phase = 'sent';
-  const sendSelector = '[data-testid="send-button"], button.send-button, button[aria-label="Send"], button[aria-label="Send message"], button[aria-label="Gửi tin nhắn"]';
+  const sendSelector = '[data-testid="send-button"], button.send-button, button[data-test-id="send-button"], button[aria-label="G\u1eedi"], button[aria-label="Send"], button[aria-label="Send message"], button[aria-label="Gửi tin nhắn"]';
   function composerScope() {
     // Limit upload evidence to this composer. Old chat images and unrelated
     // attachment containers elsewhere on the page are not upload confirmation.
@@ -543,8 +621,11 @@ const _webImageStep = r'''
         .sort((a,b) => Number(!!scope?.contains(b)) - Number(!!scope?.contains(a)) ||
             Number(b.multiple) - Number(a.multiple))[0];
     if (!input) {
+      const uploadItem = [...document.querySelectorAll('[role="menuitem"], button')].find(e =>
+        /^(upload files|upload file|t\u1ea3i t\u1ec7p l\u00ean|t\u1ea3i t\u1ec7p)$/i.test((e.innerText || '').trim()) && e.getBoundingClientRect().width > 0);
+      if (uploadItem) { uploadItem.click(); return result('waiting'); }
       if (!j.attachOpened) {
-        const attach = document.querySelector('[data-testid="composer-plus-btn"], button[aria-label*="Upload"], button[aria-label*="upload"], button[aria-label*="Attach"], button[aria-label*="Tải tệp"]');
+        const attach = document.querySelector('[data-testid="composer-plus-btn"], button[aria-label*="Upload"], button[aria-label*="upload"], button[aria-label*="Attach"], button[aria-label*="Tải tệp"], button[aria-label="Nội dung tải lên và công cụ"], button[aria-label="Uploads and tools"]');
         if (attach) { attach.click(); j.attachOpened = true; return result('waiting'); }
       }
       return result('action');
@@ -559,13 +640,14 @@ const _webImageStep = r'''
       transfer.items.add(new File([bytes], name, {type:'image/png'}));
     });
     input.files = transfer.files;
-    input.dispatchEvent(new Event('change', {bubbles:true}));
     j.expectedFiles = [...transfer.files].map(f => f.name);
+    input.dispatchEvent(new Event('change', {bubbles:true}));
     j.attachmentsStable = 0;
     j.phase = 'ready';
     return result('waiting');
   }
   if (j.phase === 'ready') {
+    if (!j.expectedFiles?.length) j.expectedFiles = ['flashcards-photo.png', ...(j.references || []).map((_,i)=>`style-reference-${i+1}.png`)];
     if (editor && !(editor.value || editor.textContent || '').includes(j.marker)) {
       fillComposer();
       return result('waiting');
@@ -574,16 +656,44 @@ const _webImageStep = r'''
     if (!scope) return result('action');
     // A file input retaining File objects is not proof the website uploaded them.
     // Require named previews for the source and every style reference instead.
-    const previews = [...scope.querySelectorAll('[data-testid*="attachment"], [data-testid*="file-thumbnail"], .file-preview, .attachment-container, img, [data-filename]')]
+    const previews = [...scope.querySelectorAll('[data-testid*="attachment"], [data-testid*="file-thumbnail"], .file-preview, .attachment-container, [data-test-id*="file"], [data-test-id*="upload"], img, [data-filename], [title], [aria-label]')]
         .filter(e => !editor.contains(e) && e.getBoundingClientRect().width > 0 &&
             e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden');
     const evidence = previews.map(e => [e.textContent, e.getAttribute('alt'),
         e.getAttribute('title'), e.getAttribute('aria-label'), e.getAttribute('data-filename')].filter(Boolean).join(' '));
     const expected = j.expectedFiles || [];
-    const attached = expected.length > 0 && expected.every(name => evidence.some(text => text.includes(name)));
+    let attached = expected.length > 0 && expected.every(name => evidence.some(text => text.includes(name)));
+    // Gemini's mobile composer omits filenames. Verify the actual preview
+    // pixels against every file in this job instead of counting old images.
+    if (!attached && location.hostname === 'gemini.google.com') {
+      try {
+        const signature = image => {
+          const canvas = document.createElement('canvas'); canvas.width=16; canvas.height=16;
+          const ctx=canvas.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,16,16); ctx.drawImage(image,0,0,16,16);
+          return [...ctx.getImageData(0,0,16,16).data];
+        };
+        if (!j.expectedPixels || j.pixelVersion !== 2) {
+          j.pixelVersion = 2;
+          j.expectedPixels = await Promise.all([j.image,...(j.references||[])].map(data => new Promise((resolve,reject)=>{
+            const img=new Image(); img.onload=()=>{try{resolve(signature(img));}catch(e){reject(e);}};
+            img.onerror=reject; img.src='data:image/png;base64,'+data;
+          })));
+        }
+        const actual=[...scope.querySelectorAll('img.gem-attachment-style-img, .file-preview img')]
+          .filter(img=>img.complete && img.naturalWidth>0 && img.getBoundingClientRect().width>0)
+          .map(signature);
+        const used=new Set();
+        attached=j.expectedPixels.length===expected.length && j.expectedPixels.every(pixels=>{
+          const index=actual.findIndex((sample,i)=>!used.has(i) &&
+            pixels.reduce((sum,value,n)=>sum+Math.abs(value-sample[n]),0)/pixels.length<20);
+          if(index<0)return false; used.add(index); return true;
+        });
+      } catch (_) { attached=false; }
+    }
     const uploading = scope.querySelector('[role="progressbar"], [aria-busy="true"], [aria-label*="Uploading"], [aria-label*="Đang tải"]');
     const failed = scope.querySelector('[role="alert"], [data-testid*="upload-error"]');
     const send = scope.querySelector(sendSelector);
+
     if (attached && !uploading && !failed && send && !send.disabled && editor && (editor.value || editor.textContent).includes(j.marker)) {
       j.attachmentsStable = (j.attachmentsStable || 0) + 1;
       if (j.attachmentsStable < 2) return result('waiting');
@@ -602,6 +712,18 @@ const _webImageStep = r'''
       .some(e => !e.disabled && e.getBoundingClientRect().width > 0 &&
           e.getBoundingClientRect().height > 0 && getComputedStyle(e).visibility !== 'hidden');
   const candidates = [...new Set([...generated, ...responses.flatMap(e => [...e.querySelectorAll('img')])])];
+  if (j.textOnly) {
+    if (generating || !responses.length) return result('waiting');
+    const response = responses[responses.length - 1];
+    const node = response.querySelector('.markdown, .markdown-main-panel, .model-response-text') || response;
+    const text = (node.innerText || node.textContent || '').trim();
+    const first = text.indexOf('{'), last = text.lastIndexOf('}');
+    if (first < 0 || last <= first) return result('waiting');
+    const json = text.slice(first, last + 1);
+    try { JSON.parse(json); } catch (_) { return result('waiting'); }
+    if (j.lastText !== json) { j.lastText = json; return result('waiting'); }
+    return result('text', json);
+  }
   const images = candidates.filter(i => i.complete &&
       i.naturalWidth >= 384 && i.naturalHeight >= 256 && !(j.before || []).includes(i.currentSrc || i.src));
   if (generating || !images.length) return result('waiting');
@@ -609,14 +731,23 @@ const _webImageStep = r'''
   if (j.last !== src) { j.last=src; return result('waiting'); }
   try {
     const response = await fetch(src, {credentials:'include'});
-    if (!response.ok) return result('download');
+    if (!response.ok) return result('download',src);
     const blob = await response.blob();
-    if (!blob.type.startsWith('image/') || blob.size > 20000000) return result('download');
+    if (blob.size === 0 || blob.size > 20000000) return result('download',src);
     const data = await new Promise((resolve,reject) => {
       const reader = new FileReader(); reader.onerror=reject;
       reader.onload=() => resolve(reader.result.split(',')[1]); reader.readAsDataURL(blob);
     });
     return result('image',data);
-  } catch (_) { return result('download'); }
+  } catch (_) {
+    try {
+      const image=images[images.length-1];
+      const canvas=document.createElement('canvas'); canvas.width=image.naturalWidth; canvas.height=image.naturalHeight;
+      canvas.getContext('2d').drawImage(image,0,0);
+      const data=canvas.toDataURL('image/png').split(',')[1];
+      if(data && data.length<28000000)return result('image',data);
+    } catch (_) {}
+    return result('download',src);
+  }
 })()
 ''';

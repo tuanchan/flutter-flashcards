@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.22.1)
+project(flashcards_speech LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../../../../.." ABSOLUTE)
+set(VENDOR "${ROOT}/ios/Pronunciada/vendor")
+set(ORT "${ROOT}/build/speech-android-ort")
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(BUILD_PROGRAMS OFF CACHE BOOL "" FORCE)
+set(CMAKE_POLICY_VERSION_MINIMUM 3.5)
+add_subdirectory("${ROOT}/ios/Pronunciada/Generated/openjtalk/src" "${CMAKE_CURRENT_BINARY_DIR}/openjtalk")
+file(GLOB SCORER "${VENDOR}/pronunciada/csrc/*.cc")
+file(GLOB FBANK "${VENDOR}/kaldi-native-fbank/csrc/*.cc")
+add_library(onnxruntime SHARED IMPORTED)
+set_target_properties(onnxruntime PROPERTIES IMPORTED_LOCATION "${ORT}/jni/${ANDROID_ABI}/libonnxruntime.so")
+add_library(flashcards_speech SHARED speech_jni.cpp ${SCORER} ${FBANK}
+    "${VENDOR}/kissfft/kiss_fft.c" "${VENDOR}/kissfft/kiss_fftr.c")
+target_include_directories(flashcards_speech PRIVATE "${VENDOR}" "${VENDOR}/kissfft" "${ORT}/headers"
+    "${ROOT}/ios/Pronunciada/Generated/openjtalk/src")
+set(JTALK "${ROOT}/ios/Pronunciada/Generated/openjtalk/src")
+foreach(PART jpcommon mecab/src mecab2njd njd njd2jpcommon njd_set_accent_phrase
+    njd_set_accent_type njd_set_digit njd_set_long_vowel njd_set_pronunciation
+    njd_set_unvoiced_vowel text2mecab)
+    target_include_directories(flashcards_speech PRIVATE "${JTALK}/${PART}")
+endforeach()
+target_compile_options(flashcards_speech PRIVATE -ffp-contract=off)
+target_link_options(flashcards_speech PRIVATE "-Wl,-z,max-page-size=16384")
+target_link_libraries(flashcards_speech PRIVATE onnxruntime openjtalk log)

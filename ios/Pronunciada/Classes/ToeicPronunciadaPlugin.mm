@@ -48,8 +48,19 @@
   if ([call.method isEqualToString:@"status"]) {
     NSString *language = [call.arguments isKindOfClass:[NSDictionary class]] ? call.arguments[@"language"] : @"en";
     language = language ?: @"en";
-    BOOL frontendReady = [language isEqualToString:@"en"] ||
-        [[NSFileManager defaultManager] fileExistsAtPath:[NSBundle.mainBundle.bundlePath stringByAppendingPathComponent:@"g2p/speech_text_frontend.py"]];
+    NSFileManager *files = NSFileManager.defaultManager;
+    NSString *root = NSBundle.mainBundle.bundlePath;
+    BOOL frontendReady = YES;
+    if (![language isEqualToString:@"en"]) {
+      for (NSString *asset in @[@"g2p/speech_text_frontend.py", @"g2p/pronunciada/data/zipa_tokens.txt",
+                               @"python/lib/python3.13/encodings/__init__.py",
+                               @"Frameworks/array.framework/array", @"Frameworks/unicodedata.framework/unicodedata"]) {
+        frontendReady = frontendReady && [files fileExistsAtPath:[root stringByAppendingPathComponent:asset]];
+      }
+      if ([language isEqualToString:@"ja"]) {
+        frontendReady = frontendReady && [files fileExistsAtPath:[root stringByAppendingPathComponent:@"openjtalk-dictionary/sys.dic"]];
+      }
+    }
     result(@{ @"available": @(_modelPath != nil && _bundles[language] != nil && frontendReady),
               @"languages": _bundles.allKeys,
               @"engine": @"Pronunciada 1.1.7 C++", @"offline": @YES });
@@ -145,7 +156,8 @@
         if (generation != self->_generation.load()) {
           result([FlutterError errorWithCode:@"speech_cancelled" message:@"Scoring cancelled" details:nil]);
         } else if (failure != nil || output == nil) {
-          result([FlutterError errorWithCode:@"speech_engine" message:@"On-device scoring could not finish" details:nil]);
+          NSString *code = [failure isEqualToString:@"text_frontend"] ? @"speech_text_frontend" : @"speech_engine";
+          result([FlutterError errorWithCode:code message:@"On-device scoring could not finish" details:nil]);
         } else {
           result(output);
         }

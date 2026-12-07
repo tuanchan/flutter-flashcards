@@ -3,6 +3,7 @@ plugins {
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.chaquo.python")
 }
 
 val androidKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
@@ -40,6 +41,21 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        externalNativeBuild {
+            cmake { arguments += "-DANDROID_STL=c++_shared" }
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+    sourceSets.getByName("main") {
+        assets.srcDir("../../ios/Pronunciada/Generated/Runtime")
+        jniLibs.srcDir("../../build/speech-android-ort/jni")
     }
 
     signingConfigs {
@@ -63,6 +79,16 @@ android {
                     signingConfigs.getByName("debug")
                 }
         }
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = "3.13"
+        extractPackages("pronunciada", "jieba", "pypinyin", "opencc")
+    }
+    sourceSets.getByName("main") {
+        srcDir("../../ios/Pronunciada/Generated/Runtime/g2p")
     }
 }
 

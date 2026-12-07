@@ -56,6 +56,7 @@ int _naturalCompareText(String a, String b) {
 
 class _HomePageState extends State<HomePage>
     with SingleTickerProviderStateMixin {
+  bool _sortMenuOpen = false;
   bool isOpen = false;
   bool _isHomeNavExpanded = false;
   bool _courseLoadInFlight = false;
