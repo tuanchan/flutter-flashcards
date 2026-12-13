@@ -60,6 +60,41 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
               }
             }
 
+            Widget reviewArrow({required bool previous}) {
+              final enabled = previous
+                  ? reviewIndex > 0
+                  : reviewIndex < wrongCards.length - 1;
+              return SizedBox(
+                width: 54,
+                height: 50,
+                child: AppOutlinedButton(
+                  onPressed: enabled
+                      ? () => moveReview(previous ? -1 : 1)
+                      : null,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: Size.zero,
+                    padding: EdgeInsets.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    foregroundColor: AppAppearance.dark
+                        ? Colors.white
+                        : AppAppearance.lightAction,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Tooltip(
+                    message: previous ? 'Câu trước' : 'Câu sau',
+                    child: Icon(
+                      previous
+                          ? Icons.chevron_left_rounded
+                          : Icons.chevron_right_rounded,
+                      size: 24,
+                    ),
+                  ),
+                ),
+              );
+            }
+
             return Padding(
               padding: EdgeInsets.only(
                 left: 16,
@@ -69,6 +104,7 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
               ),
               child: Center(
                 child: AppSurface(
+                  glassSurface: true,
                   constraints: BoxConstraints(maxWidth: 760),
                   padding: EdgeInsets.fromLTRB(18, 16, 18, 16),
                   decoration: BoxDecoration(
@@ -154,6 +190,7 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
                         ),
                         SizedBox(height: 8),
                         AppSurface(
+                          glassSurface: true,
                           width: double.infinity,
                           padding: EdgeInsets.symmetric(vertical: 14),
                           decoration: BoxDecoration(
@@ -221,32 +258,13 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
                         SizedBox(height: 16),
                         Row(
                           children: [
-                            SizedBox(
-                              width: 54,
-                              child: this._outlineButton(
-                                text: '',
-                                icon: Icons.chevron_left_rounded,
-                                onTap: reviewIndex <= 0
-                                    ? () {}
-                                    : () => moveReview(-1),
-                              ),
-                            ),
+                            reviewArrow(previous: true),
                             Spacer(),
                             this._statChip(
                               text: '${reviewIndex + 1}/${wrongCards.length}',
                             ),
                             Spacer(),
-                            SizedBox(
-                              width: 54,
-                              child: this._solidButton(
-                                text: '',
-                                icon: Icons.chevron_right_rounded,
-                                color: Color(0xff4257ff),
-                                onTap: reviewIndex >= wrongCards.length - 1
-                                    ? () {}
-                                    : () => moveReview(1),
-                              ),
-                            ),
+                            reviewArrow(previous: false),
                           ],
                         ),
                       ],
@@ -315,10 +333,17 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
       _essayController.text = _selectedAnswerMap[previousCard.id] ?? '';
       _essayQuestionStartedAt = DateTime.now();
     });
+    if (_listening || (_sentenceMode && previousIndex % 3 == 2)) {
+      unawaited(this._playListeningAudio());
+    }
   }
 
   Future<void> _submitEssay({bool allowEmptyAsSkip = false}) async {
-    if (_quizCards.isEmpty || _finished || _isGeminiTextGrading) return;
+    if (_quizCards.isEmpty ||
+        _finished ||
+        _isGeminiTextGrading ||
+        _choosingEssayGrading)
+      return;
     final card = _quizCards[_currentEssayIndex];
     final typed = _essayController.text.trim();
 
@@ -327,8 +352,51 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
       return;
     }
 
-    final ok = this._isEssayAnswerCorrect(card, typed);
     final wasLast = _currentEssayIndex + 1 >= _quizCards.length;
+    var useAi = false;
+    if (wasLast && _usesGeminiTextGrading) {
+      _choosingEssayGrading = true;
+      final choice = await showAppDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AppAlertDialog(
+          title: const AppText('Chọn cách chấm'),
+          content: const AppText(
+            'Chấm thường đối chiếu với đáp án. Chấm AI đánh giá cả câu trả lời tương đương nghĩa.',
+          ),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: AppOutlinedButton(
+                    onPressed: () => Navigator.pop(dialogContext, false),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
+                    child: const Text('Chấm thường'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: AppElevatedButton.icon(
+                    onPressed: () => Navigator.pop(dialogContext, true),
+                    icon: aiProviderIcon(size: 18, color: Colors.white),
+                    label: const Text('Chấm AI'),
+                    style: ElevatedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      backgroundColor: AppUi.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ).whenComplete(() => _choosingEssayGrading = false);
+      if (!mounted || choice == null || _finished) return;
+      useAi = choice;
+    }
+    final ok = this._isEssayAnswerCorrect(card, typed);
 
     setState(() {
       _answeredCards.add(card.id);
@@ -356,7 +424,12 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
 
     if (_finished) {
       if (_usesGeminiTextGrading) {
-        await this._finalizeTextModeWithGemini();
+        if (useAi) {
+          await this._finalizeTextModeWithGemini();
+        } else {
+          await this._recordFinalTextResults();
+          await this._finishStudySession();
+        }
       } else {
         await this._finishStudySession();
       }
@@ -411,23 +484,41 @@ extension ReviewPracticePageStatePart04 on _ReviewPracticePageState {
   }
 
   Future<void> _playListeningAudio() async {
-    if (_quizCards.isEmpty || _finished || _isPlayingListeningAudio) return;
+    if (_quizCards.isEmpty || _finished) return;
 
     final card = _quizCards[_currentEssayIndex];
-    setState(() => _isPlayingListeningAudio = true);
+    final pending = _listeningPlaybackFuture;
+    if (pending != null) {
+      try {
+        await pending;
+      } catch (_) {}
+      if (!mounted || _finished || _quizCards[_currentEssayIndex].id != card.id)
+        return;
+      if (_isPlayingListeningAudio) return;
+    }
+    final count = _listeningPlayCounts[card.id] ?? 0;
+    if (count >= 2) return;
+    setState(() {
+      _isPlayingListeningAudio = true;
+      _listeningPlayCounts[card.id] = count + 1;
+    });
 
     try {
-      await TtsAudioCache.instance.playText(
+      final playback = TtsAudioCache.instance.playText(
         text: card.term,
         languageCode: this._languageForCard(card).isNotEmpty
             ? this._languageForCard(card)
             : 'zh-TW',
         courseId: card.courseId,
       );
+      _listeningPlaybackFuture = playback;
+      await playback;
     } catch (e) {
+      _listeningPlayCounts[card.id] = count;
       this._showMessage('Không phát được âm thanh');
       debugPrint('PLAY LISTENING TTS ERROR: $e');
     } finally {
+      _listeningPlaybackFuture = null;
       if (mounted) setState(() => _isPlayingListeningAudio = false);
     }
   }

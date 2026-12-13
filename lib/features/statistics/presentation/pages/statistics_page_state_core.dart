@@ -10,11 +10,29 @@ class _StatisticsPageState extends State<StatisticsPage> {
   late final StreamSubscription<AuthState> _statisticsAuthSubscription;
   final Set<int> _expandedCourseIds = {};
   final TextEditingController _srsSearchController = TextEditingController();
-  final ValueNotifier<bool> _srsOnlyDueTodayNotifier =
-      ValueNotifier<bool>(true);
+  final ValueNotifier<bool> _srsOnlyDueTodayNotifier = ValueNotifier<bool>(
+    true,
+  );
   final Map<int, int> _courseSrsLevelDraft = {};
   final Map<int, DateTime> _courseSrsDateDraft = {};
   bool _isDashboardRefreshing = false;
+  Timer? _statisticsReloadTimer, _srsSearchTimer;
+  bool _statisticsReloadRunning = false, _statisticsReloadQueued = false;
+  int _statisticsLoadGeneration = 0;
+  final ValueNotifier<String> _srsSearchQuery = ValueNotifier<String>('');
+
+  void _scheduleSrsSearch(String query) {
+    _srsSearchTimer?.cancel();
+    _srsSearchTimer = Timer(const Duration(milliseconds: 180), () {
+      if (mounted) _srsSearchQuery.value = query;
+    });
+  }
+
+  void _clearSrsSearch() {
+    _srsSearchTimer?.cancel();
+    _srsSearchController.clear();
+    _srsSearchQuery.value = '';
+  }
 
   List<Map<String, Object?>> _extractSrsImportItems(Object? decoded) {
     final source = decoded is Map ? decoded['items'] : decoded;
@@ -122,13 +140,14 @@ class _StatisticsPageState extends State<StatisticsPage> {
     _srsManagerFuture = this._loadSrsEditorItems();
     _statisticsSyncSubscription = SupabaseSyncService.instance.syncCompleted
         .listen((result) {
-          if (mounted &&
-              !_isDashboardRefreshing) {
+          if (mounted && !_isDashboardRefreshing) {
             this.reloadStatistics();
           }
         });
-    _statisticsRealtimeSubscription =
-        SupabaseSyncService.instance.remoteDataChanged.listen((_) {
+    _statisticsRealtimeSubscription = SupabaseSyncService
+        .instance
+        .remoteDataChanged
+        .listen((_) {
           if (mounted) this.reloadStatistics();
         });
     _statisticsAuthSubscription = SupabaseConfig.onAuthStateChange.listen((_) {
@@ -138,6 +157,9 @@ class _StatisticsPageState extends State<StatisticsPage> {
 
   @override
   void dispose() {
+    _statisticsReloadTimer?.cancel();
+    _srsSearchTimer?.cancel();
+    _srsSearchQuery.dispose();
     _statisticsSyncSubscription.cancel();
     _statisticsRealtimeSubscription.cancel();
     _statisticsAuthSubscription.cancel();
@@ -149,6 +171,60 @@ class _StatisticsPageState extends State<StatisticsPage> {
   @override
   Widget build(BuildContext context) {
     Theme.of(context); // Observe appearance changes for legacy explicit styles.
-    return AppRefreshFrame(onRefresh: () => this._refreshDashboard(), child: this._buildStatisticsPagePage(context));
+    return AppRefreshFrame(
+      onRefresh: () => this._refreshDashboard(),
+      child: this._buildStatisticsPagePage(context),
+    );
+  }
+}
+
+// Lazily mount the editor, then preserve unsaved field edits when scrolled away.
+class _StatisticsKeepAlive extends StatefulWidget {
+  final Widget child;
+  const _StatisticsKeepAlive({required this.child});
+  @override
+  State<_StatisticsKeepAlive> createState() => _StatisticsKeepAliveState();
+}
+
+class _StatisticsKeepAliveState extends State<_StatisticsKeepAlive>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
+  }
+}
+
+// Create card editors on first expansion, retaining edits and the collapse animation.
+class _StatisticsCourseExpansion extends StatefulWidget {
+  final bool expanded;
+  final WidgetBuilder builder;
+  const _StatisticsCourseExpansion({
+    required this.expanded,
+    required this.builder,
+  });
+  @override
+  State<_StatisticsCourseExpansion> createState() =>
+      _StatisticsCourseExpansionState();
+}
+
+class _StatisticsCourseExpansionState
+    extends State<_StatisticsCourseExpansion> {
+  Widget? _content;
+  @override
+  Widget build(BuildContext context) {
+    if (widget.expanded) _content = widget.builder(context);
+    return AnimatedCrossFade(
+      firstChild: const SizedBox.shrink(),
+      secondChild: _content ?? const SizedBox.shrink(),
+      crossFadeState: widget.expanded
+          ? CrossFadeState.showSecond
+          : CrossFadeState.showFirst,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 180),
+    );
   }
 }

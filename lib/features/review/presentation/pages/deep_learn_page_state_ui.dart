@@ -800,14 +800,16 @@ extension _DeepLearnPageStateUi on _DeepLearnPageState {
               child: AppOutlinedButton(
                 onPressed: _reset,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Color(0xffdce3ff),
+                  foregroundColor: AppAppearance.dark
+                      ? const Color(0xffdce3ff)
+                      : AppAppearance.lightAction,
                   side: BorderSide(color: _borderStrong),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                   padding: EdgeInsets.symmetric(vertical: 14),
                 ),
-                child: AppText(
+                child: Text(
                   'Reset học lại',
                   style: TextStyle(fontWeight: FontWeight.w900),
                 ),

@@ -737,57 +737,36 @@ class _AddRowButtonState extends State<_AddRowButton> {
 
 // ─── Save Button ─────────────────────────────────────────────────────────────
 
-class _SaveButton extends StatefulWidget {
+class _SaveButton extends StatelessWidget {
   final bool isSaving;
   final VoidCallback onTap;
 
   _SaveButton({required this.isSaving, required this.onTap});
 
   @override
-  State<_SaveButton> createState() => _SaveButtonState();
-}
-
-class _SaveButtonState extends State<_SaveButton> {
-  bool _isPressed = false;
-
-  @override
   Widget build(BuildContext context) {
     Theme.of(context); // Observe appearance changes for legacy explicit styles.
-    return GestureDetector(
-      onTapDown: widget.isSaving
-          ? null
-          : (_) => setState(() => _isPressed = true),
-      onTapUp: widget.isSaving
-          ? null
-          : (_) => setState(() => _isPressed = false),
-      onTapCancel: () => setState(() => _isPressed = false),
-      onTap: widget.isSaving ? null : widget.onTap,
-      child: AnimatedContainer(
-        duration: Duration(milliseconds: 90),
-        transform: Matrix4.translationValues(0, _isPressed ? 1 : 0, 0),
-        padding: EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-        decoration: BoxDecoration(
-          color: _isPressed ? Color(0xff3658df) : Color(0xff4268ff),
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: widget.isSaving
-            ? SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              )
-            : AppText(
-                "Lưu",
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                ),
+    return AppPrimaryActionButton(
+      onPressed: isSaving ? null : onTap,
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 22),
+      child: isSaving
+          ? SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Colors.white,
               ),
-      ),
+            )
+          : AppText(
+              "Lưu",
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 15,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
     );
   }
 }
@@ -1099,7 +1078,7 @@ class _TxtImportPreviewDialogState extends State<_TxtImportPreviewDialog> {
                   ),
                 ],
               ),
-              Divider(color: AppColors.border.withOpacity(0.15), height: 20),
+              SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(

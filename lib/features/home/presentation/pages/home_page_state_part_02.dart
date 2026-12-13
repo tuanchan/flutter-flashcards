@@ -127,13 +127,6 @@ extension HomePageStatePart02 on _HomePageState {
   }
 
   Future<void> _openReviewSetupSheet(CourseListItem targetCourse) async {
-    final savedMultipleChoice =
-        await AppSettingsStore.getBool('review.multipleChoice') ?? true;
-    final savedEssay = await AppSettingsStore.getBool('review.essay') ?? false;
-    final savedListening =
-        await AppSettingsStore.getBool('review.listening') ?? false;
-    final savedMatchingPairs =
-        await AppSettingsStore.getBool('review.matchingPairs') ?? false;
     final savedAnswerByDefinition =
         await AppSettingsStore.getBool('review.answerByDefinition') ?? true;
     final savedQuestionLimit =
@@ -154,11 +147,11 @@ extension HomePageStatePart02 on _HomePageState {
         barrierColor: Colors.black.withOpacity(0.55),
         builder: (sheetContext) {
           int localLimit = initialQuestionLimit;
-          bool localMc = savedMultipleChoice;
-          bool localEssay = savedEssay;
-          bool localListening = savedListening;
-          bool localMatchingPairs = savedMatchingPairs;
-          bool localSentenceMode = false;
+          bool localMc = false;
+          bool localEssay = false;
+          bool localListening = false;
+          bool localMatchingPairs = false;
+          bool localSentenceMode = true;
           bool localAnswerByDefinition = savedAnswerByDefinition;
 
           return StatefulBuilder(
@@ -260,6 +253,15 @@ extension HomePageStatePart02 on _HomePageState {
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: IconButton(
+                                tooltip: 'Đóng',
+                                icon: const Icon(Icons.close, size: 20),
+                                onPressed: () =>
+                                    Navigator.of(sheetContext).pop(),
+                              ),
+                            ),
                             Column(
                               children: [
                                 Row(
@@ -363,7 +365,7 @@ extension HomePageStatePart02 on _HomePageState {
                               ],
                             ),
                             SizedBox(height: 14),
-                            Divider(color: AppUi.of(context).border),
+                            SizedBox(height: 16),
                             SizedBox(height: 8),
                             this._switchTile(
                               text: 'Học Chuyên Sâu',
@@ -473,7 +475,15 @@ extension HomePageStatePart02 on _HomePageState {
                                       : targetCourse.id;
                                   if (true) {
                                     await this.loadCourses();
+                                    if (!mounted) return;
                                     this._navigateHomeToCourse(targetId);
+                                  }
+                                  if (mounted &&
+                                      navResult is Map &&
+                                      navResult['reopenReviewSetup'] == true) {
+                                    await this._openReviewSetupSheet(
+                                      targetCourse,
+                                    );
                                   }
                                 },
                               ),

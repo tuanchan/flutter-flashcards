@@ -10,7 +10,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
     bool showLabelChip = true,
   }) {
     return AppSurface(
-      glassSurface: true,
+      glassSurface: false,
       glassQuality: glass.GlassQuality.minimal,
       width: double.infinity,
       height: double.infinity,
@@ -248,7 +248,9 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
             alignment: alignment,
             padding: padding,
             decoration: BoxDecoration(
-              color: color,
+              color: AppAppearance.liquidGlass && AppAppearance.neutral(color)
+                  ? color.withValues(alpha: .30)
+                  : color,
               border: Border(
                 right: rightBorder
                     ? BorderSide(color: Color(0xff1f2026))
@@ -272,7 +274,9 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
             alignment: alignment,
             padding: EdgeInsets.symmetric(horizontal: 9),
             decoration: BoxDecoration(
-              color: Color(0xff0f1117),
+              color: const Color(
+                0xff0f1117,
+              ).withValues(alpha: AppAppearance.liquidGlass ? .40 : 1),
               border: Border(
                 right: rightBorder
                     ? BorderSide(color: Color(0xff1f2026))
@@ -295,6 +299,7 @@ extension FlashCardsPageStatePart06 on _FlashCardsPageState {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: AppSurface(
+              glassSurface: true,
               decoration: BoxDecoration(
                 color: Color(0xff000000),
                 border: Border.all(color: Color(0xff1f2026)),

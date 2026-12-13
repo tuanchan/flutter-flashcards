@@ -383,6 +383,8 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
 
   Widget _buildHeader(StatisticsData data) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       margin: EdgeInsets.fromLTRB(18, 16, 18, 0),
       padding: EdgeInsets.fromLTRB(16, 14, 16, 18),
       decoration: BoxDecoration(
@@ -403,20 +405,22 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
               SizedBox(
                 width: 112,
                 height: 112,
-                child: CustomPaint(
-                  painter: StatisticsDonutPainter(
-                    percent: data.completionPercent / 100,
-                    backgroundColor: Colors.white.withOpacity(0.18),
-                    progressColor: AppColors.green,
-                    strokeWidth: 13,
-                  ),
-                  child: Center(
-                    child: AppText(
-                      '${data.completionPercent}%',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 25,
-                        fontWeight: FontWeight.w900,
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    painter: StatisticsDonutPainter(
+                      percent: data.completionPercent / 100,
+                      backgroundColor: Colors.white.withOpacity(0.18),
+                      progressColor: AppColors.green,
+                      strokeWidth: 13,
+                    ),
+                    child: Center(
+                      child: AppText(
+                        '${data.completionPercent}%',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 25,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ),
@@ -596,6 +600,8 @@ extension StatisticsPageStatePart04 on _StatisticsPageState {
     Color color,
   ) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       padding: EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.panel,

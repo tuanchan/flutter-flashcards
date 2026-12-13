@@ -12,8 +12,11 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
   final FlutterSecureStorage storage;
   final AudioRecorder recorder;
   final String language;
-  LocalSpeechRepository({required this.storage, required this.recorder,
-    String languageCode = 'en'}) : language = normalizeLanguage(languageCode);
+  LocalSpeechRepository({
+    required this.storage,
+    required this.recorder,
+    String languageCode = 'en',
+  }) : language = normalizeLanguage(languageCode);
   static String normalizeLanguage(String code) {
     final language = code.toLowerCase().replaceAll('_', '-').split('-').first;
     if (!const ['en', 'de', 'ja', 'zh', 'ko'].contains(language)) {
@@ -21,13 +24,22 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
     }
     return language;
   }
-  static bool supports(String code) => const ['en', 'de', 'ja', 'zh', 'ko']
-      .contains(code.toLowerCase().replaceAll('_', '-').split('-').first);
+
+  static bool supports(String code) => const [
+    'en',
+    'de',
+    'ja',
+    'zh',
+    'ko',
+  ].contains(code.toLowerCase().replaceAll('_', '-').split('-').first);
   static File _python() {
     final base = Platform.environment['LOCALAPPDATA'];
     final own = File('$base/FlashCardsSpeech/venv/Scripts/python.exe');
-    return own.existsSync() ? own : File('$base/ToeicSpeech/venv/Scripts/python.exe');
+    return own.existsSync()
+        ? own
+        : File('$base/ToeicSpeech/venv/Scripts/python.exe');
   }
+
   static const _native = MethodChannel('toeic/pronunciada');
   File? _audio;
   bool _disposed = false;
@@ -36,33 +48,43 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
 
   @override
   Future<SpeechSettings> settings() async {
-    if (Platform.isIOS) {
+    if (Platform.isIOS || Platform.isAndroid) {
       try {
-        final status = await _native.invokeMapMethod<String, dynamic>('status', {'language': language});
+        final status = await _native.invokeMapMethod<String, dynamic>(
+          'status',
+          {'language': language},
+        );
         if (status?['available'] != true) {
           throw const FormatException(
-            'Bản app thiếu gói ngôn ngữ Pronunciada. Hãy cài bản IPA đa ngôn ngữ đầy đủ.',
+            'Bản app thiếu gói ngôn ngữ Pronunciada. Hãy cài bản app đa ngôn ngữ đầy đủ.',
           );
         }
-        return SpeechSettings('Pronunciada · $language · offline trên iPhone', true);
+        return SpeechSettings(
+          'Pronunciada · $language · offline trên điện thoại',
+          true,
+        );
       } on PlatformException {
         throw const FormatException(
-          'Chưa mở được bộ chấm Pronunciada trên iPhone.',
+          'Chưa mở được bộ chấm Pronunciada trên điện thoại.',
         );
       } on MissingPluginException {
         throw const FormatException(
-          'Bản app chưa có bộ chấm Pronunciada C++. Hãy cập nhật IPA.',
+          'Bản app chưa có bộ chấm Pronunciada C++. Hãy cập nhật app.',
         );
       }
     }
     if (Platform.isWindows) {
       final python = _python();
-      final ownReady = File('${Platform.environment['LOCALAPPDATA']}/FlashCardsSpeech/ready');
-      return SpeechSettings('Pronunciada · $language · offline trên máy',
-          await python.exists() && (language == 'en' || await ownReady.exists()));
+      final ownReady = File(
+        '${Platform.environment['LOCALAPPDATA']}/FlashCardsSpeech/ready',
+      );
+      return SpeechSettings(
+        'Pronunciada · $language · offline trên máy',
+        await python.exists() && (language == 'en' || await ownReady.exists()),
+      );
     }
     throw const FormatException(
-      'Bộ chấm cục bộ hiện hỗ trợ iPhone và Windows.',
+      'Bộ chấm cục bộ hiện hỗ trợ iPhone, Android và Windows.',
     );
   }
 
@@ -102,7 +124,9 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
         'Chạy setup_speech.bat của Studiphe để cài bộ chấm Pronunciada.',
       );
     }
-    if (Platform.isIOS && language == 'en') await EnglishPronunciationTargets.load();
+    if ((Platform.isIOS || Platform.isAndroid) && language == 'en') {
+      await EnglishPronunciationTargets.load();
+    }
     if (!await recorder.hasPermission()) {
       throw const FormatException(
         'Chưa được cấp quyền microphone. Kiểm tra quyền trong cài đặt thiết bị.',
@@ -141,9 +165,10 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
           'Bản ghi cần dài hơn 0,1 giây và không quá 30 giây.',
         );
       }
-      if (Platform.isIOS) {
+      if (Platform.isIOS || Platform.isAndroid) {
         final target = language == 'en'
-            ? (await EnglishPronunciationTargets.load()).build(reference) : '';
+            ? (await EnglishPronunciationTargets.load()).build(reference)
+            : '';
         if (_disposed) throw const FormatException('Đã đóng luyện nói.');
         try {
           final raw = await _native.invokeMethod<String>('assess', {
@@ -161,7 +186,11 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
           throw FormatException(
             error.code == 'speech_cancelled'
                 ? 'Đã dừng luyện nói.'
-                : 'Bộ chấm trên iPhone chưa hoàn tất. Thử đoạn ngắn hơn hoặc mở lại popup.',
+                : error.code == 'speech_text_frontend'
+                ? 'Chưa chuyển được văn bản thành âm đọc. Hãy kiểm tra ngôn ngữ và cài bản app đa ngôn ngữ mới nhất.'
+                : error.code == 'speech_assets'
+                ? 'Bản app thiếu dữ liệu phát âm. Hãy cài lại bản app đầy đủ.'
+                : 'Bộ chấm trên điện thoại chưa hoàn tất. Thử đoạn ngắn hơn hoặc mở lại popup.',
           );
         }
       }
@@ -177,7 +206,11 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
         await rootBundle.loadString('assets/web/speech-score.py'),
       );
       if (_disposed) throw const FormatException('Đã đóng luyện nói.');
-      final process = await Process.start(python.path, ['-X', 'utf8', script.path]);
+      final process = await Process.start(python.path, [
+        '-X',
+        'utf8',
+        script.path,
+      ]);
       _process = process;
       if (_disposed) {
         process.kill();
@@ -186,7 +219,11 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
       final output = process.stdout.transform(utf8.decoder).join();
       final errors = process.stderr.drain<void>();
       process.stdin.write(
-        jsonEncode({'text': reference, 'audio': base64Encode(bytes), 'language': language}),
+        jsonEncode({
+          'text': reference,
+          'audio': base64Encode(bytes),
+          'language': language,
+        }),
       );
       await process.stdin.close();
       final code = await process.exitCode.timeout(
@@ -291,7 +328,8 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
                 words.length,
       ),
       fluency: scaled(scores['fluency']),
-      fluencyAvailable: scores['fluency'] is num && (scores['fluency'] as num) >= 0,
+      fluencyAvailable:
+          scores['fluency'] is num && (scores['fluency'] as num) >= 0,
       completeness: scaled(data['completeness']),
       words: [
         for (final word in words)
@@ -329,7 +367,7 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
       for (final syllable in word['syllables'] as List? ?? [])
         if (syllable['tone_prob'] is num)
           '${syllable['text'] ?? text}: thanh cần đọc ${syllable['tone_expected'] ?? "?"}, '
-          'nghe được ${syllable['tone_heard'] ?? "?"} · ${percent(syllable['tone_prob'] as num)}',
+              'nghe được ${syllable['tone_heard'] ?? "?"} · ${percent(syllable['tone_prob'] as num)}',
     ];
   }
 
@@ -401,7 +439,7 @@ class LocalSpeechRepository implements SpeechPracticeRepository {
   Future<void> cancel() async {
     _process?.kill();
     _process = null;
-    if (Platform.isIOS) {
+    if (Platform.isIOS || Platform.isAndroid) {
       try {
         await _native.invokeMethod<void>('cancel');
       } on PlatformException {

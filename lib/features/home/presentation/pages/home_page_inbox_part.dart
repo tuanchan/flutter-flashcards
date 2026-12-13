@@ -3,6 +3,9 @@ part of flutterflashcard_main;
 extension HomePageInboxPart on _HomePageState {
   Widget _buildHomeNotificationButton() {
     final count = _homeIncomingShareCount;
+    final foreground = AppAppearance.dark
+        ? const Color(0xff9ab9ff)
+        : AppAppearance.lightAction;
     return Tooltip(
       message: 'Thông báo',
       child: Semantics(
@@ -16,7 +19,7 @@ extension HomePageInboxPart on _HomePageState {
                   ? null
                   : this._openHomeShareInbox,
               style: TextButton.styleFrom(
-                foregroundColor: Color(0xff9ab9ff),
+                foregroundColor: foreground,
                 backgroundColor: Colors.transparent,
                 side: BorderSide.none,
                 padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -26,7 +29,10 @@ extension HomePageInboxPart on _HomePageState {
                 ),
                 textStyle: TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
               ),
-              child: AppText('Thông báo'),
+              child: AppText('Thông báo', style: TextStyle(
+                color: foreground,
+                fontWeight: FontWeight.w800,
+              )),
             ),
             if (count > 0)
               Positioned(
@@ -695,7 +701,7 @@ class _HomeShareInboxSheetState extends State<_HomeShareInboxSheet> {
                 ],
               ),
             ),
-            Divider(height: 1, color: Color(0xff292d35)),
+            SizedBox(height: 1),
             if (_error != null)
               Padding(
                 padding: EdgeInsets.fromLTRB(16, 10, 16, 0),

@@ -1,8 +1,16 @@
 part of flutterflashcard_main;
 
 extension StatisticsPageStatePart07 on _StatisticsPageState {
-  Widget _buildInlineSrsManager(StatisticsData data) {
+  Widget _buildInlineSrsManager(StatisticsData data) =>
+      ValueListenableBuilder<String>(
+        valueListenable: _srsSearchQuery,
+        builder: (context, _, __) => this._buildInlineSrsManagerContent(data),
+      );
+
+  Widget _buildInlineSrsManagerContent(StatisticsData data) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(18, 16, 18, 18),
       decoration: BoxDecoration(
@@ -53,13 +61,13 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
             },
           ),
           SizedBox(height: 10),
-          Divider(color: _dashBorder.withOpacity(0.35), height: 1),
+          SizedBox(height: 1),
           SizedBox(height: 14),
           LayoutBuilder(
             builder: (context, constraints) {
               final search = TextField(
                 controller: _srsSearchController,
-                onChanged: (_) => setState(() {}),
+                onChanged: _scheduleSrsSearch,
                 style: TextStyle(color: _dashText, fontWeight: FontWeight.w700),
                 decoration: InputDecoration(
                   hintText: 'Tìm học phần, từ vựng, nghĩa...',
@@ -70,8 +78,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                       : StudipheIconButton(
                           liquidGlass: AppAppearance.liquidGlass,
                           onPressed: () {
-                            _srsSearchController.clear();
-                            setState(() {});
+                            _clearSrsSearch();
                           },
                           icon: AppIcon(Icons.close_rounded, color: _dashMuted),
                         ),
@@ -229,7 +236,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     List<_SrsEditorItem> items, {
     required bool onlyDueToday,
   }) {
-    final query = normalizeText(_srsSearchController.text.trim());
+    final query = normalizeText(_srsSearchQuery.value.trim());
     final now = DateTime.now();
     final tomorrow = DateTime(
       now.year,
@@ -277,7 +284,9 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     return AppSurface(
       margin: EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: _dashPanel2,
+        color: AppAppearance.liquidGlass
+            ? _dashPanel2.withValues(alpha: .20)
+            : _dashPanel2,
         borderRadius: BorderRadius.circular(11),
         border: Border.all(color: _dashBorder.withOpacity(0.82)),
       ),
@@ -358,9 +367,9 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
               },
             ),
           ),
-          AnimatedCrossFade(
-            firstChild: SizedBox.shrink(),
-            secondChild: AppSurface(
+          _StatisticsCourseExpansion(
+            expanded: expanded,
+            builder: (context) => AppSurface(
               width: double.infinity,
               padding: EdgeInsets.fromLTRB(12, 4, 12, 2),
               decoration: BoxDecoration(
@@ -387,10 +396,6 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
                     .toList(),
               ),
             ),
-            crossFadeState: expanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            duration: Duration(milliseconds: 180),
           ),
         ],
       ),
@@ -436,6 +441,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
     }
 
     return AppPopupMenuButton<String>(
+      glassTrigger: true,
       tooltip: 'Chỉnh sửa SRS học phần',
       color: _dashPanel2,
       elevation: 12,
@@ -516,6 +522,27 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
   }
 
   Widget _srsActionButton({required String text, required VoidCallback onTap}) {
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        onTap: onTap,
+        height: 24,
+        color: AppAppearance.controlFill,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Align(
+            widthFactor: 1,
+            child: AppText(
+              text,
+              style: TextStyle(
+                color: _dashText,
+                fontSize: 9,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return InkWell(
       borderRadius: BorderRadius.circular(7),
       onTap: onTap,
@@ -544,6 +571,15 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
   }
 
   Widget _srsIconButton(IconData icon, VoidCallback onTap) {
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        onTap: onTap,
+        width: 36,
+        height: 36,
+        color: AppAppearance.controlFill,
+        child: AppIcon(icon, color: _dashText, size: 18),
+      );
+    }
     return InkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
@@ -765,13 +801,7 @@ extension StatisticsPageStatePart07 on _StatisticsPageState {
   }
 
   void _refreshSrsManager() {
-    if (!mounted) return;
-    setState(() {
-      _courseSrsLevelDraft.clear();
-      _courseSrsDateDraft.clear();
-      _future = this.loadStatistics();
-      _srsManagerFuture = this._loadSrsEditorItems();
-    });
+    if (mounted) this.reloadStatistics();
   }
 
   Future<void> _openAllDueFlashcards() async {
@@ -1187,27 +1217,58 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
         ? ''
         : '${_dueDate!.year}-${_dueDate!.month.toString().padLeft(2, '0')}-${_dueDate!.day.toString().padLeft(2, '0')}';
 
-    return InkWell(
-      onTap: () async {
-        final now = DateTime.now();
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: _dueDate ?? now,
-          firstDate: DateTime(now.year - 5),
-          lastDate: DateTime(now.year + 10),
-          builder: (context, child) => Theme(
-            data: Theme.of(
-              context,
-            ).copyWith(colorScheme: AiUiColors(AppColors.activeIsDark).scheme),
-            child: child!,
+    Future<void> pickDate() async {
+      final now = DateTime.now();
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: _dueDate ?? now,
+        firstDate: DateTime(now.year - 5),
+        lastDate: DateTime(now.year + 10),
+        builder: (context, child) => Theme(
+          data: Theme.of(
+            context,
+          ).copyWith(colorScheme: AiUiColors(AppColors.activeIsDark).scheme),
+          child: child!,
+        ),
+      );
+      if (picked != null) {
+        setState(() {
+          _dueDate = picked;
+        });
+      }
+    }
+
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        onTap: pickDate,
+        height: 32,
+        color: AppAppearance.controlFill,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: AppText(
+                  text,
+                  style: TextStyle(
+                    color: AppColors.text,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              AppIcon(
+                Icons.calendar_month_rounded,
+                color: AppColors.text,
+                size: 14,
+              ),
+            ],
           ),
-        );
-        if (picked != null) {
-          setState(() {
-            _dueDate = picked;
-          });
-        }
-      },
+        ),
+      );
+    }
+    return InkWell(
+      onTap: pickDate,
       child: AppSurface(
         padding: const EdgeInsets.symmetric(horizontal: 8),
         alignment: Alignment.centerLeft,
@@ -1251,6 +1312,27 @@ class _InlineSrsCardWidgetState extends State<_InlineSrsCardWidget> {
     final borderColor = isDanger
         ? const Color(0x61ef4444)
         : const Color(0x615e81d7);
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        onTap: onTap,
+        height: 24,
+        color: bgColor,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 7),
+          child: Align(
+            widthFactor: 1,
+            child: AppText(
+              text,
+              style: TextStyle(
+                color: isDanger ? AppColors.red : AppUi.primary,
+                fontSize: 9,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(7),

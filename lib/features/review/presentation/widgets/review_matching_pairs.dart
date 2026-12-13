@@ -160,7 +160,6 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
     with TickerProviderStateMixin {
   late AnimationController _shakeController;
   late Animation<double> _shakeAnimation;
-  bool _hovered = false;
 
   @override
   void initState() {
@@ -215,12 +214,6 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
       cursor: widget.onTap == null
           ? SystemMouseCursors.basic
           : SystemMouseCursors.click,
-      onEnter: (_) {
-        if (widget.onTap != null) setState(() => _hovered = true);
-      },
-      onExit: (_) {
-        if (_hovered) setState(() => _hovered = false);
-      },
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.onTap,
@@ -231,7 +224,7 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
                 ? _shakeAnimation.value
                 : 0.0;
             return Transform.translate(
-              offset: Offset(dx, _hovered && !widget.matched ? -2 : 0),
+              offset: Offset(dx, 0),
               child: child,
             );
           },
@@ -250,13 +243,9 @@ class _MatchPairTileWidgetState extends State<_MatchPairTileWidget>
                 decoration: BoxDecoration(
                   color: active
                       ? Color(0xff4257ff)
-                      : (_hovered
-                            ? (AppAppearance.dark
-                                  ? Color(0xff3a4154)
-                                  : AiUiColors(false).panel2)
-                            : (AppAppearance.dark
-                                  ? Color(0xff2f3545)
-                                  : AiUiColors(false).panel2)),
+                      : (AppAppearance.dark
+                            ? Color(0xff2f3545)
+                            : AiUiColors(false).panel2),
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: active
                       ? [

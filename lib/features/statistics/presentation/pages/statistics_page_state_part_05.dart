@@ -7,6 +7,8 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
     final maxValue = math.max(1, math.max(correct, wrong));
 
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -33,7 +35,10 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
                   borderRadius: BorderRadius.circular(15),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: AppIcon(Icons.query_stats_rounded, color: AppColors.border),
+                child: AppIcon(
+                  Icons.query_stats_rounded,
+                  color: AppColors.border,
+                ),
               ),
               SizedBox(width: 10),
               Expanded(
@@ -80,7 +85,6 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
       ),
     );
   }
-
 
   Widget _buildBarRow(String label, int value, int maxValue, Color color) {
     final widthFactor = (value / maxValue).clamp(0.04, 1.0).toDouble();
@@ -137,9 +141,10 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildCourseProgress(StatisticsData data) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -173,7 +178,6 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
       ),
     );
   }
-
 
   Widget _buildCourseProgressItem(CourseStatisticsItem item) {
     final isExpanded = _expandedCourseIds.contains(item.id);
@@ -317,7 +321,6 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildCourseChip({
     required IconData icon,
     required String text,
@@ -348,9 +351,10 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
     );
   }
 
-
   Widget _buildDueCards(StatisticsData data) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.panel,
@@ -369,7 +373,10 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
         children: [
           Row(
             children: [
-              AppIcon(Icons.replay_circle_filled_rounded, color: AppColors.border),
+              AppIcon(
+                Icons.replay_circle_filled_rounded,
+                color: AppColors.border,
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: AppText(
@@ -392,5 +399,4 @@ extension StatisticsPageStatePart05 on _StatisticsPageState {
       ),
     );
   }
-
 }

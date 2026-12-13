@@ -2,24 +2,33 @@ part of flutterflashcard_main;
 
 class _ImageShutterButton extends StatelessWidget {
   final VoidCallback? onTap;
-  const _ImageShutterButton({required this.onTap});
+  final bool busy;
+  const _ImageShutterButton({required this.onTap, this.busy = false});
   @override
   Widget build(BuildContext context) => Tooltip(
-    message: 'Chụp ảnh',
+    message: busy ? 'Đang xử lý ảnh' : 'Chụp ảnh',
     child: Semantics(
       button: true,
       enabled: onTap != null,
-      child: StudipheGlassButton(
-        onTap: onTap ?? () {},
-        enabled: onTap != null,
+      child: AppPrimaryActionButton(
+        onPressed: onTap,
         width: 66,
         height: 66,
-        color: AppUi.primary.withValues(alpha: .9),
-        child: const Icon(
-          Icons.camera_alt_rounded,
-          color: Colors.white,
-          size: 28,
-        ),
+        padding: EdgeInsets.zero,
+        child: busy
+            ? const SizedBox(
+                width: 26,
+                height: 26,
+                child: CircularProgressIndicator(
+                  strokeWidth: 3,
+                  color: Colors.white,
+                ),
+              )
+            : const Icon(
+                Icons.camera_alt_rounded,
+                color: Colors.white,
+                size: 28,
+              ),
       ),
     ),
   );
@@ -506,6 +515,11 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   CameraController? _cameraController;
   bool _loading = true;
   bool _processing = false;
+  bool _capturing = false;
+  _PickedLearningImage? _pendingImage;
+  String _analysisError = '';
+  int _cameraGeneration = 0;
+  bool get _imageBusy => _processing || _capturing;
   bool _cameraInitializing = true;
   bool _showCamera = true;
   bool _showImageList = false;
@@ -548,11 +562,20 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     _loadLibrary();
     _loadPreferences();
     _initializeCamera();
+    AppAi.useChatGpt.addListener(_warmImageChatbox);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _warmImageChatbox());
+  }
+
+  void _warmImageChatbox() {
+    if (mounted && _beautifulImage)
+      _webImageStudioKey.currentState?.warmUp(AppAi.useChatGpt.value);
   }
 
   @override
   void dispose() {
+    _cameraGeneration++;
     WidgetsBinding.instance.removeObserver(this);
+    AppAi.useChatGpt.removeListener(_warmImageChatbox);
     _cameraController?.dispose();
     _pageController.dispose();
     _thumbnailScrollController.dispose();
@@ -561,14 +584,18 @@ class _ImageLearningPageState extends State<ImageLearningPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final controller = _cameraController;
-    if (controller == null || !controller.value.isInitialized) return;
     if (state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused) {
-      controller.dispose();
+      _cameraGeneration++;
+      final controller = _cameraController;
       _cameraController = null;
-    } else if (state == AppLifecycleState.resumed && _showCamera) {
-      _initializeCamera();
+      if (mounted) setState(() => _cameraInitializing = false);
+      unawaited(controller?.dispose());
+    } else if (state == AppLifecycleState.resumed &&
+        _showCamera &&
+        _pendingImage == null &&
+        !_imageBusy) {
+      unawaited(_initializeCamera());
     }
   }
 
@@ -577,23 +604,26 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     final savedVisionModel = await AppSettingsStore.getString(
       _visionModelSettingKey,
     );
-    final generationMode = await AppSettingsStore.getString(
-      _generationModeSettingKey,
-    );
     if (!mounted) return;
     setState(() {
-      _beautifulImage = generationMode == 'beautiful';
+      // Always open the camera in API mode. A previous web/chatbox choice must
+      // not turn taking a photo into a sign-in flow on the next visit.
+      _beautifulImage = false;
       if (_languages.any((item) => item.code == savedLanguage)) {
         _selectedLanguageCode = savedLanguage!;
       }
-      if (_visionModels.any((item) => item.id == savedVisionModel)) {
+      if (savedVisionModel?.trim().isNotEmpty == true) {
         _selectedVisionModel = savedVisionModel!;
       }
     });
   }
 
   Future<void> _initializeCamera() async {
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+    if (_pendingImage != null || _imageBusy) return;
     if (_cameraInitializing && _cameraController != null) return;
+    final generation = ++_cameraGeneration;
     if (mounted) {
       setState(() {
         _cameraInitializing = true;
@@ -602,6 +632,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
     }
     try {
       final cameras = await availableCameras();
+      if (!mounted || generation != _cameraGeneration) return;
       if (cameras.isEmpty) {
         throw CameraException('NoCamera', 'Không tìm thấy camera');
       }
@@ -618,7 +649,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
       _cameraController = controller;
       await previous?.dispose();
       await controller.initialize();
-      if (!mounted) {
+      if (!mounted || generation != _cameraGeneration) {
         await controller.dispose();
         return;
       }
@@ -628,7 +659,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
       });
     } catch (error) {
       debugPrint('IMAGE LEARNING CAMERA INIT ERROR: $error');
-      if (!mounted) return;
+      if (!mounted || generation != _cameraGeneration) return;
       setState(() {
         _cameraInitializing = false;
         _cameraError =
@@ -648,7 +679,7 @@ class _ImageLearningPageState extends State<ImageLearningPage>
   }
 
   Future<void> _refreshImagePage() async {
-    if (_cameraInitializing || _processing) return;
+    if (_cameraInitializing || _imageBusy) return;
     final id = _currentEntry?.id;
     final entries = await ImageLearningRepository.load();
     if (!mounted) return;
@@ -1385,7 +1416,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   Future<void> _captureAndAnalyze() async {
-    if (_processing) return;
+    if (_imageBusy) return;
     final controller = _cameraController;
     if (controller == null || !controller.value.isInitialized) {
       await _initializeCamera();
@@ -1394,9 +1425,15 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       }
       return;
     }
+    setState(() {
+      _capturing = true;
+      _analysisError = '';
+      _status = 'Đang chụp ảnh...';
+    });
     try {
       final captured = await controller.takePicture();
       final bytes = await captured.readAsBytes();
+      if (!mounted) return;
       await _analyzePicked(
         _PickedLearningImage(
           bytes: bytes,
@@ -1406,28 +1443,69 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       );
     } catch (error) {
       if (mounted) showAppToast(context, 'Không chụp được ảnh: $error');
+    } finally {
+      if (mounted) {
+        setState(() => _capturing = false);
+        if (_showCamera && _pendingImage == null && _cameraController == null) {
+          unawaited(_initializeCamera());
+        }
+      }
     }
   }
 
   Future<void> _chooseAndAnalyze() async {
-    if (_processing) return;
-    final picked = await _pickFromFiles();
-    if (picked != null) await _analyzePicked(picked);
+    if (_imageBusy) return;
+    setState(() {
+      _capturing = true;
+      _status = 'Đang chọn ảnh...';
+    });
+    try {
+      final picked = await _pickFromFiles();
+      if (picked != null && mounted) await _analyzePicked(picked);
+    } catch (error) {
+      if (mounted) showAppToast(context, 'Không đọc được ảnh: $error');
+    } finally {
+      if (mounted) {
+        setState(() => _capturing = false);
+        if (_showCamera && _pendingImage == null && _cameraController == null) {
+          unawaited(_initializeCamera());
+        }
+      }
+    }
+  }
+
+  Future<void> _stopCamera() async {
+    _cameraGeneration++;
+    final controller = _cameraController;
+    if (mounted)
+      setState(() {
+        _cameraController = null;
+        _cameraInitializing = false;
+      });
+    // Remove CameraPreview's listener before disposing the controller.
+    await WidgetsBinding.instance.endOfFrame;
+    try {
+      await controller?.dispose();
+    } catch (error) {
+      debugPrint('IMAGE LEARNING CAMERA DISPOSE ERROR: $error');
+    }
+  }
+
+  void _retakePhoto() {
+    if (_imageBusy) return;
+    setState(() {
+      _pendingImage = null;
+      _analysisError = '';
+      _showCamera = true;
+      _showImageList = false;
+    });
+    unawaited(_initializeCamera());
   }
 
   Future<String> _analyzeWithSelectedModel(
     Uint8List bytes,
     String mimeType,
   ) async {
-    if (AppAi.useChatGpt.value) {
-      return ChatGptClient.instance.text(
-        model: await AppAi.gptModel(),
-        prompt: _analysisPrompt(),
-        imageBytes: bytes,
-        mimeType: mimeType,
-        maxOutputTokens: 6000,
-      );
-    }
     try {
       return await GeminiFlashLiteClient.analyzeImage(
         _analysisPrompt(),
@@ -1478,13 +1556,52 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
     }
   }
 
+  Future<String> _analyzeWithChatFallback(
+    Uint8List bytes,
+    String mimeType,
+  ) async {
+    try {
+      final response = await _analyzeWithSelectedModel(bytes, mimeType);
+      final data = _decodeAnalysis(response);
+      if (data['items'] is! List || (data['items'] as List).isEmpty) {
+        throw const FormatException('AI chưa trả về từ vựng trong ảnh.');
+      }
+      return response;
+    } catch (_) {
+      if (!mounted) rethrow;
+      setState(() => _status = 'Đang mở Gemini để nhận diện ảnh...');
+      final studio = _webImageStudioKey.currentState;
+      if (studio == null) rethrow;
+      return utf8.decode(
+        await studio.generate(
+          gpt: false,
+          source: bytes,
+          language: _selectedLanguage.name,
+          vocabulary: const [],
+          analysisPrompt: _analysisPrompt(),
+          showWebsite: true,
+          onStatus: (message) {
+            if (mounted) setState(() => _status = message);
+          },
+        ),
+      );
+    }
+  }
+
   String _friendlyImageAnalysisError(Object error) {
-    if (AppAi.useChatGpt.value)
+    if (_beautifulImage && AppAi.useChatGpt.value)
       return error is FormatException
           ? error.message
           : 'ChatGPT: ${error.toString()}';
     final raw = error.toString().replaceFirst('Exception: ', '').trim();
     final normalized = raw.toLowerCase();
+    if (normalized.contains('high demand') ||
+        normalized.contains('overloaded') ||
+        normalized.contains('503') ||
+        normalized.contains('temporarily unavailable')) {
+      return 'Model Gemini phân tích ảnh đang quá tải. Hãy thử lại sau hoặc đổi model. '
+          'Chế độ Ảnh nhanh đang dùng API để nhận diện ảnh.';
+    }
     if (normalized.contains('quota') ||
         normalized.contains('resource_exhausted') ||
         normalized.contains('billing') ||
@@ -1514,25 +1631,33 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
 
     setState(() {
       _processing = true;
+      _pendingImage = picked;
+      _analysisError = '';
+      _showCamera = true;
+      _showImageList = false;
       _status = 'Đang đọc ảnh và nhận diện vật thể...';
     });
-    final useGpt = AppAi.useChatGpt.value;
     final beautifulImage = _beautifulImage;
+    final useGpt = beautifulImage && AppAi.useChatGpt.value;
     final timer = Stopwatch()..start();
     try {
-      final gptModel = useGpt ? await AppAi.gptModel() : '';
+      await _stopCamera();
+      if (!mounted) return;
       final analysisBytes = await _analysisBytes(picked.bytes);
-      final response = useGpt
-          ? await ChatGptClient.instance.text(
-              model: gptModel,
-              prompt: _analysisPrompt(),
-              imageBytes: analysisBytes,
-              mimeType: analysisBytes.length == picked.bytes.length
-                  ? picked.mimeType
-                  : 'image/png',
-              maxOutputTokens: 6000,
+      final response = beautifulImage
+          ? utf8.decode(
+              await _webImageStudioKey.currentState!.generate(
+                gpt: useGpt,
+                source: analysisBytes,
+                language: _selectedLanguage.name,
+                vocabulary: const [],
+                analysisPrompt: _analysisPrompt(),
+                onStatus: (message) {
+                  if (mounted) setState(() => _status = message);
+                },
+              ),
             )
-          : await _analyzeWithSelectedModel(
+          : await _analyzeWithChatFallback(
               analysisBytes,
               analysisBytes.length == picked.bytes.length
                   ? picked.mimeType
@@ -1606,6 +1731,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         _currentIndex = 0;
         _showCamera = false;
         _showImageList = false;
+        _pendingImage = null;
         _status = '';
       });
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -1623,7 +1749,9 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       );
     } catch (error) {
       if (!mounted) return;
-      showAppToast(context, _friendlyImageAnalysisError(error));
+      final message = _friendlyImageAnalysisError(error);
+      setState(() => _analysisError = message);
+      showAppToast(context, message);
     } finally {
       if (mounted) {
         setState(() {
@@ -2322,8 +2450,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
       ),
       child: ListView.separated(
         itemCount: entry.vocabulary.length,
-        separatorBuilder: (_, __) =>
-            Divider(color: _border.withOpacity(0.35), height: 12),
+        separatorBuilder: (_, __) => SizedBox(height: 12),
         itemBuilder: (context, index) {
           final item = entry.vocabulary[index];
           return Row(
@@ -2427,7 +2554,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                     ],
                   ),
                 ),
-                Divider(color: _border, height: 1),
+                SizedBox(height: 1),
                 Expanded(
                   child: _buildVocabularyList(
                     entry,
@@ -2489,11 +2616,11 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         activeColor: _blue,
                         contentPadding: EdgeInsets.zero,
                         title: AppText(
-                          'Tạo ảnh nhanh',
+                          'Tạo ảnh nhanh · API key',
                           style: TextStyle(color: _text),
                         ),
                         subtitle: AppText(
-                          'AI nhận diện, app vẽ chú thích bằng logic. Áp dụng cho cả Gemini API key và GPT.',
+                          'Dùng Gemini API key trong Cài đặt chung, không cần đăng nhập chatbox.',
                           style: TextStyle(color: _muted, fontSize: 12),
                         ),
                         onChanged: (_) =>
@@ -2509,66 +2636,26 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                         ),
                       ),
                       SizedBox(height: 8),
-                      if (AppAi.useChatGpt.value)
+                      if (beautifulImage && AppAi.useChatGpt.value)
                         AppText(
                           'ChatGPT dùng model đã chọn trong Cài đặt chung để nhận diện ảnh.',
                           style: TextStyle(color: _text),
                         ),
-                      if (!AppAi.useChatGpt.value)
-                        StudipheDropdownButtonFormField<String>(
-                          liquidGlass: AppAppearance.liquidGlass,
+                      if (!beautifulImage || !AppAi.useChatGpt.value)
+                        GeminiModelPicker(
                           value: selectedModel,
-                          isExpanded: true,
-                          dropdownColor: AppAppearance.menuFill,
-                          menuMaxHeight: 310,
-                          borderRadius: BorderRadius.circular(12),
-                          icon: AppIcon(
-                            Icons.keyboard_arrow_down_rounded,
-                            color: _muted,
-                          ),
-                          style: TextStyle(
-                            color: AppColors.text,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: AppAppearance.controlFill,
-                            contentPadding: EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: _border),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide(color: _blue, width: 1.4),
-                            ),
-                          ),
-                          items: _visionModels
-                              .map(
-                                (model) => AppDropdownMenuItem<String>(
-                                  value: model.id,
-                                  child: AppText(
-                                    '${model.name} · ${model.id}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              )
+                          initialModels: _visionModels
+                              .map((item) => item.id)
                               .toList(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              setDialogState(() => selectedModel = value);
-                            }
-                          },
+                          onChanged: (value) =>
+                              setDialogState(() => selectedModel = value),
                         ),
                       SizedBox(height: 7),
-                      if (!AppAi.useChatGpt.value)
+                      if (!beautifulImage || !AppAi.useChatGpt.value)
                         AppText(
-                          selectedModelOption.description,
+                          _visionModels.any((item) => item.id == selectedModel)
+                              ? selectedModelOption.description
+                              : 'Model tùy chọn: $selectedModel. Model cần hỗ trợ nhận ảnh đầu vào.',
                           style: TextStyle(
                             color: _muted,
                             fontSize: 11.5,
@@ -2576,7 +2663,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                           ),
                         ),
                       SizedBox(height: 16),
-                      Divider(color: _border, height: 1),
+                      SizedBox(height: 1),
                       SizedBox(height: 14),
                       AppText(
                         'Ngôn ngữ tạo từ vựng',
@@ -2681,7 +2768,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
         child: Stack(
           fit: StackFit.expand,
           children: [
-            if (controller != null && controller.value.isInitialized)
+            if (_pendingImage != null)
+              Image.memory(
+                _pendingImage!.bytes,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+              )
+            else if (controller != null && controller.value.isInitialized)
               ValueListenableBuilder<CameraValue>(
                 valueListenable: controller,
                 builder: (context, value, _) {
@@ -2758,24 +2851,40 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 ),
               ),
             ),
-            if (_processing)
-              AppSurface(
-                color: Color(0xaa000000),
-                alignment: Alignment.center,
-                child: Padding(
-                  padding: EdgeInsets.all(24),
+            if (_pendingImage != null && !_imageBusy)
+              Positioned(
+                left: 12,
+                right: 12,
+                bottom: 12,
+                child: AppSurface(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xe6000000),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      CircularProgressIndicator(color: _yellow),
-                      SizedBox(height: 14),
                       AppText(
-                        _status,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
+                        _analysisError.isEmpty ? 'Ảnh đã chụp' : _analysisError,
+                        style: const TextStyle(
                           color: Colors.white,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
                         ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 12,
+                        children: [
+                          AppTextButton(
+                            onPressed: _retakePhoto,
+                            child: const AppText('Chụp lại'),
+                          ),
+                          AppTextButton(
+                            onPressed: () => _analyzePicked(_pendingImage!),
+                            child: const AppText('Nhận diện lại'),
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -2788,11 +2897,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   }
 
   void _openEntry(int index) {
+    if (_imageBusy) return;
     setState(() {
       _currentIndex = index;
       _showCamera = false;
       _showImageList = false;
     });
+    unawaited(_stopCamera());
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _pageController.hasClients) {
         _pageController.jumpToPage(index);
@@ -3105,18 +3216,10 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
   Widget _buildBottomControls(ImageLearningEntry? entry) {
     final showEntryActions = !_showCamera && !_showImageList && entry != null;
     VoidCallback? captureAction;
-    if (!_processing) {
-      captureAction = _showCamera
+    if (!_imageBusy) {
+      captureAction = _showCamera && _pendingImage == null
           ? _captureAndAnalyze
-          : () {
-              setState(() {
-                _showCamera = true;
-                _showImageList = false;
-              });
-              if (!(_cameraController?.value.isInitialized ?? false)) {
-                _initializeCamera();
-              }
-            };
+          : _retakePhoto;
     }
     return AppSurface(
       height:
@@ -3133,13 +3236,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 clipBehavior: Clip.none,
                 alignment: Alignment.center,
                 children: [
-                  _ImageShutterButton(onTap: captureAction),
+                  _ImageShutterButton(onTap: captureAction, busy: _imageBusy),
                   Positioned(
                     right: 0,
                     child: _bottomActionIcon(
                       icon: Icons.add_photo_alternate_rounded,
                       tooltip: 'Chọn ảnh từ máy',
-                      onPressed: _processing ? null : _chooseAndAnalyze,
+                      onPressed: _imageBusy ? null : _chooseAndAnalyze,
                     ),
                   ),
                 ],
@@ -3158,7 +3261,7 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                 _bottomActionIcon(
                   icon: Icons.add_photo_alternate_rounded,
                   tooltip: 'Chọn ảnh',
-                  onPressed: _processing ? null : _chooseAndAnalyze,
+                  onPressed: _imageBusy ? null : _chooseAndAnalyze,
                 ),
                 if (showEntryActions) ...[
                   SizedBox(width: 8),
@@ -3299,13 +3402,13 @@ Không thêm markdown, không giải thích ngoài JSON, không bịa vật th�
                   StudipheIconButton(
                     liquidGlass: AppAppearance.liquidGlass,
                     tooltip: 'Cài đặt học ảnh',
-                    onPressed: _processing ? null : _showImageSettings,
+                    onPressed: _imageBusy ? null : _showImageSettings,
                     icon: AppIcon(Icons.settings_rounded, color: _text),
                   ),
                 ],
               ),
             ),
-            if (_processing && !_showCamera)
+            if (_imageBusy)
               Padding(
                 padding: EdgeInsets.fromLTRB(14, 8, 14, 2),
                 child: Column(

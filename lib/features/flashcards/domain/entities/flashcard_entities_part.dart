@@ -328,12 +328,18 @@ class PronunciationOverlay extends StatefulWidget {
   final String targetText;
   final String subText;
   final String languageCode;
+  final ValueChanged<double>? onPassed;
+  final ValueChanged<List<SpeechWordScore>>? onWordsAssessed;
+  final String title;
 
   PronunciationOverlay({
     super.key,
     required this.targetText,
     required this.subText,
     required this.languageCode,
+    this.onPassed,
+    this.onWordsAssessed,
+    this.title = 'Luyện Phát Âm',
   });
 
   @override

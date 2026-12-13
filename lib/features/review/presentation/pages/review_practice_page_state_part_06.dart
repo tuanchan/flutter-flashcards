@@ -5,12 +5,11 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     final compact = MediaQuery.sizeOf(context).width <= 680;
     final sideWidth = compact ? 56.0 : 150.0;
     return AppSurface(
+      glassSurface: true,
       width: double.infinity,
       height: 66,
       decoration: BoxDecoration(
-        color: (AppAppearance.dark
-            ? Color(0xff0b0c10)
-            : AiUiColors(false).panel),
+        color: (AppAppearance.dark ? Color(0xff0b0c10) : Colors.transparent),
         border: Border(
           bottom: BorderSide(
             color: (AppAppearance.dark
@@ -141,6 +140,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     return GestureDetector(
       onTap: onTap,
       child: AppSurface(
+        glassSurface: true,
         height: 50,
         padding: EdgeInsets.symmetric(horizontal: 14),
         decoration: BoxDecoration(
@@ -187,6 +187,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
 
   Widget _reviewAnswerBox({required String text, required IconData icon}) {
     return AppSurface(
+      glassSurface: true,
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
@@ -231,6 +232,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
 
   Widget _geminiReviewBox(String text) {
     return AppSurface(
+      glassSurface: true,
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       decoration: BoxDecoration(
@@ -309,7 +311,11 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     );
   }
 
-  Widget _buildQuestionCard(StudyCardItem card, int index) {
+  Widget _buildQuestionCard(
+    StudyCardItem card,
+    int index, {
+    bool reviewing = false,
+  }) {
     final answered = _answeredCards.contains(card.id);
     final selected = _selectedAnswerMap[card.id];
     final correctAnswer = this._optionLabelOf(card);
@@ -317,7 +323,8 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
     final choices = _choiceMap[card.id] ?? <String>[];
 
     return AppSurface(
-      key: _questionKeys[card.id],
+      key: reviewing ? null : _questionKeys[card.id],
+      glassSurface: true,
       margin: EdgeInsets.only(bottom: 16),
       padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -326,14 +333,26 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
             : AiUiColors(false).panel),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: (AppAppearance.dark
-              ? Color(0xff242832)
-              : AiUiColors(false).border),
+          color: reviewing
+              ? (isCorrect ? const Color(0xff168445) : Colors.red)
+              : (AppAppearance.dark
+                    ? Color(0xff242832)
+                    : AiUiColors(false).border),
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (reviewing) ...[
+            Text(
+              isCorrect ? 'Đúng' : 'Sai',
+              style: TextStyle(
+                color: isCorrect ? const Color(0xff168445) : Colors.red,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           Row(
             children: [
               AppText(
@@ -415,26 +434,27 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                       this._normalizeAnswer(choice) ==
                       this._normalizeAnswer(correctAnswer);
                   Color bg = Colors.transparent;
+                  final highlighted =
+                      (_finished && isCorrectChoice) || isSelected;
+                  final answerInk = highlighted
+                      ? Colors.white
+                      : AppAppearance.dark
+                      ? Colors.white
+                      : AppAppearance.lightText;
                   Color choiceBorder = (AppAppearance.dark
                       ? Color(0xff343b49)
                       : AiUiColors(false).border);
                   if (_finished && isCorrectChoice) {
-                    bg = AppAppearance.dark
-                        ? Color(0xff163c32)
-                        : Color(0xffe3f4ec);
-                    choiceBorder = Color(0xff57f2bc);
+                    bg = const Color(0xff168445);
+                    choiceBorder = bg;
                   }
                   if (_finished && isSelected && !isCorrectChoice) {
-                    bg = AppAppearance.dark
-                        ? Color(0xff3f262b)
-                        : Color(0xfffce8ec);
-                    choiceBorder = Color(0xffff6a00);
+                    bg = const Color(0xffc7354d);
+                    choiceBorder = bg;
                   }
                   if (!_finished && isSelected) {
-                    bg = AppAppearance.dark
-                        ? Color(0xff1d2340)
-                        : Color(0xffe7eeff);
-                    choiceBorder = Color(0xff84a1ff);
+                    bg = AppUi.primary;
+                    choiceBorder = bg;
                   }
 
                   return SizedBox(
@@ -446,6 +466,7 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                           ? null
                           : () => this._answerCard(card, choice),
                       child: AppReviewAnimatedSurface(
+                        glassSurface: !highlighted,
                         duration: Duration(milliseconds: 160),
                         constraints: BoxConstraints(minHeight: 52),
                         padding: EdgeInsets.symmetric(
@@ -463,40 +484,38 @@ extension ReviewPracticePageStatePart06 on _ReviewPracticePageState {
                         child: Row(
                           children: [
                             if (_finished && isCorrectChoice)
-                              AppIcon(
+                              Icon(
                                 Icons.check_rounded,
-                                color: Color(0xff57f2bc),
+                                color: answerInk,
                                 size: 25,
                               )
                             else if (_finished && isSelected)
-                              AppIcon(
+                              Icon(
                                 Icons.close_rounded,
-                                color: Color(0xffff7a1a),
+                                color: answerInk,
                                 size: 25,
                               )
                             else
                               SizedBox(
                                 width: 25,
-                                child: AppText(
+                                child: Text(
                                   '${entry.key + 1}',
                                   style: TextStyle(
-                                    color: (AppAppearance.dark
-                                        ? Color(0xff9aa4b8)
-                                        : AiUiColors(false).muted),
+                                    color: answerInk,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ),
                             SizedBox(width: 12),
                             Expanded(
-                              child: AppText(
+                              child: Text(
                                 choice,
                                 textAlign: TextAlign.left,
                                 style: TextStyle(
-                                  color: (AppAppearance.dark
-                                      ? Colors.white
-                                      : AppAppearance.lightText),
-                                  fontWeight: FontWeight.w400,
+                                  color: answerInk,
+                                  fontWeight: highlighted
+                                      ? FontWeight.w700
+                                      : FontWeight.w400,
                                   fontSize: 16,
                                 ),
                               ),

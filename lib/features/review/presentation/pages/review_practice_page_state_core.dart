@@ -3,6 +3,10 @@ part of flutterflashcard_main;
 class _ReviewPracticePageState extends State<ReviewPracticePage> {
   final Map<int, GlobalKey> _questionKeys = {};
   final Map<String, GlobalKey> _listeningChipKeys = {};
+  final GlobalKey _listeningAnswerAreaKey = GlobalKey();
+  double? _heldListeningAnswerHeight;
+  bool _settlingListeningChips = false;
+  final List<GlobalKey> _queuedListeningChipTaps = [];
   final Set<String> _flyingListeningChips = {};
   final Set<OverlayEntry> _listeningChipOverlays = {};
 
@@ -22,6 +26,7 @@ class _ReviewPracticePageState extends State<ReviewPracticePage> {
   bool _isLoading = true;
   bool _isGeneratingSentenceQuiz = false;
   bool _isGeminiTextGrading = false;
+  bool _choosingEssayGrading = false;
   bool _showSetup = true;
   bool _multipleChoice = true;
   bool _essay = false;
@@ -41,6 +46,8 @@ class _ReviewPracticePageState extends State<ReviewPracticePage> {
 
   String? _selectedListeningAnswer;
   bool _isPlayingListeningAudio = false;
+  final Map<int, int> _listeningPlayCounts = {};
+  Future<void>? _listeningPlaybackFuture;
   bool _studySessionFinished = true;
   DateTime? _sessionStartedAt;
   DateTime _essayQuestionStartedAt = DateTime.now();

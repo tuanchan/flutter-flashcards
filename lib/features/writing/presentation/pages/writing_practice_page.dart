@@ -2175,27 +2175,12 @@ Cách trả lời:
     String selected,
     ValueChanged<String> onChanged,
   ) {
-    final colors = AiUiColors.of(context);
-    return glass.GlassSegmentedControl(
-      height: 42,
-      quality: glass.GlassQuality.standard,
+    return StudipheTabBar(
       selectedIndex: options
           .indexWhere((option) => option.$1 == selected)
           .clamp(0, options.length - 1),
-      segments: [
-        for (final option in options) glass.GlassSegment(label: option.$2),
-      ],
-      onSegmentSelected: (index) => onChanged(options[index].$1),
-      selectedTextStyle: TextStyle(
-        color: colors.text,
-        fontSize: 13,
-        fontWeight: FontWeight.w700,
-      ),
-      unselectedTextStyle: TextStyle(
-        color: colors.muted,
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-      ),
+      labels: [for (final option in options) option.$2],
+      onSelected: (index) => onChanged(options[index].$1),
     );
   }
 
@@ -3000,7 +2985,7 @@ Cách trả lời:
             ],
           ),
         ),
-        Divider(height: 1, color: colors.border.withValues(alpha: .5)),
+        SizedBox(height: 1),
         Expanded(
           child: _libraryLoading
               ? Center(
@@ -3107,7 +3092,7 @@ Cách trả lời:
                             ),
                           ),
                           if (expanded) ...[
-                            Divider(height: 1, color: _border),
+                            SizedBox(height: 1),
                             Padding(
                               padding: EdgeInsets.all(8),
                               child: Column(
@@ -3443,14 +3428,7 @@ Cách trả lời:
             liquidGlass: AppAppearance.liquidGlass,
             tooltip: _showSettings ? 'Ẩn thiết lập' : 'Hiện thiết lập',
             onPressed: () => setState(() => _showSettings = !_showSettings),
-            icon: AnimatedRotation(
-              turns: _showSettings ? .125 : 0,
-              duration: MediaQuery.disableAnimationsOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              child: Icon(Icons.tune_rounded, color: colors.text),
-            ),
+            icon: Icon(Icons.tune_rounded, color: colors.text),
           ),
           SizedBox(width: 4),
         ],
@@ -3494,11 +3472,23 @@ Cách trả lời:
                           return Column(
                             children: [
                               AnimatedSize(
-                                duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
-                                curve: Curves.easeOutCubic, alignment: Alignment.topCenter,
-                                child: _showSettings ? AppActivityTransition(
-                                  child: Column(children: [_buildSettingsPanel(), SizedBox(height: 14)]))
-                                  : SizedBox.shrink()),
+                                duration:
+                                    MediaQuery.disableAnimationsOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 220),
+                                curve: Curves.easeOutCubic,
+                                alignment: Alignment.topCenter,
+                                child: _showSettings
+                                    ? AppActivityTransition(
+                                        child: Column(
+                                          children: [
+                                            _buildSettingsPanel(),
+                                            SizedBox(height: 14),
+                                          ],
+                                        ),
+                                      )
+                                    : SizedBox.shrink(),
+                              ),
                               _buildWorkspace(),
                             ],
                           );
@@ -3507,12 +3497,23 @@ Cách trả lời:
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             AnimatedSize(
-                              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
-                              curve: Curves.easeOutCubic, alignment: Alignment.topLeft,
-                              child: _showSettings ? SizedBox(width: 354,
-                                child: Padding(padding: EdgeInsets.only(right: 14),
-                                  child: AppActivityTransition(child: _buildSettingsPanel())))
-                                  : SizedBox.shrink()),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 220),
+                              curve: Curves.easeOutCubic,
+                              alignment: Alignment.topLeft,
+                              child: _showSettings
+                                  ? SizedBox(
+                                      width: 354,
+                                      child: Padding(
+                                        padding: EdgeInsets.only(right: 14),
+                                        child: AppActivityTransition(
+                                          child: _buildSettingsPanel(),
+                                        ),
+                                      ),
+                                    )
+                                  : SizedBox.shrink(),
+                            ),
                             Expanded(child: _buildWorkspace()),
                           ],
                         );

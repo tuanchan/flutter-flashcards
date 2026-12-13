@@ -27,6 +27,10 @@ class _FlashCardsPageState extends State<FlashCardsPage> {
   double cardDragStartLocalY = 0;
   double cardDragHeight = 1;
   bool isDraggingCard = false;
+  int _peekCardDirection = 1;
+  StudyCardItem? _peekFaceSource;
+  ThemeData? _peekFaceTheme;
+  Widget? _peekFace;
 
   int progressKnownCount = 0;
   int progressUnknownCount = 0;

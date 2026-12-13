@@ -6,6 +6,30 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
         ? 0
         : data.dueScheduleItems.first.count;
 
+    if (AppAppearance.liquidGlass) {
+      return StudipheGlassButton(
+        width: double.infinity,
+        height: 48,
+        color: dueToday > 0 ? _dashBlue : AppAppearance.controlFill,
+        onTap: () async {
+          await _openDueReviewFlow(context);
+          if (mounted) this.reloadStatistics();
+        },
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: AppText(
+            'Ôn những thẻ đến hạn',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: dueToday > 0 ? Colors.white : AppColors.text,
+              fontWeight: FontWeight.w900,
+              fontSize: 15,
+            ),
+          ),
+        ),
+      );
+    }
     return GestureDetector(
       onTap: () async {
         await _openDueReviewFlow(context);
@@ -112,6 +136,8 @@ extension StatisticsPageStatePart06 on _StatisticsPageState {
 
   Widget _buildEmptyBox(String text) {
     return AppSurface(
+      glassSurface: true,
+      glassQuality: glass.GlassQuality.standard,
       width: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 14, vertical: 18),
       decoration: BoxDecoration(

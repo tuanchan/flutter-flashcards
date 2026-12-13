@@ -17,7 +17,9 @@ extension CreateCoursePageStatePart01 on _CreateCoursePageState {
               height: 64,
               padding: EdgeInsets.symmetric(horizontal: 18),
               decoration: BoxDecoration(
-                color: Color(0xff090b0f),
+                color: AppAppearance.dark
+                    ? const Color(0xff090b0f)
+                    : Colors.transparent,
                 border: Border(bottom: BorderSide(color: border)),
               ),
               child: Row(

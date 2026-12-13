@@ -44,6 +44,7 @@ dependencies:
   flutter_secure_storage: ^10.3.4
   flutter_tts: ^4.2.2
   just_audio: ^0.9.42
+  just_audio_windows: ^0.2.4
   path_provider: ^2.1.5
   share_plus: ^10.1.4
   url_launcher: ^6.3.2
@@ -64,8 +65,17 @@ dependencies:
   flutter_time_picker_spinner: 2.0.0
   flutter_inappwebview: ^6.1.5
   liquid_glass_widgets: 1.25.0
+  liquid_glass_tab_bar: 0.1.0-dev.10
 
 dependency_overrides:
+  # Keep the glass appearance with direct dragging and no bounce on selection.
+  liquid_glass_tab_bar:
+    path: third_party/liquid_glass_tab_bar
+  speech_to_text_windows:
+    path: third_party/speech_to_text_windows
+  # Keep auth actions on one row and recovery at the card's bottom corner.
+  flutter_login:
+    path: third_party/flutter_login
   # Guard null native permission replies; upstream Windows 0.6.0 crashes.
   flutter_inappwebview_windows:
     path: third_party/flutter_inappwebview_windows

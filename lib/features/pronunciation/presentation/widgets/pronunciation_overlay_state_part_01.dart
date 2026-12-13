@@ -54,7 +54,6 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
           decoration: BoxDecoration(
             color: Color(0xff141428),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Color(0x475a78ff)),
             boxShadow: [
               BoxShadow(
                 color: Color(0x99000000),
@@ -78,7 +77,7 @@ extension PronunciationOverlayStatePart01 on _PronunciationOverlayState {
                     SizedBox(width: 8),
                     Expanded(
                       child: AppText(
-                        'Luyện Phát Âm',
+                        widget.title,
                         style: TextStyle(
                           color: Color(0xffe6e6f0),
                           fontSize: 18,

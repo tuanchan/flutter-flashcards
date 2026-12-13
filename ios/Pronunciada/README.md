@@ -1,10 +1,23 @@
-# Pronunciada iOS integration
+# Pronunciada mobile integration
 
 The local CocoaPod compiles the real Pronunciada C++ scorer into Runner. The
 Flutter channel `toeic/pronunciada` accepts only normalized mono 16 kHz PCM WAV
 and a pronunciation target. It runs CPU inference on a serial background queue,
 reuses the loaded scorer, suppresses cancelled results, and releases the model
 on an iOS memory warning. Audio is never sent to a service.
+
+Android compiles the same scorer through CMake/JNI and uses the same Flutter
+channel and language bundles. Both mobile platforms support English, German,
+Japanese, Mandarin (simplified and traditional input), and Korean. Android
+supports arm64-v8a devices and x86_64 emulators, with Android API 24 or newer.
+
+The acoustic model, alignment and scoring run in C++. The non-English text
+frontends use the pinned upstream Python rules inside the app, not a Python
+process or a server. Open JTalk's Japanese analysis is compiled natively on both
+platforms. The text-only lexicon index uses standard-library arrays instead of
+NumPy; no NumPy/ONNX Python wheels are required on the phone. iOS explicitly
+sets the embedded interpreter's executable to Runner so Apple's framework
+loader can resolve the bundled standard-library extensions.
 
 Pinned sources:
 
@@ -18,13 +31,18 @@ Licenses and attribution are in `Licenses/` and the app's speech asset notice.
 
 ## Assets
 
-Before an iPhone build, run `python tool/prepare_pronunciada.py` with NumPy
-installed. GitHub Actions performs this step automatically. It fetches the
+Before a mobile build, run `python tool/prepare_pronunciada.py` with NumPy
+installed, install `pyopenjtalk-plus==0.4.1.post10`, then run
+`python tool/prepare_multilingual_speech.py`. On macOS this also packages the
+iOS interpreter and compiles Open JTalk. For Android, additionally run
+`python tool/prepare_android_speech.py`; Android embeds its interpreter through
+Chaquopy. GitHub Actions performs these steps automatically. Preparation fetches the
 pinned upstream source and verifies the acoustic model's original SHA-256,
 exports the extra encoder outputs required for stress/delivery, and creates:
 
 - `model.q4.scoring.onnx`: approximately 52 MB, same ZIPA backbone as the PC.
 - `pronunciada-en.bin`: approximately 9 MB, English adapters/calibrators/heads.
+- `pronunciada-{de,ja,zh,ko}.bin`: each language's adapters and scoring heads.
 - `english-targets.json.gz`: approximately 1.2 MB, 136,078 interned word templates
   plus the English letter-to-sound table, vowel and onset rules.
 - `manifest.json`: source revision, sizes and SHA-256 for the generated assets.
@@ -52,6 +70,8 @@ readings can differ in their text front-end.
 
 No iPhone runtime or pronunciation parity claim follows from a successful
 source analysis or build. No app/audio tests were run for this integration.
+`tool/audit_ipa_speech.py` checks the IPA ZIP, asset hashes, language manifest,
+text resources and Python extension references without running the app.
 
 The original ONNX Runtime download host has a broken TLS certificate. The local
 podspec uses the Fushi archived CocoaPods cache mirror, pinned by SHA-256
